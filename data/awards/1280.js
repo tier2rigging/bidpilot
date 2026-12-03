@@ -1,0 +1,1 @@
+window.AW_LOAD&&AW_LOAD("1280",[["SPE4A727P3160","","","","81833",6160,"2026-12-02","2026-12-02","1280008703555","TUBE ASSEMBLY, PRESS","7018831115","SPE4A727T1805","https://dibbs2.bsm.dla.mil/Downloads/Awards/02DEC26/SPE4A727P3160.PDF",null,"",null,null]]);
