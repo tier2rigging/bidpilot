@@ -944,16 +944,12 @@ function filterBadges(){let total=0;
   const o=$('#fOn');if(o){o.textContent=total?`${total} filter${total>1?'s':''} on`:'No filters on';o.classList.toggle('on',total>0)}}
 (function(){let st={};try{st=JSON.parse(localStorage.getItem('bp_fsec')||'{}')}catch{}
   document.querySelectorAll('details.fgrp').forEach(d=>{const k=d.dataset.sec;if(k in st)d.open=!!st[k];d.addEventListener('toggle',()=>{st[k]=d.open;try{localStorage.setItem('bp_fsec',JSON.stringify(st))}catch{}})})})();
-// Results page size: as many rows as fit beside the left filter panel (no inner scroll), with Prev/Next for the rest.
+// Results page size: 100 lines per page on every screen, with Prev/Next for the rest.
 let FIT_DIRTY=true;
 document.addEventListener('click',e=>{if(e.target.closest('#fToggle')){const a=$('#findView aside'),o=a.classList.toggle('mopen');e.target.closest('#fToggle').setAttribute('aria-expanded',o);e.target.closest('#fToggle').textContent=o?'✕ Hide filters':'☰ Filters'}});
 function fitTable(){const v=$('#findView'),tw=v&&v.querySelector('.tw'),aside=v&&v.querySelector('aside'),sec=tw&&tw.closest('section'),tb=$('#tb');
   if(!tw||!aside||!sec||!tb||v.classList.contains('hidden'))return;FIT_DIRTY=false;
-  let n=matchMedia('(max-width:760px)').matches?25:100;
-  if(getComputedStyle(v).gridTemplateColumns.split(' ').length>=2){            // side-by-side layout (not phone)
-    const trs=tb.querySelectorAll('tr');if(trs.length<2||trs[0].querySelector('td[colspan]'))return;
-    const tbr=tb.getBoundingClientRect(),avg=tbr.height/trs.length,below=sec.getBoundingClientRect().bottom-tw.getBoundingClientRect().bottom;
-    n=Math.max(8,Math.min(100,Math.floor((aside.getBoundingClientRect().bottom-tbr.top-below)/avg)))}
+  const n=100;                                                                 // same on desktop, iPad and phone
   if(n!==PER){const first=page*PER;PER=n;page=Math.floor(first/PER);renderTable()}}
 const refit=()=>{FIT_DIRTY=true;requestAnimationFrame(fitTable)};
 window.addEventListener('resize',refit);
@@ -1022,8 +1018,10 @@ $('#fscList').onclick=e=>{const d=e.target.closest('[data-f]');if(d){fscSel.add(
 ['#q','#nsnList','#pdF','#tdF','#secF','#posted','#fsg','#amsc','#asf','#cage','#hist','#hideSeen','#fobF','#inspF','#type','#close','#minleft','#qmin','#qmax'].forEach(s=>$(s).addEventListener('input',()=>{page=0;run()}));
 $('#reset').onclick=()=>{document.querySelectorAll('#saBox input').forEach(i=>i.checked=false);curView=(CFG.myfsc||[]).length?'':'all';renderViews();['#q','#nsnList','#pdF','#tdF','#secF','#posted','#fsg','#amsc','#asf','#cage','#hist','#fobF','#inspF','#type','#close','#qmin','#qmax'].forEach(s=>$(s).value='');$('#minleft').value='0';fscSel.clear();$('#hideSeen').checked=false;chips();run()};
 document.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{const k=+th.dataset.k;sortDir=sortK===k?-sortDir:1;sortK=k;run()});
-$('#prev').onclick=()=>{if(page>0){page--;renderTable()}};
-$('#next').onclick=()=>{if((page+1)*PER<filtered.length){page++;renderTable()}};
+// After Prev/Next, jump back to the first line of the new page (it sits under the pinned header + toolbar)
+const toListTop=()=>{const t=$('#findView .tw');if(!t)return;const y=t.getBoundingClientRect().top+scrollY-(($('header')||{}).offsetHeight||0)-($('#dhead').offsetHeight||0)-4;if(scrollY>y)scrollTo({top:y})};
+$('#prev').onclick=()=>{if(page>0){page--;renderTable();toListTop()}};
+$('#next').onclick=()=>{if((page+1)*PER<filtered.length){page++;renderTable();toListTop()}};
 const DSEL=new Set();
 $('#tb').onclick=e=>{if(e.target.classList.contains('dsel')){const r=filtered[+e.target.dataset.i],k=key(r);e.target.checked?DSEL.add(k):DSEL.delete(k);addSelLabel();return}const tr=e.target.closest('tr[data-i]');if(tr)openDrawer(filtered[+tr.dataset.i])};
 $('#dSelAll').onclick=e=>{for(const r of filtered.slice(page*PER,(page+1)*PER)){e.target.checked?DSEL.add(key(r)):DSEL.delete(key(r))}renderTable();addSelLabel()};
