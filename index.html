@@ -204,6 +204,14 @@ tbody tr:hover td{background:var(--hov)!important}
 }
 @media (max-width:760px) and (prefers-color-scheme:dark){#tb tr.cur{background:#3a3112}}
 .modLnk{text-decoration:none;cursor:pointer}.modLnk:hover{filter:brightness(.92);text-decoration:underline}.modLnk2{font-size:11px;margin-left:2px}
+/* Discover: view tabs + action bar stay pinned under the header while the list scrolls */
+#findView .dhead{position:sticky;top:var(--hdrH,58px);z-index:4;background:var(--card);margin:-14px -14px 8px;padding:12px 14px 4px;border-bottom:1px solid var(--line);border-radius:var(--r) var(--r) 0 0}
+#findView .dhead.stuck{border-radius:0;box-shadow:0 6px 10px -8px rgba(0,0,0,.25)}
+#findView .dhead .bar{margin-bottom:6px}
+@media (max-width:760px){#findView .dhead{margin:-10px -10px 6px;padding:8px 10px 2px}#findView .dhead .vtabs{margin-bottom:6px}
+  #findView .dhead .bar{flex-wrap:nowrap;gap:8px;margin-bottom:6px}#findView .dhead .bar strong{font-size:12.5px;white-space:nowrap;flex:none}
+  #findView .dhead .bar>span{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;min-width:0}#findView .dhead .bar .btn{white-space:nowrap;flex:none}
+  .lgOnly{display:none}}
 </style>
 </head>
 <body>
@@ -311,8 +319,8 @@ tbody tr:hover td{background:var(--hov)!important}
   </aside>
   <section class="card">
     <div id="sampleBanner" class="banner hidden">Showing sample data (Oct 21 DIBBS day). Live data appears after the first daily update runs. Approved sources are only filled in on the few sample rows that match the Oct 25 batch file.</div>
-    <div class="vtabs" id="vtabs"></div>
-    <div class="bar"><strong id="count"></strong><span><button class="btn p" id="addSel">Add selected to pipeline</button> <button class="btn" id="watchSel" title="Add the NSNs of the selected RFQs to your watchlist">🔔 Watch selected</button> <button class="btn" id="csv">Export CSV</button></span></div>
+    <div class="dhead" id="dhead"><div class="vtabs" id="vtabs"></div>
+    <div class="bar"><strong id="count"></strong><span><button class="btn p" id="addSel">Add selected to pipeline</button> <button class="btn" id="watchSel" title="Add the NSNs of the selected RFQs to your watchlist">🔔 Watch<span class="lgOnly"> selected</span></button> <button class="btn" id="csv"><span class="lgOnly">Export </span>CSV</button></span></div></div>
     <div class="tw"><table>
       <thead><tr>
         <th><input type="checkbox" id="dSelAll" style="width:auto" title="Select this page"></th><th data-k="8">Return by</th><th data-k="0">Solicitation</th><th data-k="1">NSN</th><th data-k="4">Item</th><th data-k="3">FSC</th><th data-k="5">Qty</th><th data-k="9">Set-aside</th><th data-k="10">AMSC <a href="#" class="cgLink" data-g="amsc" title="What these codes mean">ⓘ</a></th><th data-k="15">Sources</th><th data-k="16" title="Last procurement unit price and month (RFQ history + DIBBS awards)">Last buy</th><th data-k="12">FOB</th><th data-k="16" title="Inspection &amp; acceptance point">Insp./Accept.</th><th data-k="11">Type <a href="#" class="cgLink" data-g="type" title="What these codes mean">ⓘ</a></th><th>Status</th>
@@ -940,6 +948,13 @@ const refit=()=>{FIT_DIRTY=true;requestAnimationFrame(fitTable)};
 window.addEventListener('resize',refit);
 document.addEventListener('toggle',e=>{if(e.target.matches&&e.target.matches('details.fgrp'))refit()},true);
 if(window.ResizeObserver)new ResizeObserver(refit).observe(document.querySelector('#findView aside'));
+// Keep the Discover toolbar pinned right under the (sticky) header, whatever height the header wraps to
+(()=>{const h=document.querySelector('header'),d=$('#dhead');if(!h||!d)return;
+  const setH=()=>document.documentElement.style.setProperty('--hdrH',h.offsetHeight+'px');setH();
+  if(window.ResizeObserver)new ResizeObserver(setH).observe(h);else window.addEventListener('resize',setH);
+  const st=()=>d.classList.toggle('stuck',d.getBoundingClientRect().top<=h.offsetHeight+1&&window.scrollY>0);
+  window.addEventListener('scroll',st,{passive:true});st();
+  try{addSelLabel();matchMedia('(max-width:760px)').addEventListener('change',addSelLabel)}catch{}})();
 function run(){
   try{filterBadges()}catch{}
   FIT_DIRTY=true;
@@ -948,7 +963,7 @@ function run(){
   if(curView==='sugg'){filtered=filtered.filter(r=>SUG.has(key(r)));filtered.sort((a,b)=>SUG.get(key(b)).sc-SUG.get(key(a)).sc||(a[8]||'').localeCompare(b[8]||''))}
   else filtered.sort((a,b)=>{let x=a[sortK],y=b[sortK];if(sortK===15){x=(x||[]).length;y=(y||[]).length}if(sortK===16){x=(lastAw(a)||{}).unit||0;y=(lastAw(b)||{}).unit||0}return (typeof x==='number'||typeof y==='number'?(x||0)-(y||0):String(x||'').localeCompare(String(y||'')))*sortDir});
   page=Math.min(page,Math.max(0,Math.ceil(filtered.length/PER)-1));
-  $('#count').textContent=`${filtered.length.toLocaleString()} RFQ lines`;
+  $('#count').innerHTML=`${filtered.length.toLocaleString()} <span class="lgOnly">RFQ </span>lines`;
   renderTable(); renderFscList();
 }
 function badge(r){const p=pipe[key(r)];return p?`<span class="tag t-acc">${p.status}</span>`:''}
@@ -1001,7 +1016,7 @@ $('#next').onclick=()=>{if((page+1)*PER<filtered.length){page++;renderTable()}};
 const DSEL=new Set();
 $('#tb').onclick=e=>{if(e.target.classList.contains('dsel')){const r=filtered[+e.target.dataset.i],k=key(r);e.target.checked?DSEL.add(k):DSEL.delete(k);addSelLabel();return}const tr=e.target.closest('tr[data-i]');if(tr)openDrawer(filtered[+tr.dataset.i])};
 $('#dSelAll').onclick=e=>{for(const r of filtered.slice(page*PER,(page+1)*PER)){e.target.checked?DSEL.add(key(r)):DSEL.delete(key(r))}renderTable();addSelLabel()};
-function addSelLabel(){$('#addSel').textContent=DSEL.size?`Add ${DSEL.size} to pipeline`:'Add selected to pipeline'}
+function addSelLabel(){$('#addSel').textContent=DSEL.size?`Add ${DSEL.size} to pipeline`:(matchMedia('(max-width:760px)').matches?'Add to pipeline':'Add selected to pipeline')}
 // Add an RFQ to the pipeline; its approved-source CAGEs become suppliers automatically.
 function autoSuppliers(r){let n=0;for(const[c]of(r[15]||[])){if(!c||supByCage(c))continue;CRM.suppliers[c]={id:c,cage:c,name:'',auto:true,quoting:'Yes',saved:nowIso()};n++}return n}
 function addToPipe(r,status='Watching'){const k=key(r);if(!pipe[k])pipe[k]={status,row:r,saved:nowIso()};return autoSuppliers(r)}
