@@ -212,6 +212,17 @@ tbody tr:hover td{background:var(--hov)!important}
   #findView .dhead .bar{flex-wrap:nowrap;gap:8px;margin-bottom:6px}#findView .dhead .bar strong{font-size:12.5px;white-space:nowrap;flex:none}
   #findView .dhead .bar>span{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;min-width:0}#findView .dhead .bar .btn{white-space:nowrap;flex:none}
   .lgOnly{display:none}}
+/* RFQ detail panel: solicitation, title, lookups and DIBBS links stay pinned while the details scroll */
+#drawer{--dpt:20px;--dpx:22px}
+#drawer .drhead{position:sticky;top:calc(-1 * var(--dpt));z-index:3;background:var(--card);margin:calc(-1 * var(--dpt)) calc(-1 * var(--dpx)) 10px;padding:calc(var(--dpt) - 6px) var(--dpx) 10px;border-bottom:1px solid var(--line)}
+#drawer .drhead .bar{margin-bottom:2px}#drawer .drhead h2{margin:2px 0 6px}
+#drawer .drhead .iteminfo{margin:0 0 8px!important}#drawer .drhead .links{margin:0}
+#drawer .drhead .iteminfo>div:nth-child(2),#drawer .drhead .links{display:flex;flex-wrap:nowrap!important;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#drawer .drhead .iteminfo>div:nth-child(2)>*,#drawer .drhead .links>*{flex:none;white-space:nowrap}
+#drawer .drhead .links a{margin:0;font-size:13px;padding:5px 10px}#drawer .drhead .iteminfo .small{margin-bottom:3px!important}
+@media (max-width:760px){#drawer{--dpt:14px;--dpx:14px}#drawer .drhead h2{font-size:17px;margin:0 0 4px}
+  #drawer .drhead .bar{flex-wrap:nowrap;gap:6px}#drawer .drhead .bar>span{display:flex;gap:6px;flex:none}#drawer .drhead .bar .btn{font-size:12.5px;padding:5px 9px;white-space:nowrap}
+  #drawer .drhead .iteminfo>.small{display:none}#drawer .drhead .iteminfo{margin:0 0 6px!important}}
 </style>
 </head>
 <body>
@@ -1043,7 +1054,7 @@ function openDrawer(r){
   const k=key(r), p=pipe[k]||{};
   if(!seen(r)){markSeen(r);renderTable()}
   const dr=$('#drawer');
-  dr.innerHTML=`<div class="bar"><strong>${r[0]}</strong><span><button class="btn" id="dunseen" title="Show it as new again in the list">Mark as not opened</button> <button class="btn" id="dclose">Close ✕</button></span></div>
+  dr.innerHTML=`<div class="drhead"><div class="bar"><strong>${r[0]}</strong><span><button class="btn" id="dunseen" title="Show it as new again in the list">Mark as not opened</button> <button class="btn" id="dclose">Close ✕</button></span></div>
   <h2 style="margin:4px 0 10px;font-size:18px">${esc(r[4])}</h2>
   ${itemLookup(r)}
   <div class="links">
@@ -1051,7 +1062,7 @@ function openDrawer(r){
     <a class="btn" target="_blank" rel="noopener" href="${DIBBS}/rfq/rfqrec.aspx?sn=${r[0]}">Solicitation page</a>
     ${/^\d{13}$/.test(r[1])?`<a class="btn" target="_blank" rel="noopener" href="${DIBBS}/RFQ/RFQNsn.aspx?value=${r[1]}&category=nsn&Scope=all">NSN history on DIBBS</a>`:''}
     <a class="btn" target="_blank" rel="noopener" href="${DIBBS}/RA/Quote/QuoteFrm.aspx?sn=${r[0]}">Quote form</a>
-  </div>
+  </div></div>
   <div class="kv" style="margin:10px 0">
     <div>NSN</div><div>${fmtNsn(r[1])} ${/^\d{13}$/.test(r[1])?`<button class="btn" id="wTog" style="font-size:12px;padding:2px 8px" title="${isWatched(r[1])?'Stop watching this NSN':'Get an alert whenever this NSN comes up for bid'}">${isWatched(r[1])?'🔔 Watching ✓':'🔔 Watch this NSN'}</button>`:''}</div>
     <div>FSC</div><div>${r[3]} ${esc(FSC[r[3]]||'')}</div>
