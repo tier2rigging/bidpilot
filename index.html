@@ -65,7 +65,8 @@ td.nom{white-space:normal;min-width:160px}
 #modalBox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;width:min(560px,100%)}
 .sync{font-size:12px;padding:3px 8px;border-radius:10px;background:var(--bg);border:1px solid var(--line);cursor:pointer}
 .sync.ok{color:var(--ok);background:var(--okb)}.sync.err{color:var(--acc);background:var(--acc2)}
-.subtabs{display:flex;gap:6px;margin-bottom:10px}.subtabs button.on{background:var(--ink);color:var(--card)}
+.subtabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.trk td:first-child,.trk th:first-child{position:sticky;left:0;background:var(--card);z-index:1}.trk td.nx{min-width:220px;max-width:320px;white-space:normal}.trk td.nt{min-width:200px;max-width:320px;white-space:normal}.subtabs button.on{background:var(--ink);color:var(--card)}
 .qrow{border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:8px}
 .qrow .top{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
 .qgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px}.qgrid input{padding:5px 7px}
@@ -344,7 +345,7 @@ tbody tr:hover td{background:var(--hov)!important}
 
 <main id="pipeView" class="hidden" style="grid-template-columns:1fr">
   <section class="card">
-    <div class="subtabs"><button class="btn on" id="stPipe">Bid pipeline</button><button class="btn" id="stSup">Suppliers</button><button class="btn" id="stOrd">Orders <span id="ordBadge"></span></button><button class="btn" id="stWatch">🔔 Watchlist <span id="watchBadge"></span></button></div>
+    <div class="subtabs"><button class="btn on" id="stPipe">Bid pipeline</button><button class="btn" id="stSup">Suppliers</button><button class="btn" id="stOrd">Orders <span id="ordBadge"></span></button><button class="btn" id="stTrk">📋 Tracker</button><button class="btn" id="stWatch">🔔 Watchlist <span id="watchBadge"></span></button></div>
     <div id="pipePane">
     <div class="vtabs" id="pvtabs"></div>
     <div class="row2" style="grid-template-columns:2fr 1fr 1fr 1fr;margin-bottom:8px"><input id="pQ" placeholder="Search solicitation, NSN, item, supplier…"><select id="pSt"><option value="">All statuses</option></select><select id="pCl"><option value="">Any close date</option><option value="0">Closing today</option><option value="3">Within 3 days</option><option value="7">Within 7 days</option><option value="open">Still open</option></select><select id="pQt"><option value="">Any quotes</option><option value="none">No quotes yet</option><option value="waiting">Requested, waiting</option><option value="got">Has a priced quote</option></select></div>
@@ -361,6 +362,15 @@ tbody tr:hover td{background:var(--hov)!important}
     <div class="tw"><table>
       <thead><tr><th>Status</th><th>Due</th><th>Awarded</th><th>Contract / order</th><th>NSN</th><th>Item</th><th>Qty</th><th>$/ea</th><th>Total</th><th>Supplier</th><th>Supplier PO</th><th>Shipped</th></tr></thead>
       <tbody id="ob"></tbody>
+    </table></div>
+    </div>
+    <div id="trkPane" class="hidden">
+    <div class="bar"><strong>Tracker</strong><span><button class="btn" id="trkImp">Import from sheet</button> <button class="btn" id="trkCsv">Export CSV</button></span></div>
+    <div class="small" style="margin-bottom:8px">One line per solicitation or contract: everything in your bid pipeline plus your orders, in one list. Tap a line to update it. A won RFQ and its order share one line.</div>
+    <div class="row2" style="grid-template-columns:2fr 1fr;margin-bottom:8px;align-items:center"><input id="trkQ" placeholder="Search solicitation, contract, NSN, item, supplier…"><label style="display:inline-flex;gap:6px;align-items:center;text-transform:none;font-size:13px;font-weight:400;color:var(--ink)"><input type="checkbox" id="trkDone" style="width:auto"> Show finished (paid, lost, passed)</label></div>
+    <div class="tw"><table class="trk">
+      <thead><tr><th>Solicitation / contract</th><th>Status</th><th>Next step</th><th>Delivery due</th><th>NSN</th><th>Item</th><th>Qty</th><th>Our $/ea</th><th>Total bid</th><th>Supplier cost</th><th>Margin $</th><th>Margin %</th><th>Supplier</th><th>Supplier P/N</th><th>Supplier order / our PO</th><th>RFQ close</th><th>FOB</th><th>Buyer</th><th>Awarded</th><th>Notes</th></tr></thead>
+      <tbody id="trb"></tbody>
     </table></div>
     </div>
     <div id="watchPane" class="hidden">
@@ -769,7 +779,7 @@ $('#watchSel').onclick=()=>{const byKey=new Map(D.rows.map(r=>[key(r),r]));let n
 function watchStartup(){refreshWatch();const nh=newHits().length;if(nh)toast(`🔔 <b>${nh} RFQ${nh>1?'s':''} for NSNs on your watchlist</b> ${nh>1?'are':'is'} up for bid. <a href="#" id="tWatch" style="color:#fff;text-decoration:underline">See them</a>`);
   const t=$('#tWatch');if(t)t.onclick=e=>{e.preventDefault();watchModal()};
   if(Object.keys(CRM.watch||{}).length&&typeof loadPastDue==='function')loadPastDue()}   // past-due RFQs still open count too
-function crmSave(){CRM.pipeline=pipe;store.set('bp_crm',CRM);scheduleSync()}
+function crmSave(){CRM.pipeline=pipe;store.set('bp_crm',CRM);scheduleSync();const tp=document.getElementById('trkPane');if(tp&&!tp.classList.contains('hidden'))renderTrk()}
 function delPipe(k){delete pipe[k];CRM.deleted['p:'+k]=nowIso();crmSave()}
 // Viewed RFQs: keyed by solicitation + PR, value {saved}. Only open RFQs are kept.
 const vkey=r=>`${r[0]}:${r[2]}`;
@@ -778,7 +788,7 @@ const seen=r=>!!CRM.viewed[vkey(r)];
 function markSeen(r,on=true){const k=vkey(r);if(on){if(CRM.viewed[k])return;CRM.viewed[k]={saved:nowIso()};delete CRM.deleted['v:'+k]}else{delete CRM.viewed[k];CRM.deleted['v:'+k]=nowIso()}
   CRM.pipeline=pipe;store.set('bp_crm',CRM);scheduleSync()}
 function pruneSeen(){const open=new Set(D.rows.map(vkey));for(const k of Object.keys(CRM.viewed))if(!open.has(k))delete CRM.viewed[k]}
-function refreshViews(){refreshWatch();renderViews();pipeCount();renderTable();ordBadge();if(!$('#pipeView').classList.contains('hidden')){renderPipe();renderSup();renderOrd()}}
+function refreshViews(){refreshWatch();renderViews();pipeCount();renderTable();ordBadge();if(!$('#pipeView').classList.contains('hidden')){renderPipe();renderSup();renderOrd();if(!$('#trkPane').classList.contains('hidden'))renderTrk()}}
 
 let fscSel=new Set(store.get('t2_fscSel',[]).length?store.get('t2_fscSel',[]):(CFG.myfsc||[])), sortK=8, sortDir=1, page=0, PER=100, filtered=[];
 
@@ -1111,6 +1121,8 @@ function openDrawer(r){
   <div class="small" style="margin-top:4px">Used by <b>Manage → Export DIBBS batch file</b>. Your company answers (small business, ADR, etc.) are set once in ⚙ Settings.</div>
   </details>
   </div>
+  <label>Next step</label><input id="pNext" value="${esc(p.next||'')}" placeholder="e.g. Waiting on supplier price and lead time">
+  <div class="row2"><div><label>Supplier part #</label><input id="pSupPn" value="${esc(p.supPn||'')}" placeholder="${esc((p.bqOffer||'').split('|')[1]||'')}"></div><div><label>DLA buyer</label><input id="pBuyer" value="${esc(p.buyer||'')}" placeholder="${esc((p.req&&p.req.header&&p.req.header.buyer)||'')}"></div></div>
   <label>Notes</label><textarea id="pn" rows="3">${esc(p.notes||'')}</textarea><div class="small" style="margin-top:2px">Don't store passwords, bank or tax info here.</div>
   <div style="margin-top:8px"><button class="btn p" id="psave">Save</button></div>
   ${(()=>{const rel=D.rows.filter(x=>x[1]===r[1]&&key(x)!==key(r));return rel.length?`<h3 style="font-size:15px;margin:18px 0 4px">Related open RFQs: same NSN (${rel.length})</h3>
@@ -1154,7 +1166,7 @@ function openDrawer(r){
   $('#atMargin').onclick=()=>{const f=form(),tg=(f.mtarget??CFG.mtarget)/100;if(f.cost==null)return;const b=bidMath({...f,bid:0},q).unitCost/(1-tg);$('#pb2').value=b.toFixed(2);mcalc()};
   DR_PTW=null;mcalc();
   const save=status=>{
-    const cur={...(pipe[k]||{}),status:status??((pipe[k]||{}).status||'Watching'),vendor:$('#pv').value,...form(),notes:$('#pn').value,row:r,saved:new Date().toISOString()};
+    const cur={...(pipe[k]||{}),status:status??((pipe[k]||{}).status||'Watching'),vendor:$('#pv').value,...form(),next:$('#pNext').value.trim(),supPn:$('#pSupPn').value.trim(),buyer:$('#pBuyer').value.trim(),notes:$('#pn').value,row:r,saved:new Date().toISOString()};
     if(status==='')delPipe(k);else{pipe[k]=cur;autoSuppliers(r);crmSave()} pipeCount(); renderTable(); openDrawer(r);
   };
   dr.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>save(b.dataset.s));
@@ -1581,7 +1593,9 @@ function ordForm(o){
   <label>Status</label><select id="oSt">${OSTAT.map(x=>`<option ${o.status===x?'selected':''}>${x}</option>`).join('')}</select>
   ${o.auto?'':`<div class="row2">${f('oCon','Contract #',o.contract)}${f('oOrd','Delivery order #',o.order)}</div><div class="row2">${f('oNsn','NSN',o.nsn)}${f('oNom','Item',o.nom)}</div><div class="row3" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">${f('oQty','Qty',o.qty,'number')}${f('oUnit','Unit $',o.unit,'number')}${f('oAw','Award date',o.awardDate,'date')}</div>`}
   <div class="row2">${f('oDue','Delivery due date',o.due,'date')}${f('oSup','Supplier',o.supplier)}</div>
-  <div class="row2">${f('oPo','Supplier PO #',o.po)}${f('oSc','Supplier cost $ total',o.supCost,'number')}</div>
+  <label>Next step</label><input id="oNext" value="${esc(o.next||'')}" placeholder="e.g. Receive and inspect, then ship via VSM">
+  <div class="row2">${f('oPo','Supplier order / our PO #',o.po)}${f('oSc','Supplier cost $ total',o.supCost,'number')}</div>
+  <div class="row2">${f('oSupPn','Supplier part #',o.supPn)}${f('oFob','FOB',o.fob)}</div>
   <div class="row2">${f('oShip','Shipped to DLA (date)',o.shipDate,'date')}${f('oTrk','Tracking #',o.tracking)}</div>
   <div class="row2">${f('oInv','Invoice / WAWF #',o.invoice)}${f('oPaid','Paid (date)',o.paidDate,'date')}</div>
   <label>Notes</label><textarea id="oNotes" rows="3">${esc(o.notes||'')}</textarea><div class="small" style="margin-top:2px">Don't store passwords, bank or tax info here.</div>
@@ -1590,7 +1604,7 @@ function ordForm(o){
   $('#mX').onclick=closeModal;
   const v=id=>$(id)?$(id).value.trim():undefined,nv=id=>{const x=v(id);return x===''||x===undefined?null:+x};
   $('#oSave').onclick=()=>{
-    const rec={...(CRM.orders[o.id]||{}),status:v('#oSt'),due:v('#oDue'),supplier:v('#oSup'),po:v('#oPo'),supCost:nv('#oSc'),shipDate:v('#oShip'),tracking:v('#oTrk'),invoice:v('#oInv'),paidDate:v('#oPaid'),notes:$('#oNotes').value,saved:nowIso()};
+    const rec={...(CRM.orders[o.id]||{}),status:v('#oSt'),due:v('#oDue'),supplier:v('#oSup'),po:v('#oPo'),supCost:nv('#oSc'),next:v('#oNext'),supPn:v('#oSupPn'),fob:v('#oFob'),shipDate:v('#oShip'),tracking:v('#oTrk'),invoice:v('#oInv'),paidDate:v('#oPaid'),notes:$('#oNotes').value,saved:nowIso()};
     if(!o.auto)Object.assign(rec,{manual:true,contract:v('#oCon'),order:v('#oOrd'),nsn:(v('#oNsn')||'').replace(/-/g,''),nom:v('#oNom'),qty:nv('#oQty'),unit:nv('#oUnit'),awardDate:v('#oAw'),total:nv('#oQty')!=null&&nv('#oUnit')!=null?nv('#oQty')*nv('#oUnit'):null});
     CRM.orders[o.id]=rec;crmSave();closeModal();renderOrd();
   };
@@ -1806,7 +1820,102 @@ function cfgForm(){
   $('#cExp').onclick=()=>{const b=new Blob([JSON.stringify(CRM,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`bidpilot-crm-${today}.json`;a.click()};
 }
 $('#rdBtn').onclick=()=>readerModal(null);$('#cfgBtn').onclick=cfgForm;$('#syncBadge').onclick=cfgForm;
-function subtab(which){for(const[t,pn]of[['stPipe','pipePane'],['stSup','supPane'],['stOrd','ordPane'],['stWatch','watchPane']]){$('#'+pn).classList.toggle('hidden',t!==which);$('#'+t).classList.toggle('on',t===which)}if(which==='stPipe')renderPipe();if(which==='stSup')renderSup();if(which==='stOrd')renderOrd();if(which==='stWatch')renderWatch()}
+// ---------- tracker: one line per solicitation / contract (pipeline + orders) ----------
+const fmtSol=s=>{s=String(s||'').replace(/-/g,'').toUpperCase();return /^[A-Z0-9]{6}\d{2}[A-Z][A-Z0-9]{4}$/.test(s)?`${s.slice(0,6)}-${s.slice(6,8)}-${s.slice(8,9)}-${s.slice(9)}`:s};
+const solKey=s=>String(s||'').replace(/[-\s]/g,'').toUpperCase();
+const TRK_DONE=['Paid','Cancelled','Lost','Pass'];
+function trkLines(){
+  const ords=allOrders(),used=new Set(),out=[];
+  const fob=v=>v==='O'?'Origin':v==='D'?'Destination':(v||'');
+  for(const p of Object.values(pipe)){
+    const r=p.row||[],q=r[5]||1,o=ords.find(x=>!used.has(x.id)&&x.sol&&solKey(x.sol)===r[0]&&(!x.nsn||!r[1]||x.nsn===r[1]));
+    if(o)used.add(o.id);
+    const bm=bidMath(p,q),pc=p.cost!=null&&p.cost!==''?bm.cost:null;
+    const L={p,o,id:o?fmtSol(o.order||o.contract):fmtSol(r[0]),sol:fmtSol(r[0]),status:o?o.status:p.status,next:(o&&o.next)||p.next||'',due:o?o.due||'':'',nsn:r[1]||'',item:(o&&o.nom)||r[4]||'',qty:o&&o.qty!=null?o.qty:r[5],ui:(o&&o.ui)||r[6]||'',
+      bid:o&&o.unit!=null?+o.unit:(p.bid!=null&&p.bid!==''?+p.bid:null),cost:o&&o.supCost!=null?+o.supCost:pc,supplier:(o&&o.supplier)||p.vendor||'',supPn:(o&&o.supPn)||p.supPn||(p.bqOffer||'').split('|')[1]||'',
+      po:(o&&o.po)||'',close:r[8]||'',fob:(o&&o.fob)||fob(r[12]),buyer:p.buyer||(p.req&&p.req.header&&p.req.header.buyer)||'',award:(o&&o.awardDate)||'',notes:[o&&o.notes,p.notes].filter(Boolean).join(' · ')};
+    out.push(L);
+  }
+  for(const o of ords)if(!used.has(o.id))out.push({o,id:fmtSol(o.order||o.contract),sol:fmtSol(o.sol||''),status:o.status,next:o.next||'',due:o.due||'',nsn:o.nsn||'',item:o.nom||'',qty:o.qty,ui:o.ui||'',bid:o.unit!=null?+o.unit:null,cost:o.supCost!=null?+o.supCost:null,supplier:o.supplier||'',supPn:o.supPn||'',po:o.po||'',close:'',fob:o.fob||'',buyer:'',award:o.awardDate||'',notes:o.notes||''});
+  for(const L of out){L.total=L.bid!=null&&L.qty!=null?L.bid*L.qty:(L.o&&L.o.total!=null?+L.o.total:null);L.m=L.total!=null&&L.cost!=null?L.total-L.cost:null;L.mp=L.m!=null&&L.total?L.m/L.total*100:null}
+  return out;
+}
+const trkMoney=v=>v==null||isNaN(v)?'':'$'+(+v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+function trkSort(a,b){const d=x=>x.o&&ordOpen(x.o)?(x.due||'9999'):TRK_DONE.includes(x.status)?'~':(x.close||'9998');return d(a).localeCompare(d(b))}
+function renderTrk(){
+  const q=($('#trkQ').value||'').trim().toLowerCase().replace(/-/g,''),done=$('#trkDone').checked;
+  const list=trkLines().filter(L=>(done||!TRK_DONE.includes(L.status))&&(!q||[L.id,L.sol,L.nsn,L.item,L.supplier,L.supPn,L.po,L.next,L.notes,L.buyer].join(' ').toLowerCase().replace(/-/g,'').includes(q))).sort(trkSort);
+  $('#trb').innerHTML=list.map((L,i)=>`<tr data-i="${i}" style="cursor:pointer"><td><b>${esc(L.id)}</b>${L.o&&L.sol&&L.sol!==L.id?`<div class="small">${esc(L.sol)}</div>`:''}</td><td><span class="tag t-acc">${esc(L.status||'')}</span></td><td class="nx">${esc(L.next)}</td><td>${L.o?dueTag(L.o):''}</td><td>${fmtNsn(L.nsn)}</td><td class="nom">${esc(L.item)}</td><td>${L.qty??''} ${esc(L.ui)}</td>
+    <td>${trkMoney(L.bid)}</td><td>${trkMoney(L.total)}</td><td>${trkMoney(L.cost)}</td><td>${trkMoney(L.m)}</td><td>${L.mp!=null?L.mp.toFixed(1)+'%':''}</td><td>${esc(L.supplier)}</td><td>${esc(L.supPn)}</td><td>${esc(L.po)}</td><td>${esc(L.close)}</td><td>${esc(L.fob)}</td><td>${esc(L.buyer)}</td><td>${esc(L.award)}</td><td class="nt">${esc(L.notes)}</td></tr>`).join('')||'<tr><td colspan="20" class="small">Nothing here yet. Add RFQs to your pipeline from Discover, or use Import from sheet.</td></tr>';
+  $('#trb').onclick=e=>{if(e.target.closest('a'))return;const tr=e.target.closest('tr[data-i]');if(!tr)return;const L=list[+tr.dataset.i];if(L.o)ordForm(L.o);else openDrawer(L.p.row)};
+}
+$('#trkQ').oninput=renderTrk;$('#trkDone').onchange=renderTrk;
+$('#trkCsv').onclick=()=>csv(trkLines().sort(trkSort).map(L=>[L.id,L.status,L.next,L.due,fmtNsn(L.nsn),L.item,L.qty,L.ui,L.bid!=null?L.bid.toFixed(2):'',L.total!=null?L.total.toFixed(2):'',L.cost!=null?L.cost.toFixed(2):'',L.m!=null?L.m.toFixed(2):'',L.mp!=null?L.mp.toFixed(1)+'%':'',L.supplier,L.supPn,L.po,L.close,L.fob,L.buyer,L.award,L.notes]),['Solicitation / contract #','Status','Next step','Delivery due','NSN','Item','Qty','UI','Our unit bid','Total bid','Supplier cost','Margin $','Margin %','Supplier','Supplier P/N','Supplier order / our PO','RFQ close','FOB','Buyer','Award date','Notes']);
+
+// Import the old RFQ tracker sheet (CSV download, or rows pasted from it). Fills blanks only; never overwrites.
+function parseCsv(t){const rows=[];let row=[],f='',q=false,tab=!/,/.test(t.split('\n')[0])&&/\t/.test(t);const sep=tab?'\t':',';
+  for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===sep){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}
+  if(f||row.length){row.push(f);rows.push(row)}return rows.filter(r=>r.some(x=>x.trim()))}
+const isoDate=v=>{v=String(v||'').trim();let m;if(/^\d{4}-\d{2}-\d{2}/.test(v))return v.slice(0,10);if(m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/))return `${m[3].length===2?'20'+m[3]:m[3]}-${m[1].padStart(2,'0')}-${m[2].padStart(2,'0')}`;const d=new Date(v);return v&&!isNaN(d)?d.toISOString().slice(0,10):''};
+const num=v=>{v=String(v??'').replace(/[$,\s]/g,'');return v===''||isNaN(+v)?null:+v};
+const SHEET_COLS={id:/solicitation|contract/,status:/^status/,next:/next/,due:/delivery due|due/,nsn:/^nsn/,item:/^item/,qty:/^qty/,ui:/^ui$|unit of issue/,bid:/unit bid|our.*bid/,cost:/supplier cost/,supplier:/^supplier$/,supPn:/supplier p\/?n|supplier part/,po:/our po|supplier order/,close:/rfq close|close/,fob:/^fob/,buyer:/buyer/,award:/award/,notes:/notes/};
+function sheetPlan(text){
+  const rows=parseCsv(text);if(rows.length<2)return {err:'No rows found. Download the sheet as CSV (or copy its rows including the header row) and try again.'};
+  const h=rows[0].map(x=>x.trim().toLowerCase()),col={};
+  for(const[k,re]of Object.entries(SHEET_COLS)){const i=h.findIndex((x,j)=>re.test(x)&&!Object.values(col).includes(j));if(i>=0)col[k]=i}
+  if(col.id==null)return {err:'Couldn\'t find the "Solicitation / contract #" column in the first row.'};
+  const ords=allOrders(),plan=[];
+  for(const r of rows.slice(1)){
+    const g=k=>col[k]!=null?String(r[col[k]]??'').trim():'',id=solKey(g('id'));if(!id)continue;
+    const s=g('status'),x={next:g('next'),due:isoDate(g('due')),nsn:g('nsn').replace(/-/g,''),item:g('item'),qty:num(g('qty')),ui:g('ui'),bid:num(g('bid')),cost:num(g('cost')),supplier:g('supplier'),supPn:g('supPn'),po:g('po'),close:isoDate(g('close')),fob:g('fob'),buyer:g('buyer'),award:isoDate(g('award')),notes:g('notes')};
+    const o=ords.find(o=>[o.contract,o.order].some(c=>c&&solKey(c)===id));
+    if(o){const ost={Shipped:'Shipped to DLA',Invoiced:'Invoiced (WAWF)',Paid:'Paid'}[s];
+      const set={next:x.next,supplier:x.supplier,po:x.po,supCost:x.cost,supPn:x.supPn,fob:x.fob,due:x.due,notes:x.notes,...(o.manual||!o.auto?{}:{})};if(ost&&o.status==='Awarded')set.status=ost;
+      plan.push({kind:'order',label:fmtSol(o.order||o.contract),o,set});continue}
+    const pst={Researching:'Sourcing',Quoted:'Bid',Awarded:'Won',Shipped:'Won',Invoiced:'Won',Paid:'Won',Lost:'Lost','No bid':'Pass'}[s]||'Watching';
+    const p=Object.values(pipe).find(p=>p.row&&p.row[0]===id&&(!x.nsn||p.row[1]===x.nsn));
+    const pset={next:x.next,vendor:x.supplier,supPn:x.supPn,buyer:x.buyer,notes:x.notes,bid:x.bid,cost:x.cost!=null&&x.qty?+(x.cost/x.qty).toFixed(4):null};
+    if(p){plan.push({kind:'pipe',label:fmtSol(id),p,set:pset,status:pst});continue}
+    if(['Awarded','Shipped','Invoiced','Paid'].includes(s)){plan.push({kind:'newOrder',label:fmtSol(id),rec:{manual:true,contract:fmtSol(id),nsn:x.nsn,nom:x.item,qty:x.qty,ui:x.ui,unit:x.bid,total:x.bid!=null&&x.qty!=null?x.bid*x.qty:null,awardDate:x.award,due:x.due,status:{Shipped:'Shipped to DLA',Invoiced:'Invoiced (WAWF)',Paid:'Paid'}[s]||'Awarded',supplier:x.supplier,po:x.po,supCost:x.cost,supPn:x.supPn,fob:x.fob,next:x.next,notes:x.notes}});continue}
+    const open=D.rows.find(r=>r[0]===id&&(!x.nsn||r[1]===x.nsn));
+    const fobC=/^o/i.test(x.fob)?'O':/^d/i.test(x.fob)?'D':'';
+    const row=open||[id,x.nsn,'',x.nsn.slice(0,4),x.item.slice(0,21),x.qty,x.ui,'',x.close,'N','','',fobC,null,id+'.pdf',[],''];
+    plan.push({kind:'newPipe',label:fmtSol(id),row,set:pset,status:pst,open:!!open});
+  }
+  return {plan};
+}
+const blankOnly=(cur,set)=>{const o={},f=[];for(const[k,v]of Object.entries(set))if(v!=null&&v!==''&&(cur[k]==null||cur[k]==='')){o[k]=v;f.push(k)}return [o,f]};
+const FIELD_NAMES={next:'next step',supplier:'supplier',vendor:'supplier',po:'PO',supCost:'supplier cost',cost:'supplier cost',supPn:'supplier P/N',fob:'FOB',due:'due date',notes:'notes',buyer:'buyer',bid:'bid',status:'status'};
+function trkImport(){
+  modal(`<div class="bar"><strong>Import from the RFQ tracker sheet</strong><button class="btn" id="mX">✕</button></div>
+  <div class="small" style="margin:6px 0 10px">In the tracker sheet, download it as CSV and choose that file here. Or copy the rows (with the header row) and paste them below. BidPilot matches each line to your orders and pipeline by solicitation or contract number. It only fills in empty fields and never overwrites what's already in BidPilot.</div>
+  <input type="file" id="tiFile" accept=".csv,text/csv,text/plain">
+  <label>…or paste rows</label><textarea id="tiText" rows="5" placeholder="Solicitation / contract #, Status, Next step, …"></textarea>
+  <div style="margin-top:8px"><button class="btn" id="tiCheck">Check</button></div>
+  <div id="tiOut" style="margin-top:10px"></div>`);
+  $('#mX').onclick=closeModal;
+  $('#tiFile').onchange=async e=>{const f=e.target.files[0];if(f){$('#tiText').value=await f.text();$('#tiCheck').click()}};
+  $('#tiCheck').onclick=()=>{
+    const {err,plan}=sheetPlan($('#tiText').value);if(err){$('#tiOut').innerHTML=`<div class="verdict v-no">${esc(err)}</div>`;return}
+    const desc=plan.map(x=>{if(x.kind==='order'){const[,f]=blankOnly({...(CRM.orders[x.o.id]||{}),...x.o},x.set);return `<li><b>${esc(x.label)}</b>: your order. ${f.length?'Fills '+f.map(k=>FIELD_NAMES[k]||k).join(', ')+'.':'Nothing new to add.'}</li>`}
+      if(x.kind==='pipe'){const[,f]=blankOnly(x.p,x.set);return `<li><b>${esc(x.label)}</b>: in your pipeline. ${f.length?'Fills '+f.map(k=>FIELD_NAMES[k]||k).join(', ')+'.':'Nothing new to add.'}</li>`}
+      if(x.kind==='newOrder')return `<li><b>${esc(x.label)}</b>: added as a new order (${esc(x.rec.status)}).</li>`;
+      return `<li><b>${esc(x.label)}</b>: added to your pipeline as <b>${esc(x.status)}</b>${x.open?'':' (not in the open RFQ list, added by hand)'}.</li>`}).join('');
+    $('#tiOut').innerHTML=plan.length?`<ul style="margin:0 0 8px 18px;padding:0">${desc}</ul><button class="btn p" id="tiGo">Import ${plan.length} line${plan.length>1?'s':''}</button>`:'<div class="small">No lines found.</div>';
+    if(plan.length)$('#tiGo').onclick=()=>{
+      for(const x of plan){
+        if(x.kind==='order'){const cur=CRM.orders[x.o.id]||{};const[o]=blankOnly({...cur,...x.o},x.set);if(x.set.status)o.status=x.set.status;CRM.orders[x.o.id]={...cur,...(x.o.auto&&!cur.seen?{seen:nowIso()}:{}),...o,saved:nowIso()}}
+        else if(x.kind==='pipe'){const k=key(x.p.row);const[o]=blankOnly(x.p,x.set);pipe[k]={...x.p,...o,...(x.p.status==='Watching'&&x.status!=='Watching'?{status:x.status}:{}),saved:nowIso()}}
+        else if(x.kind==='newOrder')CRM.orders['m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)]={...x.rec,saved:nowIso()};
+        else{const k=key(x.row);const[o]=blankOnly({},x.set);pipe[k]={status:x.status,row:x.row,...(x.open?{}:{manual:true}),...o,saved:nowIso()}}
+      }
+      crmSave();pipeCount();closeModal();renderTrk();renderOrd();
+    };
+  };
+}
+$('#trkImp').onclick=trkImport;
+function subtab(which){for(const[t,pn]of[['stPipe','pipePane'],['stSup','supPane'],['stOrd','ordPane'],['stTrk','trkPane'],['stWatch','watchPane']]){$('#'+pn).classList.toggle('hidden',t!==which);$('#'+t).classList.toggle('on',t===which)}if(which==='stPipe')renderPipe();if(which==='stSup')renderSup();if(which==='stOrd')renderOrd();if(which==='stWatch')renderWatch();if(which==='stTrk')renderTrk()}
+$('#stTrk').onclick=()=>subtab('stTrk');
 $('#stOrd').onclick=()=>subtab('stOrd');
 $('#stPipe').onclick=()=>subtab('stPipe');
 $('#stSup').onclick=()=>subtab('stSup');

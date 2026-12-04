@@ -106,6 +106,14 @@ Not exported (quote these on DIBBS directly): foreign-origin items, hazmat items
 - Pipeline RFQs flip to **Won** when an award to your CAGE matches their purchase request number. RFQs you marked **Bid** flip to **Lost** when the award for that PR goes to someone else. Open the RFQ to see who won and at what price.
 - Orders track status, due date, supplier, supplier PO and cost, ship date, tracking, invoice/WAWF, and paid date. Orders due within 10 days and not yet shipped are flagged, with a reminder to file a PAR in time.
 
+## Tracker (Manage → 📋 Tracker)
+
+One list with a line per solicitation or contract: every RFQ in your bid pipeline plus every order, in the same columns as the old RFQ/contract tracker sheet (status, next step, delivery due, NSN, item, qty, bid, total, supplier cost, margin, supplier, supplier P/N, supplier order / PO, RFQ close, FOB, buyer, award date, notes). A won RFQ and its order share one line. Tap a line to edit it: RFQs open in their drawer, orders open the order form. Both now have a **Next step** and **Supplier part #** field, RFQs have a **DLA buyer** field, and orders have **FOB**.
+
+- **Import from sheet:** download the old tracker sheet as CSV (or copy its rows with the header row) and give it to BidPilot. Each line is matched to your orders and pipeline by solicitation or contract number. BidPilot shows what it will do first, only fills empty fields, and never overwrites anything. Lines it can't match are added as new pipeline RFQs, or as orders if the sheet says Awarded, Shipped, Invoiced or Paid.
+- **Export CSV** gives the same columns, for a spreadsheet or to send someone.
+- Paid, cancelled, lost and passed lines are hidden unless you tick **Show finished**.
+
 ## Opened RFQs
 
 Opening an RFQ marks it as viewed. In the list, opened RFQs are grayed out and new ones have a blue dot. Tick **Hide RFQs I've opened** to see only new ones. **Mark as not opened** in the drawer resets it. Viewed marks sync with the CRM, and marks for closed RFQs are cleared automatically.
