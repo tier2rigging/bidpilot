@@ -1,0 +1,21 @@
+name: FLIS download probe (temporary)
+on:
+  push:
+    branches: [nsn-flis-probe]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Can GitHub reach the DLA FLIS reading room?
+        run: |
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+          URL="https://www.dla.mil/Information-Operations/FLIS-Data-Electronic-Reading-Room/"
+          curl -sSL -m 60 -A "$UA" -H "Accept: text/html" -H "Accept-Language: en-US" -o rr.html -w "page: %{http_code} %{size_download} bytes\n" "$URL" || true
+          grep -oiE 'href="[^"]+"' rr.html | grep -iE '\.(zip|csv|pdf|txt|xlsx)|download|FileTicket|Portals' | sort -u | head -120 || true
+          head -c 1500 rr.html; echo
+          for u in $(grep -oiE 'href="[^"]+\.zip[^"]*"' rr.html | sed -E 's/href="//;s/"$//' | head -12); do
+            case "$u" in http*) ;; *) u="https://www.dla.mil$u";; esac
+            curl -sSL -m 60 -A "$UA" -r 0-1023 -o part.bin -w "zip: %{http_code} %{content_type} $u\n" "$u" || true
+            head -c 4 part.bin | od -c | head -1
+            curl -sSIL -m 60 -A "$UA" "$u" | grep -iE '^(HTTP|content-length|last-modified)' || true
+          done
