@@ -2247,5 +2247,6 @@ if(location.hash==='#picks')setTimeout(()=>$('#tabPicks').click(),0);
 pruneSeen(); sugRefresh(); renderViews(); chips(); pipeCount(); run(); syncBadge('Local only'); ordBadge(); try{pkCompute()}catch{}
 initServer().then(m=>{if(m==='blocked')return;if(m){pruneSeen();refreshViews();return sync().then(autoOutcomes).then(watchStartup)}return (CFG.repo&&CFG.token?sync():Promise.resolve()).then(autoOutcomes).then(watchStartup)});
 </script>
+<script src="sam-view.js?v=20261209a"></script>
 </body>
 </html>

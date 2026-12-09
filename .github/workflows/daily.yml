@@ -59,6 +59,14 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         continue-on-error: true
+      - name: SAM.gov opportunities (second source, needs the SAM_API_KEY secret)
+        if: steps.fetch.outputs.down != 'true'
+        timeout-minutes: 10
+        run: node ingest/sam.mjs
+        env:
+          SAM_API_KEY: ${{ secrets.SAM_API_KEY }}
+          SAM_DAILY_CALLS: ${{ vars.SAM_DAILY_CALLS || '9' }}
+        continue-on-error: true
       - name: Commit data
         if: steps.fetch.outputs.down != 'true'
         run: |
