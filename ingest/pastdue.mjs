@@ -23,7 +23,8 @@ const OUT = path.resolve('data/pastdue.js');
 const STATE = path.resolve('data/pastdue-state.json');
 const MAX_TRIES = 4;          // give up on a line DIBBS never lists after this many checks
 const RECHECK_DAYS = 2;       // shown lines are re-verified at least this often (time permitting)
-const MAX_AGE_DAYS = 183;     // track past-due lines up to ~6 months after their return-by date
+const MAX_AGE_DAYS = 183;
+const CONCURRENCY = arg('--parallel', 4);   // NSN searches in flight at once (one search took ~1 s, so 25 min only covered ~1,400 of ~35,000 NSNs)     // track past-due lines up to ~6 months after their return-by date
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 const t0 = Date.now();
 const left = () => MINUTES * 60e3 - (Date.now() - t0);
@@ -57,6 +58,37 @@ export function parseNsnSearch(html) {
   return out;
 }
 
+// Every line on an NSN results page, with its own status: [{sol, pr, qty, issue, ret, status}].
+// The grid is an ASP.NET GridView whose element ids carry a per-row prefix (..._ctl05_lblSolicitation),
+// so the page is cut at each id and the text is grouped by row prefix: this keeps every cell of a row
+// together even when a cell holds a nested table. Row text looks like:
+//   "6135-01-592-8698 BATTERY, NONRECHARGEABL None SPE7L7-26-T-5007 » Package View Open Quote 7017978310 QTY: 7 08-28-2026 09-08-2026"
+const usIso = (s) => { const m = s.match(/^(\d{2})-(\d{2})-(\d{4})$/); return m ? `${m[3]}-${m[1]}-${m[2]}` : ''; };
+export function parseNsnLines(html) {
+  const groups = new Map();
+  const ids = [...html.matchAll(/\sid="([^"]*?_ctl\d+_)[A-Za-z]\w*"/g)];
+  for (let i = 0; i < ids.length; i++) {
+    const p = ids[i][1], seg = html.slice(ids[i].index, i + 1 < ids.length ? ids[i + 1].index : Math.min(html.length, ids[i].index + 4000));
+    groups.set(p, (groups.get(p) || '') + ' ' + strip('<x ' + seg.replace(/<[^>]*$/, '')));
+  }
+  const rowsOf = (texts) => {
+  const out = [];
+  for (const t of texts) {
+    const s = t.match(SOL_RE); if (!s) continue;
+    const after = t.slice(s.index + s[0].length);
+    const st = after.match(STATUS_RE);
+    const pr = after.match(/\b(\d{10})\b(?:\s*QTY\s*:\s*([\d,]+))?/i);
+    const dates = [...after.matchAll(/\b(\d{2}-\d{2}-\d{4})\b/g)].map((m) => usIso(m[1])).filter(Boolean);
+    out.push({ sol: s[1] + s[2] + s[3] + s[4], pr: pr ? pr[1] : '', qty: pr && pr[2] ? parseInt(pr[2].replace(/,/g, ''), 10) : null,
+      issue: dates[0] || '', ret: dates[1] || '', status: st ? st[1].replace('Canceled', 'Cancelled') : '' });
+  }
+  return out;
+  };
+  const viaIds = rowsOf([...groups.values()]);
+  // No GridView row ids (layout changed): fall back to table rows.
+  return viaIds.length ? viaIds : rowsOf(html.split(/<tr[\s>]/i).slice(1).map((c) => strip('<tr ' + c.split(/<\/tr>/i)[0])));
+}
+
 // DIBBS's header quick search ("RFQs - NSN"), the same form a browser submits. It returns
 // RfqRecs.aspx: "All RFQs where NSN/Part Numbers: ..." with an RFQ/Quote Status column.
 let formPage = null; // { url, html } of the last DIBBS page, reused for the next search's form fields
@@ -87,6 +119,17 @@ export async function searchNsn(nsn) {
   if (/__VIEWSTATE/.test(html)) formPage = { url, html }; else formPage = null;
   return html;
 }
+
+// One NSN's results page. The plain GET link (the one DIBBS's own result pages use) first; if it shows
+// no RFQ rows and doesn't say "no records", the header quick-search form as before.
+export async function nsnPage(nsn) {
+  const html = await get(`${DIBBS}/rfq/RFQRecs.aspx?scope=all&sort=nsn&sort2=nsn&TypeSrch=cq&category=nsn&value=${encodeURIComponent(nsn)}`);
+  if (/name="butAgree"|Request Rejected/i.test(html)) throw new Error('consent or WAF page instead of results');
+  if (parseNsnLines(html).length || /No records|no matching/i.test(html)) return html;
+  const run = formLock.then(() => searchNsn(nsn)); formLock = run.catch(() => {});   // the form path keeps one page state: one at a time
+  return run;
+}
+let formLock = Promise.resolve();
 
 async function main() {
   const queue = readJson(QUEUE, { rows: [] });
@@ -135,37 +178,77 @@ async function main() {
     } catch (e) { log('backfill skipped:', e.message); }
   }
 
-  // Work list by NSN: new candidates first, then shown lines due for a re-check (oldest first).
-  const byNsn = new Map();
-  const want = (r, pri) => { const n = r[1]; if (!n) return; const e = byNsn.get(n) || { pri: 9e9, rows: [] }; e.rows.push(r); e.pri = Math.min(e.pri, pri); byNsn.set(n, e); };
-  for (const r of cand.values()) if (!shown.has(key(r))) want(r, -1);
-  for (const r of [...shown.values()]) { if (daysAgo(r[8]) > MAX_AGE_DAYS) { shown.delete(key(r)); continue; } const age = r[17] ? daysAgo(r[17]) : 99; if (age >= RECHECK_DAYS) want(r, -age / 1000 + 1); }
-  const work = [...byNsn.entries()].sort((a, b) => a[1].pri - b[1].pri);
-  log(`${cand.size} past-due candidates, ${shown.size} shown, ${work.length} NSNs to check`);
+  // Work list by NSN. Two lanes, taken in turn so neither starves the other:
+  //   new candidates (never checked), most recently past due first, and
+  //   shown lines due for a re-check, oldest check first.
+  // Earlier runs did every new candidate first; with ~11k waiting, shown lines went weeks without a
+  // re-check and dropped out of Suggested (which wants a check in the last week).
+  const lanes = [new Map(), new Map()];
+  const want = (lane, r, pri) => { const n = r[1]; if (!n) return; const m = lanes[lane]; const e = m.get(n) || { pri: 9e9, rows: [] }; e.rows.push(r); e.pri = Math.min(e.pri, pri); m.set(n, e); };
+  for (const r of cand.values()) if (!shown.has(key(r))) want(0, r, daysAgo(r[8]));
+  for (const r of [...shown.values()]) { if (daysAgo(r[8]) > MAX_AGE_DAYS) { shown.delete(key(r)); continue; } const age = r[17] ? daysAgo(r[17]) : 99; if (age >= RECHECK_DAYS) want(1, r, -age); }
+  const sorted = lanes.map((m) => [...m.entries()].sort((a, b) => a[1].pri - b[1].pri));
+  const work = [], inWork = new Map();
+  for (let i = 0; i < Math.max(sorted[0].length, sorted[1].length); i++) for (const l of sorted) {
+    const w = l[i]; if (!w) continue;
+    if (inWork.has(w[0])) { inWork.get(w[0]).rows.push(...w[1].rows); continue; }
+    inWork.set(w[0], w[1]); work.push(w);
+  }
+  // Any line of the same NSN (open RFQs, queue, shown) is a template for details the NSN search page
+  // doesn't show (AMSC, approved sources, item name, unit), used when the page lists an Open line we never had.
+  const tmpl = new Map();
+  const addT = (r) => { if (r && r[1] && !tmpl.has(r[1])) tmpl.set(r[1], r); };
+  for (const r of shown.values()) addT(r); for (const r of cand.values()) addT(r);
+  try { const t = fs.readFileSync(path.resolve('data/rfqs.js'), 'utf8'); for (const r of JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)).rows || []) addT(r); } catch {}
+  log(`${cand.size} past-due candidates, ${shown.size} shown, ${work.length} NSNs to check (${sorted[0].length} new, ${sorted[1].length} re-checks), ${CONCURRENCY} at a time`);
 
-  let checked = 0, open = 0, closed = 0, unknown = 0, failed = 0, sample = null, withRows = 0, firstEmpty = null;
+  let checked = 0, open = 0, closed = 0, unknown = 0, failed = 0, found = 0, sample = null, sampleLine = null, withRows = 0, firstEmpty = null;
   const unlisted = []; // counted as a failed check only if this run's searches returned real results
-  for (const [nsn, e] of work) {
-    if (left() < 30e3) break;
+  const one = async (nsn, e) => {
     let page;
-    try { page = await searchNsn(nsn); } catch (err) { failed++; if (failed <= 3) log('NSN search failed', nsn, err.message); if (failed > 25 && !checked) { log('DIBBS NSN search not reachable; stopping'); break; } continue; }
-    const status = parseNsnSearch(page);
+    try { page = await nsnPage(nsn); } catch (err) { failed++; if (failed <= 3) log('NSN search failed', nsn, err.message); return; }
+    const lines = parseNsnLines(page);
+    const status = new Map(), byLine = new Map();
+    for (const l of lines) { if (!status.has(l.sol) || l.status) status.set(l.sol, l.status); if (l.pr) byLine.set(`${l.sol}:${l.pr}`, l.status); }
     if (status.size) withRows++; else if (!firstEmpty) firstEmpty = `${nsn}: page title "${(page.match(/<title>([^<]*)/i) || [])[1]?.trim() || '?'}", ${page.length} bytes, ${/No records|no matching/i.test(page) ? 'says no records' : 'no RFQ rows found'}`;
     if (!sample && status.size) sample = `${nsn}: ${[...status].slice(0, 4).map(([s, v]) => `${s}=${v || '?'}`).join(', ')}`;
+    if (!sampleLine && lines.some((l) => l.pr && l.ret)) sampleLine = `${nsn}: ${JSON.stringify(lines.find((l) => l.pr && l.ret))}`;
     checked++;
+    const done = new Set();
     for (const r of e.rows) {
-      const k = key(r), s = status.get(r[0]);
+      const k = key(r); done.add(k);
+      const s = byLine.get(`${r[0]}:${r[2]}`) || status.get(r[0]);
       if (s === 'Open') { shown.set(k, [...base17(r), today, idiOf(r) || idiOf(shown.get(k) || [])]); tries.delete(k); open++; }
       else if (s) { shown.delete(k); gone.set(k, s); tries.delete(k); closed++; }
       else { unknown++; unlisted.push(k); } // not listed or no status: never shown unverified
     }
-    if (checked % 200 === 0) log(`${checked} NSNs checked`);
-  }
+    // Open past-due lines on the page that BidPilot never had (posted before past-due tracking began,
+    // or a day the daily job missed): add them, with details copied from another line of this NSN.
+    const t = tmpl.get(nsn) || [];
+    for (const l of lines) {
+      if (l.status !== 'Open' || !l.pr || !l.ret || l.ret >= today || daysAgo(l.ret) > MAX_AGE_DAYS) continue;
+      const k = `${l.sol}:${l.pr}:${nsn}`; if (done.has(k) || shown.has(k)) continue;
+      const fsc = /^\d{13}$/.test(nsn) ? nsn.slice(0, 4) : (t[3] || '');
+      shown.set(k, [l.sol, nsn, l.pr, fsc, t[4] || '', l.qty, t[6] || 'EA', l.issue, l.ret, '', t[10] || '', '', '', null, `${l.sol}.pdf`, t[15] || [], '', today, idiOf(t)]);
+      gone.delete(k); tries.delete(k); found++;
+    }
+    if (checked % 500 === 0) log(`${checked} NSNs checked`);
+  };
+  // A few searches at once (each still waits its turn in get()); stop early if DIBBS can't be reached at all.
+  let next = 0;
+  await Promise.all(Array.from({ length: CONCURRENCY }, async () => {
+    while (next < work.length && left() > 30e3) {
+      if (failed > 25 && !checked) { if (failed === 26) { failed++; log('DIBBS NSN search not reachable; stopping'); } return; }
+      const [nsn, e] = work[next++];
+      await one(nsn, e);
+    }
+  }));
   if (sample) log('sample status read:', sample);
+  if (sampleLine) log('sample line read:', sampleLine);
   if (firstEmpty) log('first search with no RFQ rows:', firstEmpty);
   if (withRows) for (const k of unlisted) { const n = (+tries.get(k) || 0) + 1; if (n >= MAX_TRIES) { shown.delete(k); gone.set(k, 'not listed'); tries.delete(k); } else tries.set(k, n); }
   else if (checked) log('WARNING: no search returned RFQ rows, so nothing was marked as checked this run');
-  log(`checked ${checked} NSNs: ${open} lines still open, ${closed} closed/awarded/cancelled, ${unknown} not listed yet, ${failed} failed`);
+  log(`checked ${checked} of ${work.length} NSNs: ${open} lines still open, ${closed} closed/awarded/cancelled, ${unknown} not listed yet, ${found} open lines found that BidPilot didn't have, ${failed} failed`);
 
   // Queue keeps candidates not decided yet; gone list trimmed to lines that could still re-appear.
   const pending = [...cand.values()].filter((r) => { const k = key(r); return !shown.has(k) && !gone.has(k); });
