@@ -1136,9 +1136,7 @@ function openDrawer(r){
   <h3 style="font-size:15px;margin:18px 0 4px">Award history — this NSN</h3>
   <div class="small">Collected daily from DIBBS awards and kept permanently. Cancelled ($0) and modified awards are flagged.</div>
   <div id="nsnAw" class="small" style="margin-top:8px">Loading…</div>
-  <h3 style="font-size:15px;margin:18px 0 4px">DLA award history — FSC ${r[3]}</h3>
-  <div class="small">Last 2 years of DLA contract awards in this FSC from USAspending.gov. Shows who wins in this category and typical award sizes.</div>
-  <div id="aw" class="small" style="margin-top:8px">Loading…</div>`;
+`;
   dr.classList.add('open');
   markCur();ackWatch(r);
   if($('#wTog'))$('#wTog').onclick=()=>{watchSet(r[1],!isWatched(r[1]),'',r[4]);openDrawer(r)};
@@ -1178,7 +1176,6 @@ function openDrawer(r){
   dr.querySelectorAll('.relGo').forEach(t=>t.onclick=()=>{const x=D.rows.find(y=>key(y)===t.dataset.k);if(x)openDrawer(x)});
   $('#dReq').onclick=()=>readerModal(r); if($('#dReq2'))$('#dReq2').onclick=()=>printReq(p.req);
   renderQuotes(r);
-  awards(r[3]);
   nsnAwards(r);
 }
 function renderRfqHist(r,rows){
@@ -1217,25 +1214,6 @@ async function nsnAwards(r){
     <td>${a[5]===0?'<span class="tag t-warn">$0 cancelled?</span>':'$'+(a[5]??0).toLocaleString(undefined,{minimumFractionDigits:2})}</td>
     <td><a target="_blank" rel="noopener" href="${a[12]}">${a[1]||a[0]}</a>${a[3]?` <span class="tag t-warn" title="Last mod posted ${a[3]}">MOD ${a[3]}</span>`:''}${pkg(a)?` · <a target="_blank" rel="noopener" href="${pkg(a)}">package</a>`:''}</td></tr>`).join('')}</tbody></table>`;
 }
-async function awards(fsc){
-  const el=$('#aw'); if(!fsc){el.textContent='No FSC (part-number item).';return}
-  const end=today, start=new Date(Date.now()-730*864e5).toISOString().slice(0,10);
-  const body={filters:{award_type_codes:['A','B','C','D'],psc_codes:[fsc],time_period:[{start_date:start,end_date:end}],agencies:[{type:'awarding',tier:'subtier',name:'Defense Logistics Agency'}]},
-    fields:['Award ID','Recipient Name','Award Amount','Start Date','Description'],sort:'Start Date',order:'desc',limit:100,page:1};
-  try{
-    const res=await fetch('https://api.usaspending.gov/api/v2/search/spending_by_award/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-    if(!res.ok)throw new Error('HTTP '+res.status);
-    const j=await res.json(), rs=j.results||[];
-    if(!rs.length){el.innerHTML='No DLA awards found in this FSC in the last 2 years.';return}
-    const by={};for(const a of rs){const n=a['Recipient Name']||'?';by[n]=by[n]||{n:0,amt:0};by[n].n++;by[n].amt+=a['Award Amount']||0}
-    const top=Object.entries(by).sort((a,b)=>b[1].n-a[1].n).slice(0,8);
-    const amts=rs.map(a=>a['Award Amount']||0).sort((a,b)=>a-b), med=amts[Math.floor(amts.length/2)];
-    el.innerHTML=`<div class="kv"><div>Awards (latest ${rs.length})</div><div>${rs.length}${j.hasNext?'+':''}</div><div>Distinct winners</div><div>${Object.keys(by).length}</div><div>Median award</div><div>$${Math.round(med).toLocaleString()}</div></div>
-    <label>Top winners</label><table class="aw"><tbody>${top.map(([n,v])=>`<tr><td>${esc(n)}</td><td>${v.n} awards</td><td>$${Math.round(v.amt).toLocaleString()}</td></tr>`).join('')}</tbody></table>
-    <label>Most recent</label><table class="aw"><tbody>${rs.slice(0,10).map(a=>`<tr><td>${a['Start Date']||''}</td><td style="white-space:normal">${esc(a['Recipient Name'])}<br><span class="small">${esc((a['Description']||'').slice(0,70))}</span></td><td>$${Math.round(a['Award Amount']||0).toLocaleString()}</td></tr>`).join('')}</tbody></table>`;
-  }catch(e){el.innerHTML=`Couldn't load award history (${esc(e.message)}). <a target="_blank" rel="noopener" href="https://www.usaspending.gov/search">Search USAspending</a> for PSC ${fsc}.`}
-}
-
 // ---------- pipeline ----------
 function pipeCount(){const n=Object.keys(pipe).length;$('#pipeCount').textContent=n?`(${n})`:''}
 const SEL=new Set();
