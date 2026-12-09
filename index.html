@@ -1717,7 +1717,7 @@ function ordForm(o){
   <div class="row2">${f('oInv','Invoice / WAWF #',o.invoice)}${f('oPaid','Paid (date)',o.paidDate,'date')}</div>
   <label>Notes</label><textarea id="oNotes" rows="3">${esc(o.notes||'')}</textarea><div class="small" style="margin-top:2px">Don't store passwords, bank or tax info here.</div>
   ${o.total&&o.supCost?`<div class="small" style="margin-top:6px">Gross profit: $${(o.total-o.supCost).toFixed(2)} (${((o.total-o.supCost)/o.total*100).toFixed(1)}%)</div>`:''}
-  <div style="display:flex;justify-content:space-between;margin-top:10px"><span><button class="btn p" id="oSave">Save</button> <button class="btn" id="oMakePo">📄 ${o.poData?'Open PO':'Create PO'}</button></span>${o.manual||(!o.auto&&CRM.orders[o.id])?'<button class="btn" id="oDel">Delete</button>':''}</div>`);
+  <div style="display:flex;justify-content:space-between;margin-top:10px"><span><button class="btn p" id="oSave">Save</button> <button class="btn" id="oMakePo">📄 ${o.poData?'Open PO':'Create PO'}</button> <a class="btn" id="oLabels" target="_blank" rel="noopener" style="text-decoration:none" title="MIL-STD-129 unit pack and box labels with bar codes" href="labels.html?${new URLSearchParams({c:o.contract||'',o:o.order||'',nsn:o.nsn||'',nom:o.nom||'',qty:o.qty??'',ui:o.ui||'EA',pn:o.poData?.pn||o.supPn||''})}">🏷 Labels</a></span>${o.manual||(!o.auto&&CRM.orders[o.id])?'<button class="btn" id="oDel">Delete</button>':''}</div>`);
   $('#mX').onclick=closeModal;
   const v=id=>$(id)?$(id).value.trim():undefined,nv=id=>{const x=v(id);return x===''||x===undefined?null:+x};
   $('#oSave').onclick=()=>{
