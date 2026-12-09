@@ -53,6 +53,12 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         continue-on-error: true
+      - name: Score today's picks and post the morning picks list (GitHub issue + email)
+        if: steps.fetch.outputs.down != 'true'
+        run: node ingest/picks.mjs --notify
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        continue-on-error: true
       - name: Commit data
         if: steps.fetch.outputs.down != 'true'
         run: |

@@ -21,6 +21,8 @@ main{display:grid;grid-template-columns:280px 1fr;gap:16px;padding:16px;max-widt
 #pkSide{position:sticky;top:calc(var(--hdrH,58px) + 12px);max-height:calc(100vh - var(--hdrH,58px) - 24px);overflow:auto}
 #pkSide summary{cursor:pointer;list-style:none}#pkSide summary::-webkit-details-marker{display:none}
 .pkChk{display:inline-flex!important;gap:6px;align-items:center;text-transform:none!important;font-size:13px!important;font-weight:400!important;color:var(--ink)!important;margin:0!important}.pkChk input{width:auto}
+.phOnly{display:none}@media (max-width:760px){.phOnly{display:block}}
+.fsclist div.on{background:var(--acc2);font-weight:700}
 .pkSkipL{font-size:12px;line-height:1.5;margin-top:4px;color:var(--mute)}.pkSkipL b{color:var(--ink)}
 .pick{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.8fr) minmax(0,1.4fr);gap:14px}
 .pick.done{opacity:.6}.pick h3{margin:0 0 4px;font-size:15px}
@@ -415,8 +417,9 @@ tbody tr:hover td{background:var(--hov)!important}
 
 <main id="picksView" class="hidden">
   <aside class="card" id="pkSide">
-    <details id="pkRulesD" open><summary><b>⚙ My pick rules</b> <span class="small" id="pkRulesSum"></span></summary>
-    <div id="pkRules"></div></details>
+    <details id="pkRulesD" open><summary><b>🔎 Filter &amp; ⚙ rules</b> <span class="small" id="pkRulesSum"></span></summary>
+    <div class="subtabs" style="margin:8px 0 0"><button class="btn on" id="pkTabF">🔎 Filter <span id="pkFOn"></span></button><button class="btn" id="pkTabR">⚙ My rules</button></div>
+    <div id="pkFilt"></div><div id="pkRules" class="hidden"></div></details>
   </aside>
   <section class="card">
     <div class="bar"><div><strong id="pkHead">Today's picks</strong><div class="small" id="pkSub"></div></div>
@@ -436,6 +439,7 @@ tbody tr:hover td{background:var(--hov)!important}
 <script src="data/hist-summary.js"></script>
 <script src="data/reqcodes.js"></script>
 <script src="rfqreader.js"></script>
+<script src="picks-core.js"></script>
 <script>
 const D = window.RFQ_DATA || {rows:[]}, FSC = window.FSC_NAMES || {}, AS_SUM=(window.AWARD_SUMMARY||{}).n||{};
 const AWC={}; window.AW_LOAD=(f,rows)=>{AWC[f]=rows};
@@ -2041,52 +2045,11 @@ $('#tabPipe').onclick=()=>{$('#pipeView').classList.remove('hidden');$('#findVie
 // vets each pick (approved makers and part numbers from the RFQ and the DLA catalog, last price paid)
 // and lines up a quote-request email to each source. Nothing is ever sent from here: each button opens
 // a draft in your mail program for you to review and send.
-const PK_DEF={fsc:'',skip:'5305, 5306, 5307, 5310, 5315, 5320, 5325, 65, 15, 16, 17, 2840, 2915, 2925, 2935, 2945, 2995',keep:'1670, 5340',
-  src:'zpn',sa:['N','Y'],yrs:'1',pd:true,minDays:3,type:'',noDwg:true,noSec:true,noCsi:true,qmin:'',qmax:'',words:'AIRCRAFT, HELICOPTER, AIRFRAME',minScore:45};
+const {PK_DEF,codesOf,pkCompile,inCodes}=window.BP_PICKS;
 const pkR=()=>Object.assign({},PK_DEF,CFG.picks||{});
-const codesOf=t=>String(t||'').split(/[^0-9]+/).filter(c=>c.length===2||c.length===4);
 const fsgName=g=>{const n=Object.entries(FSC).filter(([c])=>c.startsWith(g));return n.length?`group ${g}xx (${n.length} FSCs, e.g. ${n.slice(0,2).map(([,v])=>v.toLowerCase().slice(0,26)).join('; ')})`:`group ${g}xx`};
 const codeName=c=>c.length===2?fsgName(c):(FSC[c]||'').toLowerCase();
-function pkCompile(R){return{...R,fscL:codesOf(R.fsc),skipL:codesOf(R.skip),keepL:codesOf(R.keep),wordsL:String(R.words||'').split(',').map(w=>w.trim().toUpperCase()).filter(Boolean),qmin:R.qmin===''?null:+R.qmin,qmax:R.qmax===''?null:+R.qmax}}
-const inCodes=(L,f)=>L.some(c=>c===f||(c.length===2&&f.startsWith(c)));
-function pickOf(r,R){
-  const f=r[3]||'',keep=inCodes(R.keepL,f);
-  if(R.fscL.length&&!keep&&!inCodes(R.fscL,f))return null;
-  if(!keep&&inCodes(R.skipL,f))return null;
-  const nm=String(r[4]||'').toUpperCase();if(R.wordsL.some(w=>nm.includes(w)))return null;
-  const pd=!!r[17];
-  if(pd){if(!R.pd||-daysLeft(r[8])>183||-daysLeft(r[17])>7)return null}
-  else{const dl=daysLeft(r[8]);if(dl!==null&&dl<R.minDays)return null}
-  if(!R.sa.includes(r[9]||'N'))return null;
-  const as=r[15]||[],z=r[10]==='Z';
-  if(!openAmsc(r[10]))return null;
-  if(R.src==='z'&&!z)return null;
-  if(!z&&!as.length)return null;
-  if(R.type==='fast'&&!['F','P'].includes(r[11]))return null;
-  if(R.noDwg&&r[18]==='D')return null;
-  if(R.noSec&&secOf(r).some(c=>c==='RD004'||c==='RQ032'))return null;
-  if(R.qmin!=null&&(r[5]||0)<R.qmin)return null;
-  if(R.qmax!=null&&(r[5]||0)>R.qmax)return null;
-  const la=lastAw(r),age=la?-daysLeft(la.date)/365:null;
-  if(!la&&!histRead(r))return null;
-  if(R.yrs==='never'&&la)return null;
-  if(la&&R.yrs!=='0'&&age<(+R.yrs||1))return null;
-  let sc=0;const why=[];
-  if(z){sc+=30;why.push('COTS')}else{sc+=12;why.push('Open sourcing')}
-  if(!la){sc+=25;why.push('Never procured')}
-  else if(age>=2){sc+=22+Math.min(8,Math.floor(age)-2);why.push(`Last bought ${Math.floor(age)}y ago`)}
-  else if(age>=1){sc+=14;why.push('Last bought 1y+ ago')}
-  if(la&&la.same)sc-=15;else if(la){sc+=6;why.push('No repeat winner')}
-  if(la&&asWonLast(r))sc-=5;
-  if(as.length){sc+=8;why.push(`${as.length} approved P/N`)}
-  if(r[9]==='Y'){sc+=10;why.push('Small bus. set-aside')}
-  if(r[11]==='F'){sc+=5;why.push('Fast auto-eval')}else if(r[11]==='P'){sc+=3;why.push('Auto-eval')}
-  if(r[12]==='O'){sc+=4;why.push('FOB origin')}
-  if(r[16]==='D'){sc+=4;why.push('Dest. inspection')}
-  if(r[7]&&-daysLeft(r[7])<=1){sc+=5;why.push('New')}
-  if(pd){sc+=6;why.unshift('Past due · still Open')}
-  return sc>=(+R.minScore||0)?{sc,why}:null;
-}
+const pickOf=window.BP_PICKS.makePickOf({lastAw,histRead,daysLeft,openAmsc,secOf,asWonLast});
 let PK=[],PK_N=25;
 function pkState(r){const k=key(r),s=(CRM.picks||{})[k];if(s&&s.st==='skip')return 'skip';const p=pipe[k];if(p)return Object.values(p.quotes||{}).some(q=>q.requested)?'sent':'pipe';return ''}
 function pkCompute(){const R=pkCompile(pkR());PK=[];for(const r of D.rows){const x=pickOf(r,R);if(x)PK.push({r,...x})}
@@ -2126,6 +2089,13 @@ function pkRulesSum(){const R=pkCompile(pkR());return `${R.fscL.length?R.fscL.le
 const supFscs=s=>codesOf(s.fscs||'');
 function pkDistrib(r){return sups().filter(s=>s.quoting!=='No'&&inCodes(supFscs(s),r[3]||''))}
 const PKF=new Map();
+// Emails found by the daily lookup (contacts-data branch). Shown as suggestions; used only after you click ✓ Use.
+let CT={},CT_P=null;
+// First day each line became a pick (written by the daily job, ingest/picks.mjs), for the "New today" mark.
+let PK_FIRST={};fetch('data/picks.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{PK_FIRST=j.firstSeen||{};if(!$('#picksView').classList.contains('hidden'))renderPicks()}).catch(()=>{});
+const pkFirst=r=>PK_FIRST[key(r)]||null, pkIsNew=r=>{const f=pkFirst(r);return f?f>=today:(r[7]&&-daysLeft(r[7])<=1)};
+function loadContacts(){if(!CT_P)CT_P=fetch((CFG.contactsBase||'https://raw.githubusercontent.com/tier2rigging/bidpilot/contacts-data/')+'contacts.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{c:{}}).then(j=>{CT=j.c||{}}).catch(()=>{});return CT_P}
+const titleCo=n=>String(n||'').replace(/\b([A-Z])([A-Z]+)\b/g,(x,f,rest)=>f+rest.toLowerCase());
 function pkVet(r){const n=r[1];if(!PKF.has(n))PKF.set(n,(async()=>{
   let it=null;try{it=/^\d{13}$/.test(n)?await flisItem(n):null}catch{}
   const src=new Map();for(const[c,pn]of(r[15]||[]))if(c&&!src.has(c))src.set(c,{cage:c,pn,from:'RFQ'});
@@ -2144,22 +2114,25 @@ function pkSrcRow(r,s,dist){
   const sup=dist?s:supByCage(s.cage),co=s.co,name=dist?(s.name||s.cage):((sup&&sup.name)||(co&&co.name)||'CAGE '+s.cage);
   const where=dist?'Your distributor for FSC '+r[3]:[co&&[co.city,co.state].filter(Boolean).join(', '),s.pn?'P/N '+esc(s.pn):'',s.from==='catalog'?'from DLA catalog':''].filter(Boolean).join(' · ');
   const req=sup&&((pipe[key(r)]||{}).quotes||{})[sup.id];
-  let act;
+  let act='';
   if(sup&&sup.quoting==='No')act='<span class="tag t-warn">not quoting</span>';
   else if(sup&&sup.email)act=`<a class="btn ${req&&req.requested?'':'p'} pkMail" data-sid="${esc(sup.id)}" href="${mailto(sup,[r])}">✉ ${req&&req.requested?'✓ Drafted '+esc(req.requested)+' · draft again':'Draft email'}</a>`;
-  else act=`<a class="btn" target="_blank" rel="noopener" href="${pkGoogle(co,s.cage)}">🔎 Find email</a><button class="btn pkAdd" data-c="${esc(s.cage||'')}" data-n="${esc((co&&co.name)||'')}" data-sid="${esc(sup?sup.id:'')}">+ Add email</button>`;
-  return `<div class="pkSrc"><div class="nm"><b>${esc(name)} ${s.cage?`<span class="small">${cageA(s.cage)}</span>`:''}</b><span class="small">${where}${sup&&sup.email?' · '+esc(sup.email):''}</span></div><div class="act">${act}</div></div>`;
+  const ct=!dist&&!(sup&&sup.email)&&CT[s.cage],found=ct&&ct.e;
+  if(!act&&found)act=`<button class="btn p pkUse" data-c="${esc(s.cage)}" data-n="${esc((co&&co.name)||ct.n||'')}" data-sid="${esc(sup?sup.id:'')}">✓ Use this email</button><a class="btn" target="_blank" rel="noopener" href="${pkGoogle(co,s.cage)}">🔎</a>`;
+  else if(!act)act=`<a class="btn" target="_blank" rel="noopener" href="${pkGoogle(co,s.cage)}">🔎 Find email</a><button class="btn pkAdd" data-c="${esc(s.cage||'')}" data-n="${esc((co&&co.name)||'')}" data-sid="${esc(sup?sup.id:'')}">+ Add email</button>`;
+  const ctLine=ct?`<span class="small" style="display:block">${found?`Found: <b>${esc(ct.e)}</b> `:'No email found online. '}${ct.p?'📞 '+esc(ct.p)+' ':''}${ct.u?`<a target="_blank" rel="noopener" href="${esc(ct.u)}">source</a>`:''}${ct.note?' · '+esc(ct.note):''}</span>`:'';
+  return `<div class="pkSrc"><div class="nm"><b>${esc(name)} ${s.cage?`<span class="small">${cageA(s.cage)}</span>`:''}</b><span class="small">${where}${sup&&sup.email?' · '+esc(sup.email):''}</span>${ctLine}</div><div class="act">${act}</div></div>`;
 }
 function pkCard(p,i){const r=p.r,st=pkState(r),la=lastAw(r),dl=daysLeft(r[8]);
   return `<div class="pick${st?' done':''}" data-i="${i}">
   <div><h3>${esc(r[4])}</h3><div class="small">NSN ${fmtNsn(r[1])} · FSC ${esc(r[3])} ${esc((FSC[r[3]]||'').slice(0,30))}</div>
     <div class="small">Qty <b>${r[5]??''} ${esc(r[6]||'')}</b> · ${SA[r[9]]||r[9]||''} · ${r[17]?`<span class="tag t-warn">Past due ${esc(r[8])}, Open on ${esc(r[17])}</span>`:`Return by <b>${esc(r[8]||'')}</b>${dl!=null?` (${dl}d)`:''}`}</div>
-    <div class="why">${p.why.map(w=>`<span class="tag ${/Past due|Never|COTS/.test(w)?'t-ok':'t-acc'}">${esc(w)}</span>`).join('')}<span class="tag" title="Pick score">★ ${p.sc}</span>${st==='skip'?'<span class="tag t-warn">Skipped</span>':st==='sent'?'<span class="tag t-ok">Quotes requested</span>':st==='pipe'?'<span class="tag t-acc">In pipeline</span>':''}</div>
+    <div class="why">${pkIsNew(r)?'<span class="tag t-ok">🆕 New today</span>':pkFirst(r)?`<span class="tag" title="First became a pick">Pick since ${esc(pkFirst(r).slice(5))}</span>`:''}${p.why.map(w=>`<span class="tag ${/Past due|Never|COTS/.test(w)?'t-ok':'t-acc'}">${esc(w)}</span>`).join('')}<span class="tag" title="Pick score">★ ${p.sc}</span>${st==='skip'?'<span class="tag t-warn">Skipped</span>':st==='sent'?'<span class="tag t-ok">Quotes requested</span>':st==='pipe'?'<span class="tag t-acc">In pipeline</span>':''}</div>
     <div class="pkActs"><button class="btn pkOpen">Open RFQ</button><a class="btn" target="_blank" rel="noopener" href="${pdf(r)}">PDF</a>${st==='skip'?'<button class="btn pkUnskip">Unskip</button>':'<button class="btn pkSkip">Skip</button>'}</div></div>
   <div class="pkTgt"><div class="lbl">Target price</div><div class="small">Checking…</div></div>
   <div class="srcs"><div class="lbl">Ask for quotes</div><div class="pkSrcs"><div class="small">Finding approved makers…</div></div></div></div>`}
 async function pkFill(el,r){
-  const v=await pkVet(r);if(!el.isConnected)return;
+  const v=await pkVet(r);await loadContacts();if(!el.isConnected)return;
   if(pkR().noCsi&&v.it&&v.it.cr==='F'){el.outerHTML='';return}
   const t=pkTarget(r,v.it);
   el.querySelector('.pkTgt').innerHTML=`<div class="lbl">Target price</div>${t?`<div class="tgt">${pkMoney(t.v)}<span class="small">/ea</span></div><div class="small">${esc(t.how)}</div><div class="small">Line value ≈ <b>${pkMoney(t.v*(r[5]||0))}</b></div>`:'<div class="small">No price on record. Quotes set the price.</div>'}${v.it&&v.it.n&&v.it.n!==r[4]?`<div class="small" style="margin-top:4px">📇 ${esc(v.it.n)}</div>`:''}`;
@@ -2167,30 +2140,80 @@ async function pkFill(el,r){
   const rows=v.list.map(s=>{const sp=supByCage(s.cage);if(sp)seen.add(sp.id);return pkSrcRow(r,s,false)}).concat(D2.filter(s=>!seen.has(s.id)).map(s=>pkSrcRow(r,s,true)));
   el.querySelector('.pkSrcs').innerHTML=rows.join('')||`<div class="small">No maker named in the RFQ or the DLA catalog. Add a distributor for FSC ${esc(r[3])} in Manage → Suppliers ("Also quotes these FSCs").</div>`;
 }
+
+// Filter tab: narrows today's list without changing the saved rules (kept in this browser).
+const PF_DEF={q:'',neu:'',fsc:[],sa:'',cots:'',pd:'',pmin:'',pmax:'',vmin:'',qmin:'',qmax:'',mail:'',type:''};
+let PF=Object.assign({},PF_DEF,store.get('bp_pkf',{}));
+const pfOn=()=>Object.keys(PF_DEF).filter(k=>k==='fsc'?PF.fsc.length:PF[k]!=='').length;
+function pkHasMail(r){if(pkDistrib(r).some(s=>s.email))return true;return (r[15]||[]).some(a=>{const s=supByCage(a[0]);return s&&s.email&&s.quoting!=='No'})}
+function pfMatch(r,skipFsc){
+  if(!skipFsc&&PF.fsc.length&&!PF.fsc.includes(r[3]))return false;
+  if(PF.q){const q=PF.q.toLowerCase().replace(/-/g,'');if(!(`${r[4]} ${r[1]} ${r[0]} ${(r[15]||[]).map(a=>a.join(' ')).join(' ')}`).toLowerCase().includes(q))return false}
+  if(PF.neu&&!pkIsNew(r))return false;
+  if(PF.sa&&(r[9]||'N')!==PF.sa)return false;
+  if(PF.cots==='z'&&r[10]!=='Z')return false;if(PF.cots==='nz'&&r[10]==='Z')return false;
+  if(PF.pd==='pd'&&!r[17])return false;if(PF.pd==='cur'&&r[17])return false;
+  if(PF.type==='fast'&&!['F','P'].includes(r[11]))return false;
+  const q=r[5]||0;if(PF.qmin!==''&&q<+PF.qmin)return false;if(PF.qmax!==''&&q>+PF.qmax)return false;
+  if(PF.pmin!==''||PF.pmax!==''||PF.vmin!==''){const la=lastAw(r),u=la&&la.unit>0?la.unit:null;if(u==null)return false;
+    if(PF.pmin!==''&&u<+PF.pmin)return false;if(PF.pmax!==''&&u>+PF.pmax)return false;if(PF.vmin!==''&&u*q<+PF.vmin)return false}
+  if(PF.mail){const m=pkHasMail(r);if(PF.mail==='ready'&&!m)return false;if(PF.mail==='need'&&m)return false}
+  return true}
+function pkFiltForm(){
+  const sel=(id,opts)=>`<select id="${id}" data-k="${id.slice(3).toLowerCase()}">${opts.map(([a,b])=>`<option value="${a}"${PF[id.slice(3).toLowerCase()]===a?' selected':''}>${b}</option>`).join('')}</select>`;
+  const num=(id,ph)=>`<input id="${id}" data-k="${id.slice(3).toLowerCase()}" type="number" min="0" placeholder="${ph}" value="${esc(PF[id.slice(3).toLowerCase()])}">`;
+  $('#pkFilt').innerHTML=`<div class="small" style="margin:6px 0 2px">Narrows today's list. Your saved rules don't change.</div>
+  <label>Search</label><input id="pf_Q" data-k="q" placeholder="Item, NSN, part number, CAGE" value="${esc(PF.q)}">
+  <div class="row2"><div><label>Set-aside</label>${sel('pf_Sa',[['','Any'],['N','Unrestricted'],['Y','Small bus.']])}</div><div><label>Items</label>${sel('pf_Cots',[['','Any'],['z','COTS'],['nz','Non-COTS']])}</div></div>
+  <div class="row2"><div><label>Return-by</label>${sel('pf_Pd',[['','Any'],['cur','Still current'],['pd','Past due, still Open']])}</div><div><label>Supplier email</label>${sel('pf_Mail',[['','Any'],['ready','Ready to email'],['need','Needs an email']])}</div></div>
+  <label>Show</label>${sel('pf_Neu',[['','All open picks'],['1','Only new today']])}
+  <label>RFQ type</label>${sel('pf_Type',[['','Any'],['fast','Fast or auto-evaluation']])}
+  <div class="row2"><div><label>Last paid min $/ea</label>${num('pf_Pmin','0')}</div><div><label>Last paid max $/ea</label>${num('pf_Pmax','Any')}</div></div>
+  <div class="row2"><div><label>Qty min</label>${num('pf_Qmin','0')}</div><div><label>Qty max</label>${num('pf_Qmax','Any')}</div></div>
+  <label>Line value at last price, min $</label>${num('pf_Vmin','e.g. 500')}
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><label style="margin:0">FSCs with open picks</label><button class="btn" id="pfClear" style="font-size:12px;padding:3px 8px">Clear filters</button></div>
+  <div class="small">Click to show only that FSC (click more to add).</div>
+  <div class="fsclist" id="pfFsc" style="max-height:none"></div>
+  <button class="btn p phOnly" id="pfShow" style="width:100%;margin-top:10px">Show picks ↓</button>`;
+  $('#pfShow').onclick=()=>{$('#pkRulesD').open=false;$('#pkList').scrollIntoView({behavior:'smooth'})};
+  let t;$('#pkFilt').querySelectorAll('[data-k]').forEach(el=>{const go=()=>{PF[el.dataset.k]=el.value.trim();store.set('bp_pkf',PF);PK_N=25;renderPicks()};el.onchange=go;if(el.tagName==='INPUT')el.oninput=()=>{clearTimeout(t);t=setTimeout(go,250)}});
+  $('#pfClear').onclick=()=>{PF=JSON.parse(JSON.stringify(PF_DEF));store.set('bp_pkf',PF);pkFiltForm();PK_N=25;renderPicks()};
+  $('#pfFsc').onclick=e=>{const d=e.target.closest('[data-f]');if(!d)return;const f=d.dataset.f;PF.fsc=PF.fsc.includes(f)?PF.fsc.filter(x=>x!==f):[...PF.fsc,f];store.set('bp_pkf',PF);PK_N=25;renderPicks()};
+}
+function pfFscList(base){const c={};for(const p of base)if(pfMatch(p.r,true))c[p.r[3]]=(c[p.r[3]]||0)+1;
+  for(const f of PF.fsc)if(!c[f])c[f]=0;
+  const el=$('#pfFsc');if(!el)return;el.innerHTML=Object.entries(c).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([f,n])=>`<div data-f="${esc(f)}" class="${PF.fsc.includes(f)?'on':''}" title="${esc(FSC[f]||'')}"><span>${PF.fsc.includes(f)?'✓ ':''}<b>${esc(f)}</b> ${esc((FSC[f]||'').slice(0,28))}</span><span>${n}</span></div>`).join('')||'<div class="small">None</div>';
+  const n=pfOn();$('#pkFOn').textContent=n?`(${n})`:''}
+const pkSide=w=>{$('#pkTabF').classList.toggle('on',w==='f');$('#pkTabR').classList.toggle('on',w==='r');$('#pkFilt').classList.toggle('hidden',w!=='f');$('#pkRules').classList.toggle('hidden',w!=='r')};
+$('#pkTabF').onclick=()=>pkSide('f');$('#pkTabR').onclick=()=>pkSide('r');
 function renderPicks(){
   if(!PD_STATE&&pkR().pd)loadPastDue();
   pkCompute();$('#pkRulesSum').textContent=pkRulesSum();
-  const show=$('#pkShowDone').checked,L=PK.filter(p=>show||!pkState(p.r)),n=L.length;
-  const nNew=PK.filter(p=>!pkState(p.r)&&p.r[7]&&-daysLeft(p.r[7])<=1).length,nPd=PK.filter(p=>!pkState(p.r)&&p.r[17]).length;
-  $('#pkHead').textContent=`Today's picks: ${PK.filter(p=>!pkState(p.r)).length.toLocaleString()}`;
+  const show=$('#pkShowDone').checked,base=PK.filter(p=>show||!pkState(p.r)),L=base.filter(p=>pfMatch(p.r)),n=L.length;pfFscList(base);
+  const nNew=PK.filter(p=>!pkState(p.r)&&pkIsNew(p.r)).length,nPd=PK.filter(p=>!pkState(p.r)&&p.r[17]).length;
+  $('#pkHead').textContent=`Today's picks: ${PK.filter(p=>!pkState(p.r)).length.toLocaleString()}`+(pfOn()?` · ${n.toLocaleString()} shown by your filters`:'');
   $('#pkSub').textContent=`${nNew} new today · ${nPd} past due but still Open · data updated ${new Date(D.updated||Date.now()).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}${PD_STATE===1?' · loading past-due lines…':''}. Every email opens as a draft for you to review and send.`;
   const vis=L.slice(0,PK_N);
-  $('#pkList').innerHTML=vis.map((p,i)=>pkCard(p,i)).join('')||'<p class="small">No RFQs match your rules today. Loosen a rule on the left (for example the minimum score or years since last bought).</p>';
+  $('#pkList').innerHTML=vis.map((p,i)=>pkCard(p,i)).join('')||(pfOn()?'<p class="small">No picks match your filters. Try <b>Clear filters</b>.</p>':'<p class="small">No RFQs match your rules today. Loosen a rule under ⚙ My rules (for example the minimum score or years since last bought).</p>');
   $('#pkMore').style.display=n>PK_N?'':'none';$('#pkMore').textContent=`Show ${Math.min(25,n-PK_N)} more (${(n-PK_N).toLocaleString()} left)`;
   $('#pkList').querySelectorAll('.pick').forEach(el=>pkFill(el,vis[+el.dataset.i].r));
 }
-$('#pkList').onclick=e=>{const c=e.target.closest('.pick');if(!c)return;const r=PK.filter(p=>$('#pkShowDone').checked||!pkState(p.r))[+c.dataset.i];
+$('#pkList').onclick=e=>{const c=e.target.closest('.pick');if(!c)return;const r=PK.filter(p=>($('#pkShowDone').checked||!pkState(p.r))&&pfMatch(p.r))[+c.dataset.i];
   if(!r)return;const row=r.r,k=key(row);
   if(e.target.closest('.pkOpen'))return openDrawer(row);
   if(e.target.closest('.pkSkip')){CRM.picks[k]={st:'skip',saved:nowIso()};crmSave();toast('Skipped. Tick "Show skipped" to bring it back.');return renderPicks()}
   if(e.target.closest('.pkUnskip')){delete CRM.picks[k];CRM.deleted['k:'+k]=nowIso();crmSave();return renderPicks()}
   const m=e.target.closest('.pkMail');if(m){const sid=m.dataset.sid;setTimeout(()=>{markRequested([row],sid);pkFill(c,row)},300);return}
-  const a=e.target.closest('.pkAdd');if(a){const ex=a.dataset.sid&&CRM.suppliers[a.dataset.sid];supForm(ex||{cage:a.dataset.c,name:a.dataset.n.replace(/\b([A-Z])([A-Z]+)\b/g,(x,f,rest)=>f+rest.toLowerCase())},()=>pkFill(c,row));return}
+  const u=e.target.closest('.pkUse');if(u){const c0=u.dataset.c,ct=CT[c0]||{},ex=(u.dataset.sid&&CRM.suppliers[u.dataset.sid])||{};const id=ex.id||c0;
+    CRM.suppliers[id]={...ex,id,cage:c0,name:ex.name||titleCo(u.dataset.n),email:ct.e,phone:ex.phone||ct.p||'',quoting:ex.quoting||'Yes',auto:false,notes:((ex.notes?ex.notes+'\n':'')+`Email found online${ct.u?' ('+ct.u+')':''}, confirmed ${today}.`),saved:nowIso()};
+    crmSave();toast(`Saved ${esc(ct.e)} to your suppliers.`);return pkFill(c,row)}
+  const a=e.target.closest('.pkAdd');if(a){const ex=a.dataset.sid&&CRM.suppliers[a.dataset.sid];supForm(ex||{cage:a.dataset.c,name:titleCo(a.dataset.n)},()=>pkFill(c,row));return}
 };
 $('#pkShowDone').onchange=()=>{PK_N=25;renderPicks()};
 $('#pkMore').onclick=()=>{PK_N+=25;renderPicks()};
 $('#tabPicks').onclick=()=>{$('#picksView').classList.remove('hidden');$('#findView').classList.add('hidden');$('#pipeView').classList.add('hidden');$('#tabPicks').classList.add('on');$('#tabFind').classList.remove('on');$('#tabPipe').classList.remove('on');
-  if(window.innerWidth<=760)$('#pkRulesD').open=false;pkRulesForm();renderPicks()};
+  if(window.innerWidth<=760)$('#pkRulesD').open=false;pkRulesForm();pkFiltForm();renderPicks()};
+if(location.hash==='#picks')setTimeout(()=>$('#tabPicks').click(),0);
 
 pruneSeen(); sugRefresh(); renderViews(); chips(); pipeCount(); run(); syncBadge('Local only'); ordBadge(); try{pkCompute()}catch{}
 initServer().then(m=>{if(m==='blocked')return;if(m){pruneSeen();refreshViews();return sync().then(autoOutcomes).then(watchStartup)}return (CFG.repo&&CFG.token?sync():Promise.resolve()).then(autoOutcomes).then(watchStartup)});
