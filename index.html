@@ -17,6 +17,22 @@ nav{display:flex;gap:4px;margin-left:auto}nav button{border:1px solid var(--line
 nav button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 main{display:grid;grid-template-columns:280px 1fr;gap:16px;padding:16px;max-width:1600px;margin:0 auto}
 #findView{align-items:start}
+#picksView{grid-template-columns:300px minmax(0,1fr);align-items:start}
+#pkSide{position:sticky;top:calc(var(--hdrH,58px) + 12px);max-height:calc(100vh - var(--hdrH,58px) - 24px);overflow:auto}
+#pkSide summary{cursor:pointer;list-style:none}#pkSide summary::-webkit-details-marker{display:none}
+.pkChk{display:inline-flex!important;gap:6px;align-items:center;text-transform:none!important;font-size:13px!important;font-weight:400!important;color:var(--ink)!important;margin:0!important}.pkChk input{width:auto}
+.pkSkipL{font-size:12px;line-height:1.5;margin-top:4px;color:var(--mute)}.pkSkipL b{color:var(--ink)}
+.pick{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.8fr) minmax(0,1.4fr);gap:14px}
+.pick.done{opacity:.6}.pick h3{margin:0 0 4px;font-size:15px}
+.pick .why{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.pick .tgt{font-size:20px;font-weight:800}.pick .lbl{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--mute);margin-bottom:2px}
+.pkSrc{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:13px}.pkSrc:first-child{border-top:0}
+.pkSrc a.cageLnk{color:var(--mute);font-weight:500}.pkSrc .nm{min-width:0}.pkSrc .nm b{display:block}.pkSrc .act{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;flex:none}
+.pkSrc .act .btn{font-size:12px;padding:4px 8px;text-decoration:none}
+.pkActs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.pkActs .btn{font-size:12px;padding:4px 9px}
+@media (max-width:1100px){.pick{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pick .srcs{grid-column:1/-1}}
+@media (max-width:760px){#picksView{grid-template-columns:minmax(0,1fr)!important;padding:10px;gap:10px}#pkSide{position:static;max-height:none}
+  .pick{grid-template-columns:minmax(0,1fr);gap:8px;padding:10px}.pkSrc{flex-wrap:wrap}.pkSrc .act{width:100%;justify-content:flex-start}.pkSrc .act .btn{flex:1;text-align:center;padding:8px}}
 @media (max-width:900px){main{grid-template-columns:1fr}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
 label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;color:var(--mute);margin:10px 0 4px}
@@ -234,7 +250,7 @@ tbody tr:hover td{background:var(--hov)!important}
   <div class="brand"><div><h1>BID<b>PILOT</b></h1><div class="tag">Government Contracting Intelligence</div></div></div>
   <span class="meta" id="meta"></span>
   <span class="small" id="wsBadge" style="display:none"></span><button class="btn" id="admBtn" style="display:none" title="Users, workspaces and lock-outs">👤 Admin</button> <span class="sync" id="syncBadge" title="Sync settings">Local only</span><button class="btn" id="nsnBtn" title="Look up any NSN, part number or CAGE in DLA's public catalog (free, no limits)">📇 NSN lookup</button> <button class="btn" id="watchBtn" title="Watchlist: NSNs you want to know about when they come up for bid">🔔 <span id="watchN"></span></button> <button class="btn" id="rdBtn" title="Pull the requirements out of an RFQ PDF">📄 Read RFQ</button> <button class="btn" id="cfgBtn" title="Settings">⚙ Settings</button>
-  <nav><button id="tabFind" class="on" title="Find and filter solicitations">Discover</button><button id="tabPipe" title="Bids, suppliers, and orders">Manage <span id="pipeCount"></span> <span id="ordNewTop"></span></button></nav>
+  <nav><button id="tabPicks" title="Easy-win RFQs picked by your rules, with supplier quote emails ready to send">🎯 Picks <span id="pkCount"></span></button><button id="tabFind" class="on" title="Find and filter solicitations">Discover</button><button id="tabPipe" title="Bids, suppliers, and orders">Manage <span id="pipeCount"></span> <span id="ordNewTop"></span></button></nav>
 </header>
 
 <main id="findView">
@@ -394,6 +410,19 @@ tbody tr:hover td{background:var(--hov)!important}
     </table></div>
     </div>
     <p class="small" id="syncNote"></p>
+  </section>
+</main>
+
+<main id="picksView" class="hidden">
+  <aside class="card" id="pkSide">
+    <details id="pkRulesD" open><summary><b>⚙ My pick rules</b> <span class="small" id="pkRulesSum"></span></summary>
+    <div id="pkRules"></div></details>
+  </aside>
+  <section class="card">
+    <div class="bar"><div><strong id="pkHead">Today's picks</strong><div class="small" id="pkSub"></div></div>
+      <span><label class="pkChk"><input type="checkbox" id="pkShowDone"> Show skipped &amp; requested</label></span></div>
+    <div id="pkList"></div>
+    <div style="text-align:center;margin-top:10px"><button class="btn" id="pkMore">Show 25 more</button></div>
   </section>
 </main>
 
@@ -560,18 +589,18 @@ const CFG=Object.assign({repo:'',token:'',sig:'Tier2 Rigging LLC\nCAGE: 175A8\nM
 CFG.qp=Object.assign({cage:'175A8',disc:'1',mfg:'DD',fobCity:'Manorville',fobState:'NY',fobCountry:'US'},CFG.qp||{});
 if(!Array.isArray(CFG.myfsc))CFG.myfsc=store.get('t2_myfsc',[])||[];
 let CRM=store.get('bp_crm',null)||{pipeline:store.get('t2_pipe',{}),suppliers:{},deleted:{}};
-CRM.pipeline=CRM.pipeline||{};CRM.suppliers=CRM.suppliers||{};CRM.orders=CRM.orders||{};CRM.viewed=CRM.viewed||{};CRM.views=CRM.views||{};CRM.watch=CRM.watch||{};CRM.deleted=CRM.deleted||{};
-const pickSettings=()=>({saved:CFG.settingsSaved||'',sig:CFG.sig,tpl:CFG.tpl,poBuyer:CFG.poBuyer,mtarget:CFG.mtarget,qp:{...CFG.qp},myfsc:[...(CFG.myfsc||[])]});
+CRM.pipeline=CRM.pipeline||{};CRM.suppliers=CRM.suppliers||{};CRM.orders=CRM.orders||{};CRM.viewed=CRM.viewed||{};CRM.views=CRM.views||{};CRM.watch=CRM.watch||{};CRM.picks=CRM.picks||{};CRM.deleted=CRM.deleted||{};
+const pickSettings=()=>({saved:CFG.settingsSaved||'',sig:CFG.sig,tpl:CFG.tpl,poBuyer:CFG.poBuyer,mtarget:CFG.mtarget,qp:{...CFG.qp},myfsc:[...(CFG.myfsc||[])],picks:CFG.picks||null});
 if(!CRM.settings)CRM.settings=pickSettings();
-function applySettings(){const st=CRM.settings;if(!st||!st.saved||(st.saved<=(CFG.settingsSaved||'')))return;if(st.sig!=null)CFG.sig=st.sig;if(st.poBuyer!=null)CFG.poBuyer=st.poBuyer;if(st.tpl)CFG.tpl=st.tpl;if(st.mtarget)CFG.mtarget=st.mtarget;if(st.qp)CFG.qp=Object.assign({},CFG.qp,st.qp);if(Array.isArray(st.myfsc))try{const had=CFG.myfsc||[];CFG.myfsc=st.myfsc;if(typeof fscSel!=='undefined'&&(!fscSel.size||canon([...fscSel].sort())===canon([...had].sort()))){fscSel=new Set(CFG.myfsc);chips();run()}}catch{}CFG.settingsSaved=st.saved;store.set('bp_cfg',CFG)}
+function applySettings(){const st=CRM.settings;if(!st||!st.saved||(st.saved<=(CFG.settingsSaved||'')))return;if(st.sig!=null)CFG.sig=st.sig;if(st.poBuyer!=null)CFG.poBuyer=st.poBuyer;if(st.tpl)CFG.tpl=st.tpl;if(st.mtarget)CFG.mtarget=st.mtarget;if(st.picks)CFG.picks=st.picks;if(st.qp)CFG.qp=Object.assign({},CFG.qp,st.qp);if(Array.isArray(st.myfsc))try{const had=CFG.myfsc||[];CFG.myfsc=st.myfsc;if(typeof fscSel!=='undefined'&&(!fscSel.size||canon([...fscSel].sort())===canon([...had].sort()))){fscSel=new Set(CFG.myfsc);chips();run()}}catch{}CFG.settingsSaved=st.saved;store.set('bp_cfg',CFG)}
 let pipe=CRM.pipeline;
 const nowIso=()=>new Date().toISOString();
 function canon(o){return JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v)}
 function mergeCRM(a,b){
-  const out={pipeline:{},suppliers:{},orders:{},viewed:{},views:{},watch:{},deleted:{...(a.deleted||{})}};
+  const out={pipeline:{},suppliers:{},orders:{},viewed:{},views:{},watch:{},picks:{},deleted:{...(a.deleted||{})}};
   for(const[k,t]of Object.entries(b.deleted||{}))if(!out.deleted[k]||t>out.deleted[k])out.deleted[k]=t;
-  for(const col of['pipeline','suppliers','orders','viewed','views','watch']){
-    const A=a[col]||{},B=b[col]||{},pre={pipeline:'p:',orders:'o:',viewed:'v:',views:'w:',watch:'n:'}[col]||'s:';
+  for(const col of['pipeline','suppliers','orders','viewed','views','watch','picks']){
+    const A=a[col]||{},B=b[col]||{},pre={pipeline:'p:',orders:'o:',viewed:'v:',views:'w:',watch:'n:',picks:'k:'}[col]||'s:';
     for(const id of new Set([...Object.keys(A),...Object.keys(B)])){
       const x=A[id],y=B[id];let w=!x?y:!y?x:((y.saved||'')>(x.saved||'')?y:x);
       if(col==='pipeline'&&x&&y&&w){const q={...(x.quotes||{})};for(const[s,v]of Object.entries(y.quotes||{}))if(!q[s]||(v.date||'')>(q[s].date||''))q[s]=v;w={...w,quotes:q}}
@@ -600,7 +629,7 @@ async function sync(){
       else if(g.status!==404)throw new Error(g.status===401?'bad token':g.status===404?'repo not found':'GitHub '+g.status);
       const merged=mergeCRM(remote,CRM);
       CRM=merged;pipe=CRM.pipeline;store.set('bp_crm',CRM);
-      if(canon(merged)===canon({pipeline:remote.pipeline||{},suppliers:remote.suppliers||{},orders:remote.orders||{},viewed:remote.viewed||{},views:remote.views||{},watch:remote.watch||{},deleted:remote.deleted||{},settings:remote.settings||null}))break;
+      if(canon(merged)===canon({pipeline:remote.pipeline||{},suppliers:remote.suppliers||{},orders:remote.orders||{},viewed:remote.viewed||{},views:remote.views||{},watch:remote.watch||{},picks:remote.picks||{},deleted:remote.deleted||{},settings:remote.settings||null}))break;
       const p=await gh('PUT',{message:'BidPilot CRM update',content:b64e(JSON.stringify(merged,null,1)),...(sha?{sha}:{})});
       if(p.status===409||p.status===422)continue;
       if(!p.ok)throw new Error(p.status===403||p.status===404?'token needs Contents read/write on this repo':'GitHub '+p.status);
@@ -615,7 +644,7 @@ async function sync(){
 // SERVER is null until /api/me answers; without the API (old setup, or opened as a file) BidPilot
 // keeps working the old way: this browser + optional GitHub sync.
 let SERVER=null, SRV_VER=0;
-const EMPTY_CRM=()=>({pipeline:{},suppliers:{},orders:{},viewed:{},views:{},watch:{},deleted:{}});
+const EMPTY_CRM=()=>({pipeline:{},suppliers:{},orders:{},viewed:{},views:{},watch:{},picks:{},deleted:{}});
 async function api(method,path,body){const r=await fetch('/api/'+path,{method,cache:'no-store',credentials:'same-origin',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});const ct=r.headers.get('content-type')||'';const j=ct.includes('json')?await r.json().catch(()=>({})):{};return{status:r.status,ok:r.ok,json:j,isApi:ct.includes('json')}}
 async function serverSync(){
   if(syncing){scheduleSync();return}
@@ -635,7 +664,7 @@ async function serverSync(){
   }catch(e){syncBadge('Sync error','err');$('#syncBadge').title=e.message}
   finally{syncing=false}
 }
-const SETTINGS_KEYS=['sig','mtarget','tpl','myfsc'];   // personal; the company answers (CFG.qp) are shared by the workspace
+const SETTINGS_KEYS=['sig','mtarget','tpl','myfsc','picks'];   // personal; the company answers (CFG.qp) are shared by the workspace
 let CAN_CO=false;
 async function saveServerSettings(){if(!SERVER)return;const d={};for(const k of SETTINGS_KEYS)if(CFG[k]!==undefined)d[k]=CFG[k];await api('PUT','settings',{data:d,...(CAN_CO?{company:{qp:CFG.qp}}:{})})}
 function blockScreen(title,msg){document.body.innerHTML=`<div style="max-width:520px;margin:12vh auto;padding:24px;font:15px/1.5 system-ui,sans-serif;text-align:center"><div style="font:800 26px system-ui;letter-spacing:.5px;color:#c8102e;margin-bottom:12px">BID<b>PILOT</b></div><h2 style="margin:0 0 8px">${esc(title)}</h2><p style="color:#555">${esc(msg)}</p><p style="color:#777;font-size:13px">Signed in through Cloudflare Access. To use a different account, close this browser window and sign in again.</p></div>`}
@@ -791,7 +820,7 @@ const seen=r=>!!CRM.viewed[vkey(r)];
 function markSeen(r,on=true){const k=vkey(r);if(on){if(CRM.viewed[k])return;CRM.viewed[k]={saved:nowIso()};delete CRM.deleted['v:'+k]}else{delete CRM.viewed[k];CRM.deleted['v:'+k]=nowIso()}
   CRM.pipeline=pipe;store.set('bp_crm',CRM);scheduleSync()}
 function pruneSeen(){const open=new Set(D.rows.map(vkey));for(const k of Object.keys(CRM.viewed))if(!open.has(k))delete CRM.viewed[k]}
-function refreshViews(){refreshWatch();renderViews();pipeCount();renderTable();ordBadge();if(!$('#pipeView').classList.contains('hidden')){renderPipe();renderSup();renderOrd();if(!$('#trkPane').classList.contains('hidden'))renderTrk()}}
+function refreshViews(){refreshWatch();if(typeof renderPicks==='function'&&!$('#picksView').classList.contains('hidden'))renderPicks();renderViews();pipeCount();renderTable();ordBadge();if(!$('#pipeView').classList.contains('hidden')){renderPipe();renderSup();renderOrd();if(!$('#trkPane').classList.contains('hidden'))renderTrk()}}
 
 let fscSel=new Set(store.get('t2_fscSel',[]).length?store.get('t2_fscSel',[]):(CFG.myfsc||[])), sortK=8, sortDir=1, page=0, PER=100, filtered=[];
 
@@ -943,7 +972,7 @@ function filt(skipFsc){
   });
 }
 let PD_STATE=0; // 0 not loaded, 1 loading, 2 loaded
-window.PASTDUE_LOAD=d=>{const have=new Set(D.rows.map(key));let n=0;for(const r of d.rows||[]){if(have.has(key(r)))continue;D.rows.push(r);n++}PD_STATE=2;PD_N=n;refreshWatch();sugRefresh();renderViews();const o=$('#pdF option[value="pd"]');if(o)o.textContent=`Past due, still Open on DIBBS (${n.toLocaleString()})`;run()};
+window.PASTDUE_LOAD=d=>{const have=new Set(D.rows.map(key));let n=0;for(const r of d.rows||[]){if(have.has(key(r)))continue;D.rows.push(r);n++}PD_STATE=2;PD_N=n;refreshWatch();sugRefresh();renderViews();if(typeof renderPicks==='function'&&!$('#picksView').classList.contains('hidden'))renderPicks();else try{pkCompute()}catch{};const o=$('#pdF option[value="pd"]');if(o)o.textContent=`Past due, still Open on DIBBS (${n.toLocaleString()})`;run()};
 let PD_N=0;
 function loadPastDue(){if(PD_STATE)return;PD_STATE=1;const s=document.createElement('script');s.src='data/pastdue.js?'+Date.now().toString(36).slice(0,-4);s.onerror=()=>{PD_STATE=2;const o=$('#pdF option[value="pd"]');if(o)o.textContent='Past due (not built yet: runs with the daily job)';run()};document.head.appendChild(s)}
 // Left panel: count active filters per section, remember which sections are open
@@ -1550,6 +1579,7 @@ function supForm(s,after){
   modal(`<div class="bar"><strong>${s.id?'Edit supplier':'New supplier'}</strong><button class="btn" id="mX">✕</button></div>
   ${f('sName','Company name',s.name)}<div class="row2">${f('sCage','CAGE',s.cage)}${f('sContact','Contact name',s.contact)}</div>
   <div class="row2">${f('sEmail','Email (for RFQs)',s.email,'email')}${f('sPhone','Phone',s.phone)}</div>${f('sWeb','Website',s.website)}
+  ${f('sFsc','Also quotes these FSCs (distributor), e.g. 1670, 3940, 4020',s.fscs)}
   <label>Include in RFQ emails?</label><select id="sQuoting"><option value="Yes" ${s.quoting!=='No'?'selected':''}>Yes</option><option value="No" ${s.quoting==='No'?'selected':''}>No, never send them RFQs</option></select>
   <label>Notes</label><textarea id="sNotes" rows="3">${esc(s.notes||'')}</textarea><div class="small" style="margin-top:2px">Don't store passwords, bank or tax info here.</div>
   ${s.cage?`<div class="small" style="margin-top:6px">Look up ${cageA(s.cage)} on DLA CAGE for the company name and address.</div>`:''}
@@ -1558,7 +1588,7 @@ function supForm(s,after){
   $('#sSave').onclick=()=>{
     const cage=$('#sCage').value.trim().toUpperCase(),dup=cage&&supByCage(cage);
     const id=s.id||(dup&&dup.id)||(cage||('s'+Date.now().toString(36)));
-    CRM.suppliers[id]={...(CRM.suppliers[id]||{}),id,name:$('#sName').value.trim(),cage,contact:$('#sContact').value.trim(),email:$('#sEmail').value.trim(),phone:$('#sPhone').value.trim(),website:$('#sWeb').value.trim(),quoting:$('#sQuoting').value,auto:false,notes:$('#sNotes').value,saved:nowIso()};
+    CRM.suppliers[id]={...(CRM.suppliers[id]||{}),id,name:$('#sName').value.trim(),cage,contact:$('#sContact').value.trim(),email:$('#sEmail').value.trim(),phone:$('#sPhone').value.trim(),website:$('#sWeb').value.trim(),fscs:$('#sFsc').value.replace(/[^0-9,\s]/g,'').trim(),quoting:$('#sQuoting').value,auto:false,notes:$('#sNotes').value,saved:nowIso()};
     crmSave();closeModal();renderSup();after&&after(id);
   };
   if(s.id)$('#sDel').onclick=()=>{if(!confirmDel())return;delete CRM.suppliers[s.id];CRM.deleted['s:'+s.id]=nowIso();crmSave();closeModal();renderSup()};
@@ -2002,10 +2032,167 @@ $('#stOrd').onclick=()=>subtab('stOrd');
 $('#stPipe').onclick=()=>subtab('stPipe');
 $('#stSup').onclick=()=>subtab('stSup');
 $('#pipeCsv').onclick=()=>csv(Object.values(pipe).map(p=>{const r=p.row;const qs=Object.entries(p.quotes||{}).filter(([,q])=>q.price!=null).map(([id,q])=>`${(CRM.suppliers[id]||{}).name||id}: $${q.price}${q.lead?' / '+q.lead+'d':''}`).join('; ');const bm=bidMath(p,r[5]||1);return[p.status,r[8],r[0],fmtNsn(r[1]),r[4],r[5],p.vendor,p.cost,p.ship,p.pack,p.labor,p.freight,p.other,bm.cost.toFixed(2),p.bid,p.bid?bm.margin.toFixed(1):'',qs,p.notes]}),['Status','Return by','Solicitation','NSN','Item','Qty','Supplier','Supplier $/ea','Inbound ship','Packaging','Labor','Outbound freight','Other','Total cost','My bid $/ea','Margin %','Quotes','Notes']);
-$('#tabFind').onclick=()=>{$('#findView').classList.remove('hidden');$('#pipeView').classList.add('hidden');$('#tabFind').classList.add('on');$('#tabPipe').classList.remove('on')};
-$('#tabPipe').onclick=()=>{$('#pipeView').classList.remove('hidden');$('#findView').classList.add('hidden');$('#tabPipe').classList.add('on');$('#tabFind').classList.remove('on');renderPipe();renderSup();renderOrd()};
+$('#tabFind').onclick=()=>{$('#findView').classList.remove('hidden');$('#pipeView').classList.add('hidden');$('#picksView').classList.add('hidden');$('#tabFind').classList.add('on');$('#tabPipe').classList.remove('on');$('#tabPicks').classList.remove('on')};
+$('#tabPipe').onclick=()=>{$('#pipeView').classList.remove('hidden');$('#findView').classList.add('hidden');$('#picksView').classList.add('hidden');$('#tabPipe').classList.add('on');$('#tabFind').classList.remove('on');$('#tabPicks').classList.remove('on');renderPipe();renderSup();renderOrd()};
 
-pruneSeen(); sugRefresh(); renderViews(); chips(); pipeCount(); run(); syncBadge('Local only'); ordBadge();
+
+// ---------- 🎯 Picks: easy-win RFQs found by your own rules, with supplier quote emails ready ----------
+// Every daily update brings new RFQs; this scores all of them (every FSC) against the rules below,
+// vets each pick (approved makers and part numbers from the RFQ and the DLA catalog, last price paid)
+// and lines up a quote-request email to each source. Nothing is ever sent from here: each button opens
+// a draft in your mail program for you to review and send.
+const PK_DEF={fsc:'',skip:'5305, 5306, 5307, 5310, 5315, 5320, 5325, 65, 15, 16, 17, 2840, 2915, 2925, 2935, 2945, 2995',keep:'1670, 5340',
+  src:'zpn',sa:['N','Y'],yrs:'1',pd:true,minDays:3,type:'',noDwg:true,noSec:true,noCsi:true,qmin:'',qmax:'',words:'AIRCRAFT, HELICOPTER, AIRFRAME',minScore:45};
+const pkR=()=>Object.assign({},PK_DEF,CFG.picks||{});
+const codesOf=t=>String(t||'').split(/[^0-9]+/).filter(c=>c.length===2||c.length===4);
+const fsgName=g=>{const n=Object.entries(FSC).filter(([c])=>c.startsWith(g));return n.length?`group ${g}xx (${n.length} FSCs, e.g. ${n.slice(0,2).map(([,v])=>v.toLowerCase().slice(0,26)).join('; ')})`:`group ${g}xx`};
+const codeName=c=>c.length===2?fsgName(c):(FSC[c]||'').toLowerCase();
+function pkCompile(R){return{...R,fscL:codesOf(R.fsc),skipL:codesOf(R.skip),keepL:codesOf(R.keep),wordsL:String(R.words||'').split(',').map(w=>w.trim().toUpperCase()).filter(Boolean),qmin:R.qmin===''?null:+R.qmin,qmax:R.qmax===''?null:+R.qmax}}
+const inCodes=(L,f)=>L.some(c=>c===f||(c.length===2&&f.startsWith(c)));
+function pickOf(r,R){
+  const f=r[3]||'',keep=inCodes(R.keepL,f);
+  if(R.fscL.length&&!keep&&!inCodes(R.fscL,f))return null;
+  if(!keep&&inCodes(R.skipL,f))return null;
+  const nm=String(r[4]||'').toUpperCase();if(R.wordsL.some(w=>nm.includes(w)))return null;
+  const pd=!!r[17];
+  if(pd){if(!R.pd||-daysLeft(r[8])>183||-daysLeft(r[17])>7)return null}
+  else{const dl=daysLeft(r[8]);if(dl!==null&&dl<R.minDays)return null}
+  if(!R.sa.includes(r[9]||'N'))return null;
+  const as=r[15]||[],z=r[10]==='Z';
+  if(!openAmsc(r[10]))return null;
+  if(R.src==='z'&&!z)return null;
+  if(!z&&!as.length)return null;
+  if(R.type==='fast'&&!['F','P'].includes(r[11]))return null;
+  if(R.noDwg&&r[18]==='D')return null;
+  if(R.noSec&&secOf(r).some(c=>c==='RD004'||c==='RQ032'))return null;
+  if(R.qmin!=null&&(r[5]||0)<R.qmin)return null;
+  if(R.qmax!=null&&(r[5]||0)>R.qmax)return null;
+  const la=lastAw(r),age=la?-daysLeft(la.date)/365:null;
+  if(!la&&!histRead(r))return null;
+  if(R.yrs==='never'&&la)return null;
+  if(la&&R.yrs!=='0'&&age<(+R.yrs||1))return null;
+  let sc=0;const why=[];
+  if(z){sc+=30;why.push('COTS')}else{sc+=12;why.push('Open sourcing')}
+  if(!la){sc+=25;why.push('Never procured')}
+  else if(age>=2){sc+=22+Math.min(8,Math.floor(age)-2);why.push(`Last bought ${Math.floor(age)}y ago`)}
+  else if(age>=1){sc+=14;why.push('Last bought 1y+ ago')}
+  if(la&&la.same)sc-=15;else if(la){sc+=6;why.push('No repeat winner')}
+  if(la&&asWonLast(r))sc-=5;
+  if(as.length){sc+=8;why.push(`${as.length} approved P/N`)}
+  if(r[9]==='Y'){sc+=10;why.push('Small bus. set-aside')}
+  if(r[11]==='F'){sc+=5;why.push('Fast auto-eval')}else if(r[11]==='P'){sc+=3;why.push('Auto-eval')}
+  if(r[12]==='O'){sc+=4;why.push('FOB origin')}
+  if(r[16]==='D'){sc+=4;why.push('Dest. inspection')}
+  if(r[7]&&-daysLeft(r[7])<=1){sc+=5;why.push('New')}
+  if(pd){sc+=6;why.unshift('Past due · still Open')}
+  return sc>=(+R.minScore||0)?{sc,why}:null;
+}
+let PK=[],PK_N=25;
+function pkState(r){const k=key(r),s=(CRM.picks||{})[k];if(s&&s.st==='skip')return 'skip';const p=pipe[k];if(p)return Object.values(p.quotes||{}).some(q=>q.requested)?'sent':'pipe';return ''}
+function pkCompute(){const R=pkCompile(pkR());PK=[];for(const r of D.rows){const x=pickOf(r,R);if(x)PK.push({r,...x})}
+  PK.sort((a,b)=>b.sc-a.sc||(a.r[8]||'').localeCompare(b.r[8]||''));
+  const n=PK.filter(p=>!pkState(p.r)).length;$('#pkCount').textContent=n?`(${n.toLocaleString()})`:''}
+function pkRulesForm(){
+  const R=pkR(),sel=(id,opts,v)=>`<select id="${id}">${opts.map(([a,b])=>`<option value="${a}"${String(v)===a?' selected':''}>${b}</option>`).join('')}</select>`;
+  const ck=(id,l,v)=>`<label class="pkChk" style="margin-top:8px!important"><input type="checkbox" id="${id}"${v?' checked':''}> ${l}</label>`;
+  const list=t=>codesOf(t).map(c=>`<div><b>${c}</b> ${esc(codeName(c))}</div>`).join('')||'<div>None</div>';
+  $('#pkRules').innerHTML=`<div class="small" style="margin:6px 0 2px">Every daily update is checked against these rules. Saved to your account, so your phone uses the same ones.</div>
+  <label>Search these FSCs</label><input id="pkFsc" value="${esc(R.fsc)}" placeholder="Blank = all FSCs">
+  <label>Skip these FSCs / groups</label><textarea id="pkSkip" rows="3">${esc(R.skip)}</textarea><div class="pkSkipL" id="pkSkipL">${list(R.skip)}</div>
+  <label>Always include (beats the skip list)</label><input id="pkKeep" value="${esc(R.keep)}"><div class="pkSkipL" id="pkKeepL">${list(R.keep)}</div>
+  <label>Skip items whose name contains</label><input id="pkWords" value="${esc(R.words)}" placeholder="Comma separated">
+  <label>Items</label>${sel('pkSrc',[['zpn','COTS, or non-COTS with an approved part to buy'],['z','COTS only (AMSC Z)']],R.src)}
+  <label>Set-asides I can bid</label><div class="sachk" id="pkSa">${Object.entries(SA).map(([c,n])=>`<label><input type="checkbox" value="${c}"${R.sa.includes(c)?' checked':''}> ${n}</label>`).join('')}</div>
+  <label>Not bought by DLA in</label>${sel('pkYrs',[['never','Never bought'],['1','1+ years, or never'],['2','2+ years, or never'],['3','3+ years, or never'],['0','Any (ignore history)']],R.yrs)}
+  <label>RFQ type</label>${sel('pkType',[['','Any'],['fast','Fast or auto-evaluation only']],R.type)}
+  <div class="row2"><div><label>Qty min</label><input id="pkQmin" type="number" min="0" value="${esc(R.qmin)}"></div><div><label>Qty max</label><input id="pkQmax" type="number" min="0" value="${esc(R.qmax)}"></div></div>
+  <div class="row2"><div><label>Min days left</label><input id="pkDays" type="number" min="0" value="${esc(R.minDays)}"></div><div><label>Min score</label><input id="pkMin" type="number" min="0" value="${esc(R.minScore)}"></div></div>
+  ${ck('pkPd','Include past-due lines DIBBS still shows Open',R.pd)}
+  ${ck('pkDwg','Skip drawing / spec items',R.noDwg)}
+  ${ck('pkSec','Skip CMMC and export-controlled items',R.noSec)}
+  ${ck('pkCsi','Hide flight-safety critical parts (catalog)',R.noCsi)}
+  <div style="display:flex;gap:6px;margin-top:12px"><button class="btn p" id="pkSave">Save rules</button><button class="btn" id="pkDef">Back to defaults</button></div>`;
+  const upd=()=>{$('#pkSkipL').innerHTML=list($('#pkSkip').value);$('#pkKeepL').innerHTML=list($('#pkKeep').value)};
+  $('#pkSkip').oninput=upd;$('#pkKeep').oninput=upd;
+  $('#pkSave').onclick=()=>{CFG.picks={fsc:$('#pkFsc').value.trim(),skip:$('#pkSkip').value.trim(),keep:$('#pkKeep').value.trim(),words:$('#pkWords').value.trim(),src:$('#pkSrc').value,
+    sa:[...document.querySelectorAll('#pkSa input:checked')].map(i=>i.value),yrs:$('#pkYrs').value,type:$('#pkType').value,qmin:$('#pkQmin').value,qmax:$('#pkQmax').value,
+    minDays:+$('#pkDays').value||0,minScore:+$('#pkMin').value||0,pd:$('#pkPd').checked,noDwg:$('#pkDwg').checked,noSec:$('#pkSec').checked,noCsi:$('#pkCsi').checked};
+    pkSaveCfg();PK_N=25;renderPicks();toast('Pick rules saved.')};
+  $('#pkDef').onclick=()=>{if(!confirm('Put every pick rule back to the defaults?'))return;CFG.picks=null;pkSaveCfg();pkRulesForm();renderPicks()};
+}
+function pkSaveCfg(){CFG.settingsSaved=nowIso();CRM.settings=pickSettings();store.set('bp_cfg',CFG);store.set('bp_crm',CRM);if(SERVER)saveServerSettings();else scheduleSync()}
+function pkRulesSum(){const R=pkCompile(pkR());return `${R.fscL.length?R.fscL.length+' FSCs':'All FSCs'} · skipping ${R.skipL.length}`}
+// Sources for one pick: approved CAGEs from the RFQ, else active makers from the DLA catalog, plus your distributors for this FSC.
+const supFscs=s=>codesOf(s.fscs||'');
+function pkDistrib(r){return sups().filter(s=>s.quoting!=='No'&&inCodes(supFscs(s),r[3]||''))}
+const PKF=new Map();
+function pkVet(r){const n=r[1];if(!PKF.has(n))PKF.set(n,(async()=>{
+  let it=null;try{it=/^\d{13}$/.test(n)?await flisItem(n):null}catch{}
+  const src=new Map();for(const[c,pn]of(r[15]||[]))if(c&&!src.has(c))src.set(c,{cage:c,pn,from:'RFQ'});
+  if(!src.size&&it&&it.p)for(const p of it.p){if(p[2]&&p[2]!=='A')continue;if(!src.has(p[1]))src.set(p[1],{cage:p[1],pn:p[0],from:'catalog'});if(src.size>=5)break}
+  const list=[...src.values()].slice(0,8);
+  await Promise.all(list.map(async s=>{try{s.co=await flisCage(s.cage)}catch{}}));
+  return{it,list};
+})());return PKF.get(n)}
+const pkGoogle=(co,c)=>'https://www.google.com/search?q='+encodeURIComponent(`"${(co&&co.name)||c}" ${co&&co.city?co.city:''} sales email request for quote`);
+function pkTarget(r,it){const la=lastAw(r),mm=it&&flisMain(it);
+  if(la&&la.unit)return{v:la.unit,how:`Last award ${new Date(la.date+'T12:00').toLocaleDateString(undefined,{month:'short',year:'numeric'})}${la.cage?' · CAGE '+la.cage:''}`};
+  if(mm&&+mm[4])return{v:+mm[4],how:'DLA catalog price (no award on record)'};
+  return null}
+const pkMoney=v=>'$'+(+v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+function pkSrcRow(r,s,dist){
+  const sup=dist?s:supByCage(s.cage),co=s.co,name=dist?(s.name||s.cage):((sup&&sup.name)||(co&&co.name)||'CAGE '+s.cage);
+  const where=dist?'Your distributor for FSC '+r[3]:[co&&[co.city,co.state].filter(Boolean).join(', '),s.pn?'P/N '+esc(s.pn):'',s.from==='catalog'?'from DLA catalog':''].filter(Boolean).join(' · ');
+  const req=sup&&((pipe[key(r)]||{}).quotes||{})[sup.id];
+  let act;
+  if(sup&&sup.quoting==='No')act='<span class="tag t-warn">not quoting</span>';
+  else if(sup&&sup.email)act=`<a class="btn ${req&&req.requested?'':'p'} pkMail" data-sid="${esc(sup.id)}" href="${mailto(sup,[r])}">✉ ${req&&req.requested?'✓ Drafted '+esc(req.requested)+' · draft again':'Draft email'}</a>`;
+  else act=`<a class="btn" target="_blank" rel="noopener" href="${pkGoogle(co,s.cage)}">🔎 Find email</a><button class="btn pkAdd" data-c="${esc(s.cage||'')}" data-n="${esc((co&&co.name)||'')}" data-sid="${esc(sup?sup.id:'')}">+ Add email</button>`;
+  return `<div class="pkSrc"><div class="nm"><b>${esc(name)} ${s.cage?`<span class="small">${cageA(s.cage)}</span>`:''}</b><span class="small">${where}${sup&&sup.email?' · '+esc(sup.email):''}</span></div><div class="act">${act}</div></div>`;
+}
+function pkCard(p,i){const r=p.r,st=pkState(r),la=lastAw(r),dl=daysLeft(r[8]);
+  return `<div class="pick${st?' done':''}" data-i="${i}">
+  <div><h3>${esc(r[4])}</h3><div class="small">NSN ${fmtNsn(r[1])} · FSC ${esc(r[3])} ${esc((FSC[r[3]]||'').slice(0,30))}</div>
+    <div class="small">Qty <b>${r[5]??''} ${esc(r[6]||'')}</b> · ${SA[r[9]]||r[9]||''} · ${r[17]?`<span class="tag t-warn">Past due ${esc(r[8])}, Open on ${esc(r[17])}</span>`:`Return by <b>${esc(r[8]||'')}</b>${dl!=null?` (${dl}d)`:''}`}</div>
+    <div class="why">${p.why.map(w=>`<span class="tag ${/Past due|Never|COTS/.test(w)?'t-ok':'t-acc'}">${esc(w)}</span>`).join('')}<span class="tag" title="Pick score">★ ${p.sc}</span>${st==='skip'?'<span class="tag t-warn">Skipped</span>':st==='sent'?'<span class="tag t-ok">Quotes requested</span>':st==='pipe'?'<span class="tag t-acc">In pipeline</span>':''}</div>
+    <div class="pkActs"><button class="btn pkOpen">Open RFQ</button><a class="btn" target="_blank" rel="noopener" href="${pdf(r)}">PDF</a>${st==='skip'?'<button class="btn pkUnskip">Unskip</button>':'<button class="btn pkSkip">Skip</button>'}</div></div>
+  <div class="pkTgt"><div class="lbl">Target price</div><div class="small">Checking…</div></div>
+  <div class="srcs"><div class="lbl">Ask for quotes</div><div class="pkSrcs"><div class="small">Finding approved makers…</div></div></div></div>`}
+async function pkFill(el,r){
+  const v=await pkVet(r);if(!el.isConnected)return;
+  if(pkR().noCsi&&v.it&&v.it.cr==='F'){el.outerHTML='';return}
+  const t=pkTarget(r,v.it);
+  el.querySelector('.pkTgt').innerHTML=`<div class="lbl">Target price</div>${t?`<div class="tgt">${pkMoney(t.v)}<span class="small">/ea</span></div><div class="small">${esc(t.how)}</div><div class="small">Line value ≈ <b>${pkMoney(t.v*(r[5]||0))}</b></div>`:'<div class="small">No price on record. Quotes set the price.</div>'}${v.it&&v.it.n&&v.it.n!==r[4]?`<div class="small" style="margin-top:4px">📇 ${esc(v.it.n)}</div>`:''}`;
+  const D2=pkDistrib(r),seen=new Set();
+  const rows=v.list.map(s=>{const sp=supByCage(s.cage);if(sp)seen.add(sp.id);return pkSrcRow(r,s,false)}).concat(D2.filter(s=>!seen.has(s.id)).map(s=>pkSrcRow(r,s,true)));
+  el.querySelector('.pkSrcs').innerHTML=rows.join('')||`<div class="small">No maker named in the RFQ or the DLA catalog. Add a distributor for FSC ${esc(r[3])} in Manage → Suppliers ("Also quotes these FSCs").</div>`;
+}
+function renderPicks(){
+  if(!PD_STATE&&pkR().pd)loadPastDue();
+  pkCompute();$('#pkRulesSum').textContent=pkRulesSum();
+  const show=$('#pkShowDone').checked,L=PK.filter(p=>show||!pkState(p.r)),n=L.length;
+  const nNew=PK.filter(p=>!pkState(p.r)&&p.r[7]&&-daysLeft(p.r[7])<=1).length,nPd=PK.filter(p=>!pkState(p.r)&&p.r[17]).length;
+  $('#pkHead').textContent=`Today's picks: ${PK.filter(p=>!pkState(p.r)).length.toLocaleString()}`;
+  $('#pkSub').textContent=`${nNew} new today · ${nPd} past due but still Open · data updated ${new Date(D.updated||Date.now()).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}${PD_STATE===1?' · loading past-due lines…':''}. Every email opens as a draft for you to review and send.`;
+  const vis=L.slice(0,PK_N);
+  $('#pkList').innerHTML=vis.map((p,i)=>pkCard(p,i)).join('')||'<p class="small">No RFQs match your rules today. Loosen a rule on the left (for example the minimum score or years since last bought).</p>';
+  $('#pkMore').style.display=n>PK_N?'':'none';$('#pkMore').textContent=`Show ${Math.min(25,n-PK_N)} more (${(n-PK_N).toLocaleString()} left)`;
+  $('#pkList').querySelectorAll('.pick').forEach(el=>pkFill(el,vis[+el.dataset.i].r));
+}
+$('#pkList').onclick=e=>{const c=e.target.closest('.pick');if(!c)return;const r=PK.filter(p=>$('#pkShowDone').checked||!pkState(p.r))[+c.dataset.i];
+  if(!r)return;const row=r.r,k=key(row);
+  if(e.target.closest('.pkOpen'))return openDrawer(row);
+  if(e.target.closest('.pkSkip')){CRM.picks[k]={st:'skip',saved:nowIso()};crmSave();toast('Skipped. Tick "Show skipped" to bring it back.');return renderPicks()}
+  if(e.target.closest('.pkUnskip')){delete CRM.picks[k];CRM.deleted['k:'+k]=nowIso();crmSave();return renderPicks()}
+  const m=e.target.closest('.pkMail');if(m){const sid=m.dataset.sid;setTimeout(()=>{markRequested([row],sid);pkFill(c,row)},300);return}
+  const a=e.target.closest('.pkAdd');if(a){const ex=a.dataset.sid&&CRM.suppliers[a.dataset.sid];supForm(ex||{cage:a.dataset.c,name:a.dataset.n.replace(/\b([A-Z])([A-Z]+)\b/g,(x,f,rest)=>f+rest.toLowerCase())},()=>pkFill(c,row));return}
+};
+$('#pkShowDone').onchange=()=>{PK_N=25;renderPicks()};
+$('#pkMore').onclick=()=>{PK_N+=25;renderPicks()};
+$('#tabPicks').onclick=()=>{$('#picksView').classList.remove('hidden');$('#findView').classList.add('hidden');$('#pipeView').classList.add('hidden');$('#tabPicks').classList.add('on');$('#tabFind').classList.remove('on');$('#tabPipe').classList.remove('on');
+  if(window.innerWidth<=760)$('#pkRulesD').open=false;pkRulesForm();renderPicks()};
+
+pruneSeen(); sugRefresh(); renderViews(); chips(); pipeCount(); run(); syncBadge('Local only'); ordBadge(); try{pkCompute()}catch{}
 initServer().then(m=>{if(m==='blocked')return;if(m){pruneSeen();refreshViews();return sync().then(autoOutcomes).then(watchStartup)}return (CFG.repo&&CFG.token?sync():Promise.resolve()).then(autoOutcomes).then(watchStartup)});
 </script>
 </body>
