@@ -440,7 +440,7 @@ tbody tr:hover td{background:var(--hov)!important}
 <script src="data/hist-summary.js"></script>
 <script src="data/reqcodes.js"></script>
 <script src="rfqreader.js"></script>
-<script src="picks-core.js"></script>
+<script src="picks-core.js?v=20261209b"></script>
 <script>
 const D = window.RFQ_DATA || {rows:[]}, FSC = window.FSC_NAMES || {}, AS_SUM=(window.AWARD_SUMMARY||{}).n||{};
 const AWC={}; window.AW_LOAD=(f,rows)=>{AWC[f]=rows};
@@ -2143,7 +2143,7 @@ function pkCard(p,i){const r=p.r,st=pkState(r),la=lastAw(r),dl=daysLeft(r[8]);
   return `<div class="pick${st?' done':''}" data-i="${i}">
   <div><h3><a href="#" class="pkOpen" style="color:inherit;text-decoration:none" title="Open the full RFQ review">${esc(r[4])}</a></h3><div class="small">NSN ${fmtNsn(r[1])} · FSC ${esc(r[3])} ${esc((FSC[r[3]]||'').slice(0,30))}</div>
     <div class="small">Qty <b>${r[5]??''} ${esc(r[6]||'')}</b> · ${SA[r[9]]||r[9]||''} · ${r[17]?`<span class="tag t-warn">Past due ${esc(r[8])}, Open on ${esc(r[17])}</span>`:`Return by <b>${esc(r[8]||'')}</b>${dl!=null?` (${dl}d)`:''}`}</div>
-    <div class="why">${pkIsNew(r)?'<span class="tag t-ok">🆕 New today</span>':pkFirst(r)?`<span class="tag" title="First became a pick">Pick since ${esc(pkFirst(r).slice(5))}</span>`:''}${p.sc==null?'<span class="tag t-warn">No longer a pick (still open: check the RFQ)</span>':''}${p.why.map(w=>`<span class="tag ${/Past due|Never|COTS/.test(w)?'t-ok':'t-acc'}">${esc(w)}</span>`).join('')}${p.sc==null?'':`<button class="tag pkSc" style="border:0;cursor:pointer;font:inherit;font-size:11px;font-weight:700" title="Ease score: ${esc(p.pts.map(([l,n])=>`${n>0?'+':''}${n} ${l}`).join(', '))}. Tap for details.">★ ${p.sc}</button>`}${st==='skip'?'<span class="tag t-warn">Skipped</span>':st==='sent'?'<span class="tag t-ok">Quotes requested</span>':st==='pipe'?'<span class="tag t-acc">In pipeline</span>':''}</div>
+    <div class="why">${pkIsNew(r)?'<span class="tag t-ok">🆕 New today</span>':pkFirst(r)?`<span class="tag" title="First became a pick">Pick since ${esc(pkFirst(r).slice(5))}</span>`:''}${p.sc==null?'<span class="tag t-warn">No longer a pick (still open: check the RFQ)</span>':''}${p.why.map(w=>`<span class="tag ${/Past due|Never|COTS/.test(w)?'t-ok':'t-acc'}">${esc(w)}</span>`).join('')}${p.sc==null?'':`<button class="tag pkSc" style="border:0;cursor:pointer;font:inherit;font-size:11px;font-weight:700" title="Ease score: ${esc((p.pts||[]).map(([l,n])=>`${n>0?'+':''}${n} ${l}`).join(', '))}. Tap for details.">★ ${p.sc}</button>`}${st==='skip'?'<span class="tag t-warn">Skipped</span>':st==='sent'?'<span class="tag t-ok">Quotes requested</span>':st==='pipe'?'<span class="tag t-acc">In pipeline</span>':''}</div>
     <div class="pkActs"><button class="btn pkFavB" title="Favorite this pick to come back to it (Filter → Favorites only)">${pkFav(r)?'⭐ Favorite':'☆ Favorite'}</button><button class="btn p pkOpen" title="Full RFQ review: item lookups and images, DLA catalog, PDF, solicitation page, NSN history, quote form, details and history">🔎 Review RFQ</button><a class="btn" target="_blank" rel="noopener" href="${pdf(r)}">PDF</a>${st==='skip'?'<button class="btn pkUnskip">Unskip</button>':'<button class="btn pkSkip">Skip</button>'}</div></div>
   <div class="pkTgt"><div class="lbl">Target price</div><div class="small">Checking…</div></div>
   <div class="srcs"><div class="lbl">Ask for quotes</div><div class="pkSrcs"><div class="small">Finding approved makers…</div></div></div></div>`}
@@ -2218,7 +2218,7 @@ function renderPicks(){
   $('#pkHead').textContent=`Today's picks: ${PK.filter(p=>!pkState(p.r)).length.toLocaleString()}`+(pfOn()?` · ${n.toLocaleString()} shown by your filters`:'');
   $('#pkSub').textContent=`${nNew} new today · ${nPd} past due but still Open · data updated ${new Date(D.updated||Date.now()).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}${PD_STATE===1?' · loading past-due lines…':''}. Every email opens as a draft for you to review and send.`;
   const vis=L.slice(0,PK_N);PK_VIS=vis;
-  $('#pkList').innerHTML=vis.map((p,i)=>pkCard(p,i)).join('')||(pfOn()?'<p class="small">No picks match your filters. Try <b>Clear filters</b>.</p>':'<p class="small">No RFQs match your rules today. Loosen a rule under ⚙ My rules (for example the minimum score or years since last bought).</p>');
+  $('#pkList').innerHTML=vis.map((p,i)=>{try{return pkCard(p,i)}catch(e){console.error('pick card',e);return ''}}).join('')||(pfOn()?'<p class="small">No picks match your filters. Try <b>Clear filters</b>.</p>':'<p class="small">No RFQs match your rules today. Loosen a rule under ⚙ My rules (for example the minimum score or years since last bought).</p>');
   $('#pkMore').style.display=n>PK_N?'':'none';$('#pkMore').textContent=`Show ${Math.min(25,n-PK_N)} more (${(n-PK_N).toLocaleString()} left)`;
   $('#pkList').querySelectorAll('.pick').forEach(el=>pkFill(el,vis[+el.dataset.i].r));
 }
@@ -2229,7 +2229,7 @@ $('#pkList').onclick=e=>{const c=e.target.closest('.pick');if(!c)return;const r=
     e.target.closest('.pkFavB').textContent=on?'⭐ Favorite':'☆ Favorite';toast(on?'Added to favorites. Filter → Favorites only shows them.':'Removed from favorites.');
     const n=Object.values(CRM.picks).filter(v=>v.fav).length;$('#pkFavN').textContent=n?`(${n})`:'';if(PF.fav&&!on)renderPicks();return}
   if(e.target.closest('.pkSc')){const ex=c.querySelector('.pkScB');if(ex)return ex.remove();
-    c.querySelector('.why').insertAdjacentHTML('afterend',`<div class="pkScB small" style="margin-top:6px;border:1px solid var(--line);border-radius:8px;padding:6px 8px"><b>Ease score ${r.sc}</b>: points for signs of an easy, low-competition buy. Higher is easier. Picks need ${esc(pkR().minScore)}+ (⚙ My rules).<br>${r.pts.map(([l,n])=>`<span style="display:inline-block;min-width:34px;font-weight:700;color:${n<0?'var(--acc)':'var(--ok)'}">${n>0?'+':''}${n}</span>${esc(l)}`).join('<br>')}</div>`);return}
+    c.querySelector('.why').insertAdjacentHTML('afterend',`<div class="pkScB small" style="margin-top:6px;border:1px solid var(--line);border-radius:8px;padding:6px 8px"><b>Ease score ${r.sc}</b>: points for signs of an easy, low-competition buy. Higher is easier. Picks need ${esc(pkR().minScore)}+ (⚙ My rules).<br>${(r.pts||[]).map(([l,n])=>`<span style="display:inline-block;min-width:34px;font-weight:700;color:${n<0?'var(--acc)':'var(--ok)'}">${n>0?'+':''}${n}</span>${esc(l)}`).join('<br>')}</div>`);return}
   if(e.target.closest('.pkSkip')){CRM.picks[k]={...(CRM.picks[k]||{}),st:'skip',saved:nowIso()};crmSave();toast('Skipped. Tick "Show skipped" to bring it back.');return renderPicks()}
   if(e.target.closest('.pkUnskip')){const cur=CRM.picks[k]||{};if(cur.fav)CRM.picks[k]={...cur,st:'',saved:nowIso()};else{delete CRM.picks[k];CRM.deleted['k:'+k]=nowIso()}crmSave();return renderPicks()}
   const m=e.target.closest('.pkMail');if(m){const sid=m.dataset.sid;setTimeout(()=>{markRequested([row],sid);pkFill(c,row)},300);return}
