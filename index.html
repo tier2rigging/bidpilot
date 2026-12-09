@@ -440,7 +440,8 @@ tbody tr:hover td{background:var(--hov)!important}
 <script src="data/hist-summary.js"></script>
 <script src="data/reqcodes.js"></script>
 <script src="rfqreader.js"></script>
-<script src="picks-core.js?v=20261209b"></script>
+<script src="picks-core.js?v=20261210a"></script>
+<script src="bids.js?v=20261210a"></script>
 <script>
 const D = window.RFQ_DATA || {rows:[]}, FSC = window.FSC_NAMES || {}, AS_SUM=(window.AWARD_SUMMARY||{}).n||{};
 const AWC={}; window.AW_LOAD=(f,rows)=>{AWC[f]=rows};
@@ -2050,7 +2051,7 @@ const {PK_DEF,codesOf,pkCompile,inCodes}=window.BP_PICKS;
 const pkR=()=>Object.assign({},PK_DEF,CFG.picks||{});
 const fsgName=g=>{const n=Object.entries(FSC).filter(([c])=>c.startsWith(g));return n.length?`group ${g}xx (${n.length} FSCs, e.g. ${n.slice(0,2).map(([,v])=>v.toLowerCase().slice(0,26)).join('; ')})`:`group ${g}xx`};
 const codeName=c=>c.length===2?fsgName(c):(FSC[c]||'').toLowerCase();
-const pickOf=window.BP_PICKS.makePickOf({lastAw,histRead,daysLeft,openAmsc,secOf,asWonLast});
+const pickOf=window.BP_PICKS.makePickOf({lastAw,histRead,daysLeft,openAmsc,secOf,asWonLast,myHist:r=>window.BP_BIDS?BP_BIDS.myHist(r):null});
 let PK=[],PK_N=25;
 const pkFav=r=>!!((CRM.picks||{})[key(r)]||{}).fav;
 let PK_VIS=[];
@@ -2244,6 +2245,7 @@ $('#tabPicks').onclick=()=>{$('#picksView').classList.remove('hidden');$('#findV
   if(window.innerWidth<=760)$('#pkRulesD').open=false;pkRulesForm();pkFiltForm();renderPicks()};
 if(location.hash==='#picks')setTimeout(()=>$('#tabPicks').click(),0);
 
+try{if(window.BP_BIDS)BP_BIDS.install()}catch(e){console.error('bids install',e)}
 pruneSeen(); sugRefresh(); renderViews(); chips(); pipeCount(); run(); syncBadge('Local only'); ordBadge(); try{pkCompute()}catch{}
 initServer().then(m=>{if(m==='blocked')return;if(m){pruneSeen();refreshViews();return sync().then(autoOutcomes).then(watchStartup)}return (CFG.repo&&CFG.token?sync():Promise.resolve()).then(autoOutcomes).then(watchStartup)});
 </script>
