@@ -1075,7 +1075,7 @@ function openDrawer(r){
     <a class="btn" target="_blank" rel="noopener" href="${DIBBS}/RA/Quote/QuoteFrm.aspx?sn=${r[0]}">Quote form</a>
   </div></div>
   <div class="kv" style="margin:10px 0">
-    <div>NSN</div><div>${fmtNsn(r[1])} ${/^\d{13}$/.test(r[1])?`<button class="btn" id="wTog" style="font-size:12px;padding:2px 8px" title="${isWatched(r[1])?'Stop watching this NSN':'Get an alert whenever this NSN comes up for bid'}">${isWatched(r[1])?'🔔 Watching ✓':'🔔 Watch this NSN'}</button>`:''}</div>
+    <div>NSN</div><div>${fmtNsn(r[1])} ${/^\d{13}$/.test(r[1])?`<button class="btn" id="dNsnLk" style="font-size:12px;padding:2px 8px" title="Open this NSN in the DLA catalog: part numbers, CAGEs, price, codes">📇 NSN lookup</button> <button class="btn" id="wTog" style="font-size:12px;padding:2px 8px" title="${isWatched(r[1])?'Stop watching this NSN':'Get an alert whenever this NSN comes up for bid'}">${isWatched(r[1])?'🔔 Watching ✓':'🔔 Watch this NSN'}</button>`:''}</div>
     <div>FSC</div><div>${r[3]} ${esc(FSC[r[3]]||'')}</div>
     <div>Qty</div><div>${r[5]??''} ${r[6]||''}</div>
     <div>Return by</div><div>${r[8]} ${r[17]?`<span class="tag t-warn">past due</span> <span class="small">DIBBS showed it Open on ${r[17]}. DLA may still take or ask for updated quotes. Confirm on the solicitation page.</span>`:`(${daysLeft(r[8])} days)`}</div>
@@ -1139,6 +1139,7 @@ function openDrawer(r){
 `;
   dr.classList.add('open');
   markCur();ackWatch(r);
+  if($('#dNsnLk'))$('#dNsnLk').onclick=()=>nsnLookup(fmtNsn(r[1]));
   if($('#wTog'))$('#wTog').onclick=()=>{watchSet(r[1],!isWatched(r[1]),'',r[4]);openDrawer(r)};
   $("#dclose").onclick=closeDrawer;
   flisInto($('#itemCat'),r[1]);
