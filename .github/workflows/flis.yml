@@ -1,0 +1,62 @@
+name: Monthly NSN catalog update
+# DLA blocks GitHub's servers from its download site, so the zips come in by hand once a month:
+#   1. Download IDENTIFICATION.zip, REFERENCE.zip, MANAGEMENT.zip and CAGE.zip from
+#      https://www.dla.mil/Information-Operations/FLIS-Data-Electronic-Reading-Room/
+#   2. On GitHub: Releases > Draft a new release > tag "flis-2027-01" (any tag starting with flis-),
+#      drag the 4 zips in, Publish.
+# This workflow then builds the lookup files, publishes them to the flis-data branch (one commit,
+# replaced each month) and deletes the release so the zips don't pile up.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag holding the 4 zips (e.g. flis-2027-01)"
+        required: true
+permissions:
+  contents: write
+concurrency:
+  group: flis-update
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.release.tag_name, 'flis-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      TAG: ${{ github.event.inputs.tag || github.event.release.tag_name }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: ingest
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Download the zips from the release
+        run: |
+          sudo mkdir -p /mnt/flis && sudo chown $USER /mnt/flis
+          gh release download "$TAG" --dir /mnt/flis/in --pattern '*.zip' --pattern '*.ZIP' --repo "$GITHUB_REPOSITORY"
+          ls -la /mnt/flis/in
+      - name: Build lookup files
+        run: node --max-old-space-size=12000 ingest/flis.mjs --in /mnt/flis/in --out /mnt/flis/out --tmp /mnt/flis/tmp
+      - name: Check the build
+        run: |
+          node -e '
+            const m = require("/mnt/flis/out/manifest.json");
+            const c = m.counts; console.log(c);
+            if (c.nsn < 15e6 || c.parts < 14e6 || c.cages < 3.5e6) { console.error("Counts too low: an incomplete zip?"); process.exit(1); }'
+      - name: Publish to the flis-data branch
+        run: |
+          cd /mnt/flis/out
+          git init -q -b flis-data
+          git config user.name "bidpilot-bot"
+          git config user.email "actions@users.noreply.github.com"
+          echo "DLA PUB LOG (FLIS) public data for BidPilot's NSN lookup. Built by .github/workflows/flis.yml on main; replaced every month." > README.md
+          git add -A
+          git commit -qm "NSN catalog $(node -p 'require("./manifest.json").release')"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" flis-data
+      - name: Delete the release (the zips are no longer needed)
+        if: success()
+        run: gh release delete "$TAG" --yes --cleanup-tag --repo "$GITHUB_REPOSITORY"

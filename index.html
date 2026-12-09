@@ -62,6 +62,9 @@ td.nom{white-space:normal;min-width:160px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#1f2937;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;max-width:min(560px,92vw);box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:.2s;z-index:9999}#toast.show{opacity:1;transform:translateX(-50%)}
 #modalBox.wide{width:min(820px,100%);max-height:90vh;overflow:auto}
 #modalBox.wide table.aw{width:100%;table-layout:auto}#modalBox.wide table.aw td{white-space:normal;word-break:normal;overflow-wrap:break-word}
+.flisSum{margin-top:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;line-height:1.45}
+.flTiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;margin:10px 0}.flT{border:1px solid var(--line);border-radius:8px;padding:6px 8px}.flT b{font-size:15px}
+#flOut table.aw td,#flOut table.aw th{padding:4px 6px;font-size:13px}#flOut h4{font-size:14px}
 #modalBox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;width:min(560px,100%)}
 .sync{font-size:12px;padding:3px 8px;border-radius:10px;background:var(--bg);border:1px solid var(--line);cursor:pointer}
 .sync.ok{color:var(--ok);background:var(--okb)}.sync.err{color:var(--acc);background:var(--acc2)}
@@ -230,7 +233,7 @@ tbody tr:hover td{background:var(--hov)!important}
 <header>
   <div class="brand"><div><h1>BID<b>PILOT</b></h1><div class="tag">Government Contracting Intelligence</div></div></div>
   <span class="meta" id="meta"></span>
-  <span class="small" id="wsBadge" style="display:none"></span><button class="btn" id="admBtn" style="display:none" title="Users, workspaces and lock-outs">👤 Admin</button> <span class="sync" id="syncBadge" title="Sync settings">Local only</span><button class="btn" id="watchBtn" title="Watchlist: NSNs you want to know about when they come up for bid">🔔 <span id="watchN"></span></button> <button class="btn" id="rdBtn" title="Pull the requirements out of an RFQ PDF">📄 Read RFQ</button> <button class="btn" id="cfgBtn" title="Settings">⚙ Settings</button>
+  <span class="small" id="wsBadge" style="display:none"></span><button class="btn" id="admBtn" style="display:none" title="Users, workspaces and lock-outs">👤 Admin</button> <span class="sync" id="syncBadge" title="Sync settings">Local only</span><button class="btn" id="nsnBtn" title="Look up any NSN, part number or CAGE in DLA's public catalog (free, no limits)">📇 NSN lookup</button> <button class="btn" id="watchBtn" title="Watchlist: NSNs you want to know about when they come up for bid">🔔 <span id="watchN"></span></button> <button class="btn" id="rdBtn" title="Pull the requirements out of an RFQ PDF">📄 Read RFQ</button> <button class="btn" id="cfgBtn" title="Settings">⚙ Settings</button>
   <nav><button id="tabFind" class="on" title="Find and filter solicitations">Discover</button><button id="tabPipe" title="Bids, suppliers, and orders">Manage <span id="pipeCount"></span> <span id="ordNewTop"></span></button></nav>
 </header>
 
@@ -1140,6 +1143,7 @@ function openDrawer(r){
   markCur();ackWatch(r);
   if($('#wTog'))$('#wTog').onclick=()=>{watchSet(r[1],!isWatched(r[1]),'',r[4]);openDrawer(r)};
   $("#dclose").onclick=closeDrawer;
+  flisInto($('#itemCat'),r[1]);
   $('#dunseen').onclick=()=>{markSeen(r,false);closeDrawer();renderTable()};
   const q=r[5]||1, $v=id=>$(id).value===''?null:+$(id).value;
   const $s=id=>$(id)?$(id).value.trim():'';
@@ -1406,13 +1410,112 @@ async function readPdf(file,forRow,lk){
   }catch(e){out.innerHTML=`<div class="small">Couldn't read that PDF: ${esc(e.message||String(e))}</div>`}
 }
 
+// ---------- NSN catalog lookup (DLA PUB LOG / FLIS public data, refreshed monthly) ----------
+// Built by ingest/flis.mjs into the flis-data branch: a manifest plus small gzip chunks, one fetched per lookup.
+const FLIS=(CFG.flisBase||'https://raw.githubusercontent.com/tier2rigging/bidpilot/flis-data/').replace(/\/?$/,'/');
+let FM=null,FH=null;const FC=new Map();
+function flisMan(){if(!FM)FM=fetch(FLIS+'manifest.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status===404?'The NSN catalog has not been published yet.':'HTTP '+r.status);return r.json()}).catch(e=>{FM=null;throw e});return FM}
+function flisHelp(){if(!FH)FH=flisMan().then(m=>fetch(FLIS+m.v+'/help.json')).then(r=>r.ok?r.json():{}).catch(()=>({}));return FH}
+async function flisChunk(kind,i){
+  const m=await flisMan();if(i<0||i>=m[kind].length)return[];const id=m.v+kind+i;
+  if(!FC.has(id))FC.set(id,fetch(`${FLIS}${m.v}/${kind}/${i}.gz`).then(async r=>{if(!r.ok)throw new Error('HTTP '+r.status);return(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text()).split('\n').filter(Boolean)}).catch(e=>{FC.delete(id);throw e}));
+  return FC.get(id)}
+async function flisFind(kind,key){const ks=(await flisMan())[kind];let lo=0,hi=ks.length-1,i=-1;while(lo<=hi){const mid=(lo+hi)>>1;if(ks[mid]<=key){i=mid;lo=mid+1}else hi=mid-1}return i}
+const flisNiin=q=>{const d=String(q||'').replace(/[^0-9]/g,'');return d.length===13?d.slice(4):d.length===9?d:''};
+async function flisItem(q){const niin=flisNiin(q);if(!niin)return null;const ls=await flisChunk('i',await flisFind('i',niin));const l=ls.find(x=>x.startsWith(niin+'\t'));return l?{niin,...JSON.parse(l.slice(10))}:null}
+async function flisCage(c){c=String(c||'').toUpperCase();const ls=await flisChunk('c',await flisFind('c',c));const l=ls.find(x=>x.startsWith(c+'\t'));if(!l)return null;const[cage,st,name,street,city,state,zip,ctry]=l.split('\t');return{cage,st,name,street,city,state,zip,ctry}}
+// Part numbers: exact match on letters+digits (dashes, spaces and slashes don't matter), else "starts with".
+async function flisParts(q){
+  const k=lkNorm(q);if(k.length<3)return{exact:true,rows:[]};
+  let i=await flisFind('p',k);const ks=(await flisMan()).p;
+  const rows=[];for(let j=Math.max(i,0);j<ks.length&&j<=Math.max(i,0)+1;j++){for(const l of await flisChunk('p',j)){const f=l.split('\t');if(f[0]===k)rows.push(f)}if(j+1<ks.length&&ks[j+1]>k)break}
+  if(rows.length)return{exact:true,rows};
+  const pre=[];for(let j=Math.max(i,0);j<ks.length&&pre.length<60&&j<=Math.max(i,0)+1;j++){for(const l of await flisChunk('p',j)){const f=l.split('\t');if(f[0].startsWith(k)){pre.push(f);if(pre.length>=60)break}}}
+  return{exact:false,rows:pre}}
+const FLIS_MOE={DA:'Army',DN:'Navy',DF:'Air Force',DM:'Marine Corps',DS:'DLA',DG:'Coast Guard',GS:'GSA',DZ:'SOCOM'};
+const flisPrice=v=>v===''||v==null?'':'$'+Number(v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+function flisMain(it){const m=it.m||[];return m.find(x=>x[0]==='DS')||m[0]||null}
+function flisTip(H,code,v){const t=H[code+':'+v];return t?` title="${esc(code+' '+v+': '+t)}"`:''}
+
+// Compact summary inside the RFQ popup.
+async function flisInto(el,nsn){
+  if(!el||!/^\d{13}$/.test(nsn||''))return;
+  el.innerHTML='<div class="small" style="margin-top:6px">📇 Loading DLA catalog…</div>';
+  try{
+    const it=await flisItem(nsn);if(!el.isConnected)return;
+    if(!it){el.innerHTML='<div class="small" style="margin-top:6px">📇 Not in the DLA public catalog.</div>';return}
+    const mm=flisMain(it),ps=it.p||[];
+    el.innerHTML=`<div class="flisSum"><b>📇 Catalog:</b> ${esc(it.n||'')}${mm?` · <b>${flisPrice(mm[4])}</b> ${esc(mm[3]||'')} · AAC ${esc(mm[1]||'–')}`:''}${it.x?` · <span class="tag t-warn">replaced by ${fmtNsn(it.f+it.x)}</span>`:''}
+      <div class="small">${ps.length?`${it.pc||ps.length} part number${(it.pc||ps.length)===1?'':'s'}: `+ps.slice(0,4).map(p=>`<b>${esc(p[0])}</b> (${esc(p[1])}${p[6]?' '+esc(p[6].slice(0,28)):''})`).join(', ')+((it.pc||ps.length)>4?' …':''):'No part numbers listed.'}</div>
+      <button class="btn" id="flisMore" style="font-size:12px;padding:4px 8px;margin-top:4px">📇 Full catalog record</button></div>`;
+    $('#flisMore').onclick=()=>nsnLookup(nsn);
+  }catch(e){if(el.isConnected)el.innerHTML=`<div class="small" style="margin-top:6px">📇 Catalog unavailable: ${esc(e.message)}</div>`}}
+
+// Full lookup window: NSN / NIIN, part number or CAGE.
+function nsnLookup(q=''){
+  modal(`<div class="bar"><strong>📇 NSN lookup</strong><button class="btn" id="mX">✕</button></div>
+    <div style="display:flex;gap:6px;margin:8px 0"><input id="flQ" placeholder="NSN, NIIN, part number or CAGE" value="${esc(q)}" autocomplete="off"><button class="btn p" id="flGo">Look up</button></div>
+    <div class="small" id="flRel">DLA public catalog (PUB LOG). Free, no limits.</div>
+    <div id="flOut" style="margin-top:10px"></div>`);
+  $('#modalBox').classList.add('wide');$('#mX').onclick=closeModal;
+  const go=()=>flisShow($('#flQ').value);$('#flGo').onclick=go;$('#flQ').onkeydown=e=>{if(e.key==='Enter')go()};
+  flisMan().then(m=>{if($('#flRel'))$('#flRel').textContent=`DLA public catalog (PUB LOG), ${new Date(m.release+'T12:00').toLocaleDateString(undefined,{month:'long',year:'numeric'})} release · ${m.counts.nsn.toLocaleString()} NSNs · ${m.counts.parts.toLocaleString()} part numbers · ${m.counts.cages.toLocaleString()} CAGEs`}).catch(e=>{if($('#flOut'))$('#flOut').innerHTML=`<p class="small">${esc(e.message)}</p>`});
+  if(q)go();else $('#flQ').focus()}
+async function flisShow(q){
+  const out=$('#flOut');q=String(q||'').trim();if(!q)return;$('#flQ').value=q;out.innerHTML='<p class="small">Looking up…</p>';
+  try{
+    const k=lkNorm(q),H=await flisHelp();let html='';
+    if(flisNiin(q)&&/^[\d\s-]+$/.test(q)){const it=await flisItem(q);html=it?flisItemHtml(it,H):`<p>No catalog record for ${esc(q)}.</p>`}
+    else{
+      let cg=null;if(/^[A-Z0-9]{5}$/.test(k)){cg=await flisCage(k);if(cg)html+=flisCageHtml(cg)}
+      const pr=await flisParts(q);
+      if(pr.rows.length&&(pr.exact||!cg)){html+=`<h3 style="margin:12px 0 6px;font-size:15px">${pr.exact?'Part number '+esc(q):'Part numbers starting with '+esc(k)}</h3>
+        <table class="aw"><thead><tr><th>Part number</th><th>CAGE</th><th>NSN</th><th>Item</th></tr></thead><tbody>${pr.rows.slice(0,60).map(f=>`<tr><td>${esc(f[1])}</td><td><a href="#" class="flCage" data-c="${esc(f[2])}">${esc(f[2])}</a></td><td><a href="#" class="flNiin" data-n="${f[3]}">${f[3]}</a></td><td class="flNm" data-n="${f[3]}"></td></tr>`).join('')}</tbody></table>`}
+      if(!html)html=`<p>Nothing found for ${esc(q)}. Try the full NSN, the part number as printed, or a 5-character CAGE.</p>`}
+    out.innerHTML=html;flisWire(out);
+    // Fill in NSN + item name for part-number rows (one chunk each, cached).
+    const cells=[...out.querySelectorAll('.flNm')].slice(0,25);
+    await Promise.all(cells.map(async td=>{try{const it=await flisItem(td.dataset.n);if(!td.isConnected||!it)return;td.textContent=it.n||'';const a=td.parentNode.querySelector('.flNiin');if(a&&it.f)a.textContent=fmtNsn(it.f+it.niin)}catch{}}));
+  }catch(e){out.innerHTML=`<p class="small">Lookup failed: ${esc(e.message)}</p>`}}
+function flisWire(el){
+  el.querySelectorAll('.flNiin').forEach(a=>a.onclick=e=>{e.preventDefault();flisShow(a.textContent.length===9?a.dataset.n:a.textContent)});
+  el.querySelectorAll('.flCage').forEach(a=>a.onclick=e=>{e.preventDefault();flisShow(a.dataset.c)});
+  el.querySelectorAll('.flFind').forEach(b=>b.onclick=()=>{closeModal();$('#tabFind').click();$('#q').value=b.dataset.q;$('#q').dispatchEvent(new Event('input'))});
+}
+function flisCageHtml(c){return `<div class="flisBox"><h3 style="margin:0 0 4px;font-size:15px">CAGE ${esc(c.cage)}: ${esc(c.name)}</h3>
+  <div class="small">${esc([c.street,[c.city,c.state,c.zip].filter(Boolean).join(' '),c.ctry].filter(Boolean).join(' · '))}${c.st?` · status ${esc(c.st)}${c.st==='A'?' (active)':c.st==='H'?' (historical)':''}`:''}</div>
+  <div style="margin-top:6px"><a class="btn" target="_blank" rel="noopener" href="${cageUrl(c.cage)}" style="font-size:12px;padding:4px 8px">cage.dla.mil</a></div></div>`}
+function flisItemHtml(it,H){
+  const nsn=(it.f||'')+it.niin,fn=fmtNsn(nsn),mm=flisMain(it),code=(c,v)=>v?`<span${flisTip(H,c,v)}>${esc(v)}</span>`:'–';
+  const tile=(l,v)=>`<div class="flT"><div class="small">${l}</div><b>${v}</b></div>`;
+  return `<div class="flisBox">
+  <div class="bar" style="align-items:flex-start"><div><h3 style="margin:0;font-size:17px">${esc(it.n||'(no item name)')}</h3>
+    <div class="small">NSN <b>${fn}</b> · FSC ${esc(it.f||'')} ${esc((FSC[it.f]||'').slice(0,40))}${it.inc?' · INC '+esc(it.inc):''}${it.end?' · End item: '+esc(it.end):''}</div></div>
+    <button class="btn" id="flCopy" style="font-size:12px;padding:4px 8px" title="Copy NSN">⧉</button></div>
+  ${it.x?`<p class="tag t-warn" style="display:block;margin:8px 0">This NIIN was cancelled${it.xd?' on '+esc(it.xd):''}. Replaced by <a href="#" class="flNiin" data-n="${it.x}">${it.x}</a>.</p>`:''}
+  ${it.hm==='Y'?`<p class="tag t-warn" style="display:block;margin:8px 0"${flisTip(H,'HMIC',it.hm)}>Hazardous material (HMIC Y, listed in HMIRS): check handling, packaging and shipping rules.</p>`:''}
+  <div class="flTiles">${tile('Unit price',mm?flisPrice(mm[4])||'–':'–')}${tile('Unit of issue',mm?esc(mm[3]||'–'):'–')}${tile('AAC',mm?code('AAC',mm[1]):'–')}${tile('Source of supply',mm?esc(mm[2]||'–'):esc(it.sos||'–'))}${tile('CIIC',mm?code('CIIC',mm[6]):'–')}${tile('Shelf life',mm?code('SLC',mm[7]):'–')}${tile('DEMIL',code('DMIL',it.dm))}${tile('Assigned',esc(it.asg||'–'))}</div>
+  <h4 style="margin:12px 0 4px">Part numbers &amp; manufacturers${it.pc?` (top ${(it.p||[]).length} of ${it.pc})`:''}</h4>
+  ${(it.p||[]).length?`<table class="aw"><thead><tr><th>Part number</th><th>CAGE</th><th>Company</th><th>RNCC</th><th>RNVC</th></tr></thead><tbody>${it.p.map(p=>`<tr${p[4]==='2'?' style="font-weight:600"':''}><td>${esc(p[0])}</td><td><a href="#" class="flCage" data-c="${esc(p[1])}">${esc(p[1])}</a>${p[2]&&p[2]!=='A'?` <span class="small"${flisTip(H,'CAGE_STATUS',p[2])}>(${esc(p[2])})</span>`:''}</td><td>${esc(p[6]||'')}</td><td${flisTip(H,'RNCC',p[3])}>${esc(p[3]||'')}</td><td${flisTip(H,'RNVC',p[4])}>${esc(p[4]||'')}</td></tr>`).join('')}</tbody></table><div class="small">Bold rows (RNVC 2) identify the item exactly. Hover a code for its meaning.</div>`:'<p class="small">No part numbers in the public data.</p>'}
+  ${(it.m||[]).length?`<h4 style="margin:12px 0 4px">Management by service</h4><table class="aw"><thead><tr><th>Service</th><th>Price</th><th>UI</th><th>AAC</th><th>SOS</th><th>QUP</th><th>Effective</th></tr></thead><tbody>${it.m.map(x=>`<tr><td title="MOE ${esc(x[0])}">${esc(FLIS_MOE[x[0]]||x[0])}</td><td>${flisPrice(x[4])}</td><td>${esc(x[3]||'')}</td><td${flisTip(H,'AAC',x[1])}>${esc(x[1]||'')}</td><td>${esc(x[2]||'')}</td><td>${esc(x[5]||'')}</td><td>${esc(x[9]||'')}</td></tr>`).join('')}</tbody></table>`:''}
+  <h4 style="margin:12px 0 4px">Codes</h4><div class="small">Criticality ${code('CRIT',it.cr)} · HMIC ${code('HMIC',it.hm)} · PMIC ${code('PMIC',it.pm)} · ESD/EMI ${code('ESD',it.esd)} · ADP ${code('ADP',it.adp)} · ENAC ${code('ENAC',it.enac)} · Schedule B ${esc(it.sb||'–')}${it.lsos?' · Last known SOS '+esc(it.lsos):''}</div>
+  ${(it.ph||[]).length?`<h4 style="margin:12px 0 4px">Phrases</h4><div class="small">${it.ph.map(p=>`${esc(FLIS_MOE[p[0]]||p[0])}: ${esc(p[2]||'')}`).join('<br>')}</div>`:''}
+  ${(it.was||[]).length?`<div class="small" style="margin-top:8px">Formerly: ${it.was.map(n=>`<a href="#" class="flNiin" data-n="${n}">${n}</a>`).join(', ')}</div>`:''}
+  <div class="links" style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap">
+    <button class="btn flFind" data-q="${nsn}">Search BidPilot RFQs</button>
+    <a class="btn" target="_blank" rel="noopener" href="${DIBBS}/RFQ/RFQNsn.aspx?value=${nsn}&category=nsn&Scope=all">DIBBS RFQs</a>
+    <a class="btn" target="_blank" rel="noopener" href="${DIBBS}/Awards/AwdRecs.aspx?Category=nsn&TypeSrch=cq&Value=${nsn}">DIBBS awards</a>
+  </div></div>`}
+document.addEventListener('click',e=>{if(e.target.id==='flCopy'){navigator.clipboard?.writeText(e.target.closest('.flisBox').querySelector('.small b').textContent);e.target.textContent='✓'}});
+
 // ---------- DIBBS lookup (any solicitation or NSN, open or closed; runs as a GitHub Action) ----------
 const LK_REPO='tier2rigging/bidpilot';
 const lkNorm=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const lkOk=q=>/^SP[A-Z0-9]{4}\d{2}[A-Z][A-Z0-9]{4}$/.test(q)||/^\d{13}$/.test(q);
 function lkTag(st){const L={Listed:['t-ok','Active on DIBBS','DIBBS still lists this solicitation for the NSN, so it is still open for quotes'],'Not listed':['t-warn','Not listed','No longer listed on DIBBS: likely awarded, cancelled or archived. Confirm before quoting']}[st]||['','status unknown',''];return `<span class="tag ${L[0]}" title="${esc(L[2])}">${esc(L[1])}</span>`}
 function lkRow(r,x){return [x.sol,r.nsn||'',x.pr||'',(r.nsn||'').slice(0,4),r.nom||'',x.qty??null,'',x.issue||'',x.ret||'','',r.amsc||'','','',null,(x.file||x.sol+'.pdf'),(r.as||[]).map(a=>[a[0],a[1]]),'']}
-function lkButton(){const q=lkNorm($('#q').value);$('#lkBox').innerHTML=lkOk(q)?`<button class="btn" id="lkGo" style="margin-top:6px;width:100%">🔎 Look up ${esc(q)} on DIBBS (open or closed)</button>`:'';const b=$('#lkGo');if(b)b.onclick=()=>lookup(q)}
+function lkButton(){const raw=$('#q').value.trim(),q=lkNorm(raw);$('#lkBox').innerHTML=(lkOk(q)?`<button class="btn" id="lkGo" style="margin-top:6px;width:100%">🔎 Look up ${esc(q)} on DIBBS (open or closed)</button>`:'')+(q.length>=3&&!/^SP[A-Z0-9]{4}\d{2}[A-Z]/.test(q)?`<button class="btn" id="lkCat" style="margin-top:6px;width:100%">📇 Catalog: ${esc(raw.slice(0,30))} (NSN, part # or CAGE)</button>`:'');const b=$('#lkGo');if(b)b.onclick=()=>lookup(q);const c=$('#lkCat');if(c)c.onclick=()=>nsnLookup(raw)}
+$('#nsnBtn').onclick=()=>nsnLookup();
 $('#q').addEventListener('input',lkButton);
 async function lkFetch(q){
   const r=await fetch(`https://api.github.com/repos/${LK_REPO}/contents/data/lookup/${q}.json?t=${Date.now()}`,{cache:'no-store',headers:{Accept:'application/vnd.github.raw',}});
