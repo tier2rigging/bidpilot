@@ -6,8 +6,8 @@ const PK_DEF={fsc:'',skip:'5305, 5306, 5307, 5310, 5315, 5320, 5325, 65, 15, 16,
 const codesOf=t=>String(t||'').split(/[^0-9]+/).filter(c=>c.length===2||c.length===4);
 function pkCompile(R){return{...R,fscL:codesOf(R.fsc),skipL:codesOf(R.skip),keepL:codesOf(R.keep),wordsL:String(R.words||'').split(',').map(w=>w.trim().toUpperCase()).filter(Boolean),qmin:R.qmin===''?null:+R.qmin,qmax:R.qmax===''?null:+R.qmax}}
 const inCodes=(L,f)=>L.some(c=>c===f||(c.length===2&&f.startsWith(c)));
-// ctx gives the data helpers: lastAw, histRead, daysLeft, openAmsc, secOf, asWonLast
-function makePickOf(ctx){const{lastAw,histRead,daysLeft,openAmsc,secOf,asWonLast}=ctx;
+// ctx gives the data helpers: lastAw, histRead, daysLeft, openAmsc, secOf, asWonLast; optional myHist (your won/lost record)
+function makePickOf(ctx){const{lastAw,histRead,daysLeft,openAmsc,secOf,asWonLast}=ctx,myHist=ctx.myHist||(()=>null);
 return function pickOf(r,R){
   const f=r[3]||'',keep=inCodes(R.keepL,f);
   if(R.fscL.length&&!keep&&!inCodes(R.fscL,f))return null;
@@ -45,6 +45,9 @@ return function pickOf(r,R){
   if(r[16]==='D')P('Dest. inspection',4);
   if(r[7]&&-daysLeft(r[7])<=1)P('New',5);
   if(pd){P('Past due · still Open',6,false);why.unshift('Past due · still Open')}
+  const h=myHist(r);
+  if(h){if(h.nw)P('You won this NSN before',10);else if(h.nl&&h.gap!=null&&h.gap>15)P(`You lost this NSN by ${Math.round(h.gap)}%`,-8,false);
+    if(!h.nw&&h.fw)P(`You've won in FSC ${f}`,4);else if(!h.fw&&h.fl>=3)P(`Lost ${h.fl} in FSC ${f}, no wins yet`,-4,false)}
   return sc>=(+R.minScore||0)?{sc,why,pts}:null;
 }
 }
