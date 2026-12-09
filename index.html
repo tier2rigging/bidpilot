@@ -2141,10 +2141,10 @@ function pkSrcRow(r,s,dist,W){
 }
 function pkCard(p,i){const r=p.r,st=pkState(r),la=lastAw(r),dl=daysLeft(r[8]);
   return `<div class="pick${st?' done':''}" data-i="${i}">
-  <div><h3>${esc(r[4])}</h3><div class="small">NSN ${fmtNsn(r[1])} · FSC ${esc(r[3])} ${esc((FSC[r[3]]||'').slice(0,30))}</div>
+  <div><h3><a href="#" class="pkOpen" style="color:inherit;text-decoration:none" title="Open the full RFQ review">${esc(r[4])}</a></h3><div class="small">NSN ${fmtNsn(r[1])} · FSC ${esc(r[3])} ${esc((FSC[r[3]]||'').slice(0,30))}</div>
     <div class="small">Qty <b>${r[5]??''} ${esc(r[6]||'')}</b> · ${SA[r[9]]||r[9]||''} · ${r[17]?`<span class="tag t-warn">Past due ${esc(r[8])}, Open on ${esc(r[17])}</span>`:`Return by <b>${esc(r[8]||'')}</b>${dl!=null?` (${dl}d)`:''}`}</div>
     <div class="why">${pkIsNew(r)?'<span class="tag t-ok">🆕 New today</span>':pkFirst(r)?`<span class="tag" title="First became a pick">Pick since ${esc(pkFirst(r).slice(5))}</span>`:''}${p.sc==null?'<span class="tag t-warn">No longer a pick (still open: check the RFQ)</span>':''}${p.why.map(w=>`<span class="tag ${/Past due|Never|COTS/.test(w)?'t-ok':'t-acc'}">${esc(w)}</span>`).join('')}${p.sc==null?'':`<button class="tag pkSc" style="border:0;cursor:pointer;font:inherit;font-size:11px;font-weight:700" title="Ease score: ${esc(p.pts.map(([l,n])=>`${n>0?'+':''}${n} ${l}`).join(', '))}. Tap for details.">★ ${p.sc}</button>`}${st==='skip'?'<span class="tag t-warn">Skipped</span>':st==='sent'?'<span class="tag t-ok">Quotes requested</span>':st==='pipe'?'<span class="tag t-acc">In pipeline</span>':''}</div>
-    <div class="pkActs"><button class="btn pkFavB" title="Favorite this pick to come back to it (Filter → Favorites only)">${pkFav(r)?'⭐ Favorite':'☆ Favorite'}</button><button class="btn pkOpen">Open RFQ</button><a class="btn" target="_blank" rel="noopener" href="${pdf(r)}">PDF</a>${st==='skip'?'<button class="btn pkUnskip">Unskip</button>':'<button class="btn pkSkip">Skip</button>'}</div></div>
+    <div class="pkActs"><button class="btn pkFavB" title="Favorite this pick to come back to it (Filter → Favorites only)">${pkFav(r)?'⭐ Favorite':'☆ Favorite'}</button><button class="btn p pkOpen" title="Full RFQ review: item lookups and images, DLA catalog, PDF, solicitation page, NSN history, quote form, details and history">🔎 Review RFQ</button><a class="btn" target="_blank" rel="noopener" href="${pdf(r)}">PDF</a>${st==='skip'?'<button class="btn pkUnskip">Unskip</button>':'<button class="btn pkSkip">Skip</button>'}</div></div>
   <div class="pkTgt"><div class="lbl">Target price</div><div class="small">Checking…</div></div>
   <div class="srcs"><div class="lbl">Ask for quotes</div><div class="pkSrcs"><div class="small">Finding approved makers…</div></div></div></div>`}
 async function pkFill(el,r){
@@ -2224,7 +2224,7 @@ function renderPicks(){
 }
 $('#pkList').onclick=e=>{const c=e.target.closest('.pick');if(!c)return;const r=PK_VIS[+c.dataset.i];
   if(!r)return;const row=r.r,k=key(row);
-  if(e.target.closest('.pkOpen'))return openDrawer(row);
+  if(e.target.closest('.pkOpen')){e.preventDefault();return openDrawer(row)}
   if(e.target.closest('.pkFavB')){const cur=CRM.picks[k]||{},on=!cur.fav;CRM.picks[k]={...cur,fav:on,row,saved:nowIso()};crmSave();
     e.target.closest('.pkFavB').textContent=on?'⭐ Favorite':'☆ Favorite';toast(on?'Added to favorites. Filter → Favorites only shows them.':'Removed from favorites.');
     const n=Object.values(CRM.picks).filter(v=>v.fav).length;$('#pkFavN').textContent=n?`(${n})`:'';if(PF.fav&&!on)renderPicks();return}
