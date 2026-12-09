@@ -59,6 +59,22 @@ for (const r of [...D.rows, ...PD.rows]) {
   const la = lastAw(r);
   rows.push([k, x.sc, r[1], r[4], r[3], r[5], r[6], r[8], r[17] || '', [...new Set((r[15] || []).map((a) => a[0]))], la && la.unit > 0 ? la.unit : null, x.why]);
 }
+// Makers that sell to DLA themselves: an approved-source CAGE that has won this NSN before
+// (RFQ procurement history + collected DIBBS awards). Live bids aren't public, so wins are what we can see.
+const HC = new Map(), AC = new Map();
+const winFile = (dir, f, tag) => { const C = dir === 'hist' ? HC : AC; if (!C.has(f)) { let v = dir === 'hist' ? {} : []; try { const t = fs.readFileSync(`data/${dir}/${f}.js`, 'utf8'); v = JSON.parse(t.slice(t.indexOf(',', t.indexOf(tag)) + 1, t.lastIndexOf(')'))); } catch {} C.set(f, v); } return C.get(f); };
+function directWins(nsn, cages) {
+  if (!cages.length || !/^\d{13}$/.test(nsn)) return [];
+  const f = nsn.slice(0, 4), w = new Map();
+  const add = (c, d, u) => { if (!cages.includes(c)) return; const x = w.get(c) || [c, 0, '', null]; x[1]++; if ((d || '') > x[2]) { x[2] = d || ''; if (u > 0) x[3] = u; } w.set(c, x); };
+  for (const h of (winFile('hist', f, 'HIST_LOAD(')[nsn] || [])) add(h[0], h[4], h[3]);
+  const seenC = new Set();
+  for (const a of winFile('awards', f, 'AW_LOAD(')) if (a[8] === nsn) { const id = a[0] + '|' + a[1]; if (seenC.has(id)) continue; seenC.add(id); add(String(a[4]).toUpperCase(), a[6], a[15]); }
+  return [...w.values()];
+}
+const direct = {};
+for (const r of rows) { const d = directWins(r[2], r[9]); if (d.length) direct[r[0]] = d; }
+
 rows.sort((a, b) => b[1] - a[1] || String(a[7]).localeCompare(String(b[7])));
 
 let prev = null; try { prev = JSON.parse(fs.readFileSync(OUT, 'utf8')); } catch {}
@@ -67,8 +83,8 @@ const hist = (prev && prev.firstSeen) || {};
 for (const r of rows) if (!hist[r[0]]) hist[r[0]] = today;
 for (const [k, d] of Object.entries(hist)) if (daysLeft(d) < -30) delete hist[k];
 const fresh = rows.filter((r) => hist[r[0]] === today);
-fs.writeFileSync(OUT, JSON.stringify({ updated: new Date().toISOString(), day: today, n: rows.length, newToday: fresh.length, rows, firstSeen: hist }) + '\n');
-console.log(`Picks: ${rows.length} (${fresh.length} new today). Rules: ${saved && Object.keys(saved).length ? 'data/pick-rules.json' : 'defaults'}.`);
+fs.writeFileSync(OUT, JSON.stringify({ updated: new Date().toISOString(), day: today, n: rows.length, newToday: fresh.length, rows, direct, firstSeen: hist }) + '\n');
+console.log(`Picks: ${rows.length} (${fresh.length} new today, ${Object.keys(direct).length} where an approved maker won it before). Rules: ${saved && Object.keys(saved).length ? 'data/pick-rules.json' : 'defaults'}.`);
 
 async function gh(method, path, body) {
   const res = await fetch(`https://api.github.com/repos/${REPO}${path}`, {

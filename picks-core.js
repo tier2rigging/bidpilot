@@ -31,20 +31,21 @@ return function pickOf(r,R){
   if(R.yrs==='never'&&la)return null;
   if(la&&R.yrs!=='0'&&age<(+R.yrs||1))return null;
   let sc=0;const why=[];
-  if(z){sc+=30;why.push('COTS')}else{sc+=12;why.push('Open sourcing')}
-  if(!la){sc+=25;why.push('Never procured')}
-  else if(age>=2){sc+=22+Math.min(8,Math.floor(age)-2);why.push(`Last bought ${Math.floor(age)}y ago`)}
-  else if(age>=1){sc+=14;why.push('Last bought 1y+ ago')}
-  if(la&&la.same)sc-=15;else if(la){sc+=6;why.push('No repeat winner')}
-  if(la&&asWonLast(r))sc-=5;
-  if(as.length){sc+=8;why.push(`${as.length} approved P/N`)}
-  if(r[9]==='Y'){sc+=10;why.push('Small bus. set-aside')}
-  if(r[11]==='F'){sc+=5;why.push('Fast auto-eval')}else if(r[11]==='P'){sc+=3;why.push('Auto-eval')}
-  if(r[12]==='O'){sc+=4;why.push('FOB origin')}
-  if(r[16]==='D'){sc+=4;why.push('Dest. inspection')}
-  if(r[7]&&-daysLeft(r[7])<=1){sc+=5;why.push('New')}
-  if(pd){sc+=6;why.unshift('Past due · still Open')}
-  return sc>=(+R.minScore||0)?{sc,why}:null;
+  const pts=[],P=(l,n,show=true)=>{sc+=n;pts.push([l,n]);if(show)why.push(l)};
+  if(z)P('COTS',30);else P('Open sourcing',12);
+  if(!la)P('Never procured',25);
+  else if(age>=2)P(`Last bought ${Math.floor(age)}y ago`,22+Math.min(8,Math.floor(age)-2));
+  else if(age>=1)P('Last bought 1y+ ago',14);
+  if(la&&la.same)P('Same winner on the last 3 buys',-15,false);else if(la)P('No repeat winner',6);
+  if(la&&asWonLast(r))P('An approved source won the last buy',-5,false);
+  if(as.length)P(`${as.length} approved P/N`,8);
+  if(r[9]==='Y')P('Small bus. set-aside',10);
+  if(r[11]==='F')P('Fast auto-eval',5);else if(r[11]==='P')P('Auto-eval',3);
+  if(r[12]==='O')P('FOB origin',4);
+  if(r[16]==='D')P('Dest. inspection',4);
+  if(r[7]&&-daysLeft(r[7])<=1)P('New',5);
+  if(pd){P('Past due · still Open',6,false);why.unshift('Past due · still Open')}
+  return sc>=(+R.minScore||0)?{sc,why,pts}:null;
 }
 }
 const api={PK_DEF,codesOf,pkCompile,inCodes,makePickOf};
