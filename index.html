@@ -2052,6 +2052,8 @@ const fsgName=g=>{const n=Object.entries(FSC).filter(([c])=>c.startsWith(g));ret
 const codeName=c=>c.length===2?fsgName(c):(FSC[c]||'').toLowerCase();
 const pickOf=window.BP_PICKS.makePickOf({lastAw,histRead,daysLeft,openAmsc,secOf,asWonLast});
 let PK=[],PK_N=25;
+const pkFav=r=>!!((CRM.picks||{})[key(r)]||{}).fav;
+let PK_VIS=[];
 function pkState(r){const k=key(r),s=(CRM.picks||{})[k];if(s&&s.st==='skip')return 'skip';const p=pipe[k];if(p)return Object.values(p.quotes||{}).some(q=>q.requested)?'sent':'pipe';return ''}
 function pkCompute(){const R=pkCompile(pkR());PK=[];for(const r of D.rows){const x=pickOf(r,R);if(x)PK.push({r,...x})}
   PK.sort((a,b)=>b.sc-a.sc||(a.r[8]||'').localeCompare(b.r[8]||''));
@@ -2141,8 +2143,8 @@ function pkCard(p,i){const r=p.r,st=pkState(r),la=lastAw(r),dl=daysLeft(r[8]);
   return `<div class="pick${st?' done':''}" data-i="${i}">
   <div><h3>${esc(r[4])}</h3><div class="small">NSN ${fmtNsn(r[1])} · FSC ${esc(r[3])} ${esc((FSC[r[3]]||'').slice(0,30))}</div>
     <div class="small">Qty <b>${r[5]??''} ${esc(r[6]||'')}</b> · ${SA[r[9]]||r[9]||''} · ${r[17]?`<span class="tag t-warn">Past due ${esc(r[8])}, Open on ${esc(r[17])}</span>`:`Return by <b>${esc(r[8]||'')}</b>${dl!=null?` (${dl}d)`:''}`}</div>
-    <div class="why">${pkIsNew(r)?'<span class="tag t-ok">🆕 New today</span>':pkFirst(r)?`<span class="tag" title="First became a pick">Pick since ${esc(pkFirst(r).slice(5))}</span>`:''}${p.why.map(w=>`<span class="tag ${/Past due|Never|COTS/.test(w)?'t-ok':'t-acc'}">${esc(w)}</span>`).join('')}<button class="tag pkSc" style="border:0;cursor:pointer;font:inherit;font-size:11px;font-weight:700" title="Ease score: ${esc(p.pts.map(([l,n])=>`${n>0?'+':''}${n} ${l}`).join(', '))}. Tap for details.">★ ${p.sc}</button>${st==='skip'?'<span class="tag t-warn">Skipped</span>':st==='sent'?'<span class="tag t-ok">Quotes requested</span>':st==='pipe'?'<span class="tag t-acc">In pipeline</span>':''}</div>
-    <div class="pkActs"><button class="btn pkOpen">Open RFQ</button><a class="btn" target="_blank" rel="noopener" href="${pdf(r)}">PDF</a>${st==='skip'?'<button class="btn pkUnskip">Unskip</button>':'<button class="btn pkSkip">Skip</button>'}</div></div>
+    <div class="why">${pkIsNew(r)?'<span class="tag t-ok">🆕 New today</span>':pkFirst(r)?`<span class="tag" title="First became a pick">Pick since ${esc(pkFirst(r).slice(5))}</span>`:''}${p.sc==null?'<span class="tag t-warn">No longer a pick (still open: check the RFQ)</span>':''}${p.why.map(w=>`<span class="tag ${/Past due|Never|COTS/.test(w)?'t-ok':'t-acc'}">${esc(w)}</span>`).join('')}${p.sc==null?'':`<button class="tag pkSc" style="border:0;cursor:pointer;font:inherit;font-size:11px;font-weight:700" title="Ease score: ${esc(p.pts.map(([l,n])=>`${n>0?'+':''}${n} ${l}`).join(', '))}. Tap for details.">★ ${p.sc}</button>`}${st==='skip'?'<span class="tag t-warn">Skipped</span>':st==='sent'?'<span class="tag t-ok">Quotes requested</span>':st==='pipe'?'<span class="tag t-acc">In pipeline</span>':''}</div>
+    <div class="pkActs"><button class="btn pkFavB" title="Favorite this pick to come back to it (Filter → Favorites only)">${pkFav(r)?'⭐ Favorite':'☆ Favorite'}</button><button class="btn pkOpen">Open RFQ</button><a class="btn" target="_blank" rel="noopener" href="${pdf(r)}">PDF</a>${st==='skip'?'<button class="btn pkUnskip">Unskip</button>':'<button class="btn pkSkip">Skip</button>'}</div></div>
   <div class="pkTgt"><div class="lbl">Target price</div><div class="small">Checking…</div></div>
   <div class="srcs"><div class="lbl">Ask for quotes</div><div class="pkSrcs"><div class="small">Finding approved makers…</div></div></div></div>`}
 async function pkFill(el,r){
@@ -2159,7 +2161,7 @@ async function pkFill(el,r){
 }
 
 // Filter tab: narrows today's list without changing the saved rules (kept in this browser).
-const PF_DEF={q:'',neu:'',dir:'',fsc:[],sa:'',cots:'',pd:'',pmin:'',pmax:'',vmin:'',qmin:'',qmax:'',mail:'',type:''};
+const PF_DEF={q:'',fav:'',neu:'',dir:'',fsc:[],sa:'',cots:'',pd:'',pmin:'',pmax:'',vmin:'',qmin:'',qmax:'',mail:'',type:''};
 let PF=Object.assign({},PF_DEF,store.get('bp_pkf',{}));
 const pfOn=()=>Object.keys(PF_DEF).filter(k=>k==='fsc'?PF.fsc.length:PF[k]!=='').length;
 function pkHasMail(r){if(pkDistrib(r).some(s=>s.email))return true;return (r[15]||[]).some(a=>{const s=supByCage(a[0]);return s&&s.email&&s.quoting!=='No'})}
@@ -2184,7 +2186,7 @@ function pkFiltForm(){
   <label>Search</label><input id="pf_Q" data-k="q" placeholder="Item, NSN, part number, CAGE" value="${esc(PF.q)}">
   <div class="row2"><div><label>Set-aside</label>${sel('pf_Sa',[['','Any'],['N','Unrestricted'],['Y','Small bus.']])}</div><div><label>Items</label>${sel('pf_Cots',[['','Any'],['z','COTS'],['nz','Non-COTS']])}</div></div>
   <div class="row2"><div><label>Return-by</label>${sel('pf_Pd',[['','Any'],['cur','Still current'],['pd','Past due, still Open']])}</div><div><label>Supplier email</label>${sel('pf_Mail',[['','Any'],['ready','Ready to email'],['need','Needs an email']])}</div></div>
-  <label>Show</label>${sel('pf_Neu',[['','All open picks'],['1','Only new today']])}
+  <div class="row2"><div><label>Show</label>${sel('pf_Neu',[['','All open picks'],['1','Only new today']])}</div><div><label>Favorites <span id="pkFavN"></span></label>${sel('pf_Fav',[['','All'],['1','⭐ Only these']])}</div></div>
   <label>Approved maker sells to DLA direct</label>${sel('pf_Dir',[['','Any'],['hide','Hide those (maker won this NSN before)'],['only','Only those']])}
   <label>RFQ type</label>${sel('pf_Type',[['','Any'],['fast','Fast or auto-evaluation']])}
   <div class="row2"><div><label>Last paid min $/ea</label>${num('pf_Pmin','0')}</div><div><label>Last paid max $/ea</label>${num('pf_Pmax','Any')}</div></div>
@@ -2208,22 +2210,28 @@ $('#pkTabF').onclick=()=>pkSide('f');$('#pkTabR').onclick=()=>pkSide('r');
 function renderPicks(){
   if(!PD_STATE&&pkR().pd)loadPastDue();
   pkCompute();$('#pkRulesSum').textContent=pkRulesSum();
-  const show=$('#pkShowDone').checked,base=PK.filter(p=>show||!pkState(p.r)),L=base.filter(p=>pfMatch(p.r)),n=L.length;pfFscList(base);
+  const favs=Object.entries(CRM.picks||{}).filter(([,v])=>v.fav&&v.row),inPk=new Set(PK.map(p=>key(p.r)));
+  const favExtra=favs.filter(([k])=>!inPk.has(k)).map(([k,v])=>({r:(D.rows.find(x=>key(x)===k)||v.row),sc:null,why:[],pts:[]}));
+  $('#pkFavN').textContent=favs.length?`(${favs.length})`:'';
+  const show=$('#pkShowDone').checked,base=PF.fav?PK.filter(p=>pkFav(p.r)).concat(favExtra):PK.filter(p=>show||!pkState(p.r)),L=base.filter(p=>pfMatch(p.r)),n=L.length;pfFscList(base);
   const nNew=PK.filter(p=>!pkState(p.r)&&pkIsNew(p.r)).length,nPd=PK.filter(p=>!pkState(p.r)&&p.r[17]).length;
   $('#pkHead').textContent=`Today's picks: ${PK.filter(p=>!pkState(p.r)).length.toLocaleString()}`+(pfOn()?` · ${n.toLocaleString()} shown by your filters`:'');
   $('#pkSub').textContent=`${nNew} new today · ${nPd} past due but still Open · data updated ${new Date(D.updated||Date.now()).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}${PD_STATE===1?' · loading past-due lines…':''}. Every email opens as a draft for you to review and send.`;
-  const vis=L.slice(0,PK_N);
+  const vis=L.slice(0,PK_N);PK_VIS=vis;
   $('#pkList').innerHTML=vis.map((p,i)=>pkCard(p,i)).join('')||(pfOn()?'<p class="small">No picks match your filters. Try <b>Clear filters</b>.</p>':'<p class="small">No RFQs match your rules today. Loosen a rule under ⚙ My rules (for example the minimum score or years since last bought).</p>');
   $('#pkMore').style.display=n>PK_N?'':'none';$('#pkMore').textContent=`Show ${Math.min(25,n-PK_N)} more (${(n-PK_N).toLocaleString()} left)`;
   $('#pkList').querySelectorAll('.pick').forEach(el=>pkFill(el,vis[+el.dataset.i].r));
 }
-$('#pkList').onclick=e=>{const c=e.target.closest('.pick');if(!c)return;const r=PK.filter(p=>($('#pkShowDone').checked||!pkState(p.r))&&pfMatch(p.r))[+c.dataset.i];
+$('#pkList').onclick=e=>{const c=e.target.closest('.pick');if(!c)return;const r=PK_VIS[+c.dataset.i];
   if(!r)return;const row=r.r,k=key(row);
   if(e.target.closest('.pkOpen'))return openDrawer(row);
+  if(e.target.closest('.pkFavB')){const cur=CRM.picks[k]||{},on=!cur.fav;CRM.picks[k]={...cur,fav:on,row,saved:nowIso()};crmSave();
+    e.target.closest('.pkFavB').textContent=on?'⭐ Favorite':'☆ Favorite';toast(on?'Added to favorites. Filter → Favorites only shows them.':'Removed from favorites.');
+    const n=Object.values(CRM.picks).filter(v=>v.fav).length;$('#pkFavN').textContent=n?`(${n})`:'';if(PF.fav&&!on)renderPicks();return}
   if(e.target.closest('.pkSc')){const ex=c.querySelector('.pkScB');if(ex)return ex.remove();
     c.querySelector('.why').insertAdjacentHTML('afterend',`<div class="pkScB small" style="margin-top:6px;border:1px solid var(--line);border-radius:8px;padding:6px 8px"><b>Ease score ${r.sc}</b>: points for signs of an easy, low-competition buy. Higher is easier. Picks need ${esc(pkR().minScore)}+ (⚙ My rules).<br>${r.pts.map(([l,n])=>`<span style="display:inline-block;min-width:34px;font-weight:700;color:${n<0?'var(--acc)':'var(--ok)'}">${n>0?'+':''}${n}</span>${esc(l)}`).join('<br>')}</div>`);return}
-  if(e.target.closest('.pkSkip')){CRM.picks[k]={st:'skip',saved:nowIso()};crmSave();toast('Skipped. Tick "Show skipped" to bring it back.');return renderPicks()}
-  if(e.target.closest('.pkUnskip')){delete CRM.picks[k];CRM.deleted['k:'+k]=nowIso();crmSave();return renderPicks()}
+  if(e.target.closest('.pkSkip')){CRM.picks[k]={...(CRM.picks[k]||{}),st:'skip',saved:nowIso()};crmSave();toast('Skipped. Tick "Show skipped" to bring it back.');return renderPicks()}
+  if(e.target.closest('.pkUnskip')){const cur=CRM.picks[k]||{};if(cur.fav)CRM.picks[k]={...cur,st:'',saved:nowIso()};else{delete CRM.picks[k];CRM.deleted['k:'+k]=nowIso()}crmSave();return renderPicks()}
   const m=e.target.closest('.pkMail');if(m){const sid=m.dataset.sid;setTimeout(()=>{markRequested([row],sid);pkFill(c,row)},300);return}
   const u=e.target.closest('.pkUse');if(u){const c0=u.dataset.c,ct=CT[c0]||{},ex=(u.dataset.sid&&CRM.suppliers[u.dataset.sid])||{};const id=ex.id||c0;
     CRM.suppliers[id]={...ex,id,cage:c0,name:ex.name||titleCo(u.dataset.n),email:ct.e,phone:ex.phone||ct.p||'',quoting:ex.quoting||'Yes',auto:false,notes:((ex.notes?ex.notes+'\n':'')+`Email found online${ct.u?' ('+ct.u+')':''}, confirmed ${today}.`),saved:nowIso()};
