@@ -9,7 +9,9 @@ Steps
 1. `git clone --depth 1 https://github.com/tier2rigging/bidpilot.git && cd bidpilot`
 2. `git fetch --depth 1 origin sources-data && git show FETCH_HEAD:sources.json > /tmp/sources.json`
    (if the branch doesn't exist yet: `echo '{"s":{},"q":[]}' > /tmp/sources.json`).
-3. `node ingest/sources.mjs todo /tmp/sources.json 25` lists parts: P/N, maker CAGE, maker, NSN, item, why.
+3. `node ingest/sources.mjs todo /tmp/sources.json 25` lists parts. If this run was started on demand (the run
+   includes a "Check requested" note from BidPilot), use `node ingest/sources.mjs todo /tmp/sources.json 25 queued`
+   instead, check only those, and publish as soon as they are done (Tier is waiting in the app). It lists: P/N, maker CAGE, maker, NSN, item, why.
    Queued ("requested") parts come first; always finish those.
 4. For each part, web-search the exact P/N in quotes with the maker name (also try without dashes/slashes).
    Look for, in this order: the maker's own product page or catalog PDF; authorized distributors; other

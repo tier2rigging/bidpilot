@@ -4,7 +4,7 @@
 // list that exact P/N: the maker's own site, distributors, catalogs. BidPilot's P/N deep search shows
 // them as "✓ Verified sources". Pages that only might have it are never recorded.
 //
-//   node ingest/sources.mjs todo   <sources.json> [max]        # parts to check: queued by Tier first, then today's picks
+//   node ingest/sources.mjs todo   <sources.json> [max] [queued]   # parts to check: queued by Tier first, then today's picks ("queued" = queue only)
 //   node ingest/sources.mjs verify <url> <pn>                  # fetch the page, say if the exact P/N is printed on it
 //   node ingest/sources.mjs add    <sources.json> <pn> <cage> <url> <page|seen> [price|-] [note]
 //   node ingest/sources.mjs done   <sources.json> <pn> <cage>  # mark the part checked (also when nothing was found)
@@ -58,7 +58,7 @@ if (cmd === 'todo') {
   const fresh = (k) => { const x = j.s[k]; return x && x.d && (new Date(today) - new Date(x.d)) / 864e5 < 60; };
   for (const q of j.q) { const k = keyOf(q.pn, q.cage); if (seen.has(k)) continue; seen.add(k);
     out.push([q.pn, q.cage, await cageName(q.cage).catch(() => ''), q.nsn || '', '', 'requested'].join('\t')); }
-  const P = JSON.parse(fs.readFileSync('data/picks.json', 'utf8'));
+  const P = rest[1] === 'queued' ? { rows: [] } : JSON.parse(fs.readFileSync('data/picks.json', 'utf8'));
   for (const r of [...P.rows].sort((a, b) => b[1] - a[1])) {
     if (out.length >= max) break;
     const it = await item(r[2]).catch(() => null); if (!it) continue;

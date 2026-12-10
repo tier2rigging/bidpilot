@@ -37,3 +37,25 @@ jobs:
           git checkout --orphan sources-data-tmp && git rm -rq --cached . && cp /tmp/sources.json sources.json
           git add sources.json && git commit -qm "Queue part check $PN $CAGE"
           git push -f origin HEAD:sources-data
+  # Start the Claude part-source check right away (any day). Debounced: rapid clicks within ~60 s start one run,
+  # and that run checks everything in the queue. Needs repo secrets ROUTINE_FIRE_URL and ROUTINE_FIRE_TOKEN
+  # (claude.ai/code/routines → "BidPilot part source check" → Add trigger → API → Generate token).
+  fire:
+    needs: queue
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: sources-fire
+      cancel-in-progress: true
+    steps:
+      - name: Start the check
+        env:
+          URL: ${{ secrets.ROUTINE_FIRE_URL }}
+          TOKEN: ${{ secrets.ROUTINE_FIRE_TOKEN }}
+          PN: ${{ github.event.inputs.pn }}
+          CAGE: ${{ github.event.inputs.cage }}
+        run: |
+          if [ -z "$URL" ] || [ -z "$TOKEN" ]; then echo "No ROUTINE_FIRE_URL/TOKEN secrets: the part waits for the next scheduled run."; exit 0; fi
+          sleep 60
+          body=$(node -e 'console.log(JSON.stringify({text:"Check requested from BidPilot (latest: "+process.env.PN+" / "+process.env.CAGE+"). On-demand run: check only the queued parts."}))')
+          curl -sS --fail-with-body -X POST "$URL" -H "Authorization: Bearer $TOKEN" -H "anthropic-version: 2026-10-21" -H "Content-Type: application/json" -d "$body"

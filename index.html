@@ -1613,17 +1613,30 @@ function pnSrcHtml(sx,sq,pn,cage,from){
   const L=(sx&&sx.l)||[],btn=`<button class="btn pnChk" style="font-size:12px;padding:4px 8px">${sx?'🔄 Check again':'🔎 Check this part'}</button>`;
   if(L.length)return `<div class="small" style="margin-bottom:4px">Pages that were opened and seen to list <b>${esc(pn)}</b>${sx.d?`, checked ${esc(sx.d)}`:''}.</div>
     <table class="aw"><thead><tr><th>Site</th><th>Details</th></tr></thead><tbody>${L.map(s=>`<tr><td><a target="_blank" rel="noopener" href="${esc(s.u)}">${esc(s.site)} ↗</a><div class="small">${s.how==='page'?'P/N found on page':'P/N seen on page'} · ${esc(s.d||'')}</div></td><td>${s.price?`<b>${esc(s.price)}</b> `:''}<span class="small">${esc(s.note||'')}</span></td></tr>`).join('')}</tbody></table>
-    <div style="margin-top:6px">${sq?'<span class="small">Re-check queued for the next weekday morning run.</span>':btn}</div>`;
-  if(sq)return `<p class="small">⏳ Queued. The weekday morning check opens pages for this P/N and lists only the ones that show it.</p>`;
+    <div style="margin-top:6px">${sq?'<span class="small">Re-check queued.</span>':btn}</div>`;
+  if(sq)return `<p class="small">⏳ Queued. The check opens pages for this P/N and lists only the ones that show it; results show here when it finishes.</p>`;
   if(sx)return `<p class="small">Checked ${esc(sx.d||'')}: no page found that lists this exact P/N. ${btn}</p>`;
-  return `<p class="small">Not checked yet. Parts on your daily Picks are checked automatically each weekday morning. ${btn}</p>`}
+  return `<p class="small">Not checked yet. ${btn}</p>`}
+function pnWire(out,pn,cage,from){out.querySelector('.pnChk')?.addEventListener('click',e=>pnQueue(e.currentTarget,pn,cage,from))}
+// After queuing, watch sources-data (GitHub API, not the 5-minute raw cache) until the check publishes this part.
+async function pnPoll(pn,cage,from,before){
+  const T=CFG.lkToken||CFG.token,k=lkNorm(pn)+'|'+cage,t0=Date.now();
+  while(Date.now()-t0<25*60e3){
+    await new Promise(r=>setTimeout(r,30e3));
+    const box=document.querySelector('#flOut .pnSrc');if(!box||$('#flQ')?.value!==pn)return;
+    try{const r=await fetch(`https://api.github.com/repos/${LK_REPO}/contents/sources.json?ref=sources-data&t=${Date.now()}`,{cache:'no-store',headers:{Accept:'application/vnd.github.raw',...(T?{Authorization:'Bearer '+T}:{})}});
+      if(!r.ok)continue;const j=await r.json(),x=(j.s||{})[k],q=(j.q||[]).some(y=>lkNorm(y.pn)+'|'+y.cage===k);
+      if(x&&!q&&JSON.stringify(x)!==before){SRC_P=Promise.resolve({s:j.s||{},q:j.q||[]});box.innerHTML=pnSrcHtml(x,false,pn,cage,from);pnWire(box.closest('#flOut'),pn,cage,from);return}
+      const st=box.querySelector('.pnWait');if(st)st.textContent=`⏳ Checking… ${Math.round((Date.now()-t0)/60e3)} min so far. Results usually take 3 to 10 minutes.`}catch{}}
+  const st=document.querySelector('#flOut .pnSrc .pnWait');if(st)st.textContent='⏳ Still queued. It will show here after the check finishes; reopen this part later.'}
 async function pnQueue(b,pn,cage,nsn){
-  const T=CFG.lkToken||CFG.token;
+  const T=CFG.lkToken||CFG.token;if(!b)return;
+  const before=JSON.stringify(((await loadSources()).s||{})[lkNorm(pn)+'|'+cage]||null);
   if(!T){b.outerHTML='<span class="small">Add the DIBBS lookup token in ⚙ Settings first (same token works for this).</span>';return}
   b.disabled=true;b.textContent='Queuing…';
   try{const r=await fetch(`https://api.github.com/repos/${LK_REPO}/actions/workflows/pnq.yml/dispatches`,{method:'POST',headers:{Authorization:'Bearer '+T,Accept:'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify({ref:'main',inputs:{pn,cage,nsn:nsn||''}})});
     if(!r.ok)throw new Error('GitHub '+r.status);
-    b.outerHTML='<span class="small">⏳ Queued. Verified pages show here after the next weekday morning check.</span>';SRC_P=null}
+    b.outerHTML='<span class="small pnWait">⏳ Checking… results usually take 3 to 10 minutes.</span>';SRC_P=null;pnPoll(pn,cage,nsn,before)}
   catch(e){b.disabled=false;b.textContent='🔎 Check this part';b.insertAdjacentHTML('afterend',` <span class="small">Could not queue: ${esc(e.message)}</span>`)}}
 async function flisPnDeep(pn,cage,from){
   const out=$('#flOut');if(!out)return;pn=String(pn||'').trim();cage=String(cage||'').toUpperCase();$('#flQ').value=pn;
@@ -1670,7 +1683,7 @@ async function flisPnDeep(pn,cage,from){
       </div>`;
     if(mkWins)h+=`<p class="tag t-warn" style="display:block;margin:6px 0">⚠ CAGE ${esc(cage)} has won DLA awards for this item itself, so it may bid against you instead of quoting you.</p>`;
     // Targeted web search, first: what Tier uses most
-    h+=`<h4 style="margin:12px 0 4px">✓ Verified sources</h4>${pnSrcHtml(sx,sq,pn,cage,from)}`;
+    h+=`<h4 style="margin:12px 0 4px">✓ Verified sources</h4><div class="pnSrc">${pnSrcHtml(sx,sq,pn,cage,from)}</div>`;
     h+=`<h4 style="margin:12px 0 4px">Search links <span class="small" style="font-weight:400">(not checked)</span></h4><div class="small" style="margin-bottom:4px">These only open a search for the exact P/N. The site may show no results.</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap">${pnLinks(pn,cage,name,fsc,web)}</div>`;
     // NSNs + demand
@@ -1696,7 +1709,8 @@ async function flisPnDeep(pn,cage,from){
     h+='</div>';
     out.innerHTML=h;flisWire(out);
     out.querySelector('.flBack')?.addEventListener('click',e=>flisShow(e.currentTarget.dataset.n));
-    out.querySelector('.pnChk')?.addEventListener('click',e=>pnQueue(e.currentTarget,pn,cage,from));
+    pnWire(out,pn,cage,from);
+    if(!sx&&!sq&&(CFG.lkToken||CFG.token))pnQueue(out.querySelector('.pnChk'),pn,cage,from);   // opening an unchecked part starts its check
     out.querySelectorAll('.flCageR').forEach(a=>a.onclick=e=>{e.preventDefault();cageRfqs(a.dataset.c,a.dataset.n)});
     out.querySelectorAll('.flRfq').forEach(a=>a.onclick=e=>{e.preventDefault();const r=D.rows.find(x=>x[0]===a.dataset.s&&x[1]===a.dataset.n);if(r){closeModal();openDrawer(r)}});
     out.scrollIntoView?.({block:'start'});
