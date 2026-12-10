@@ -50,6 +50,7 @@ const CORE = codesOf(R.core), NAICS = list(R.naics), WORDS = list(R.words), SKIP
   KEEP = codesOf(R.keep), SKIPW = list(R.skipWords), TYPES = new Set(list(R.types).map((t) => t.toLowerCase()));
 // Words matched on whole-word boundaries so "ROPE" doesn't hit "EUROPE" and "STRAP" catches "STRAPS".
 const wordRe = (w) => new RegExp('(^|[^A-Z])' + w.split(/[- ]+/).join('[- ]?') + '(S|ES|ING)?([^A-Z]|$)');
+const HARD = SKIP.filter((c) => !c.startsWith('53'));
 const WRE = [...new Map(WORDS.map((w) => [wordRe(w).source, [w, wordRe(w)]])).values()], SKRE = SKIPW.map(wordRe);
 
 // SAM notice type names -> our one-letter codes
@@ -84,6 +85,8 @@ function keepOf(o) {
   if (naics && NAICS.includes(naics)) { m = Math.max(m, 1); why.push('NAICS ' + naics); }
   const hits = WRE.filter(([, re]) => re.test(T)).map(([w]) => w);
   if (hits.length) { m = Math.max(m, product ? 2 : 1); why.push(hits.slice(0, 3).map((w) => w.toLowerCase()).join(', ')); }
+  // Medical and aircraft groups are out even when a title word matches (e.g. patient lift slings). Only FSG 53 can be rescued by a word like "tie down".
+  if (product && !inCodes(KEEP, psc) && inCodes(HARD, psc)) return null;
   if (!m) {
     // Not Tier's line: still keep other product buys (all FSCs, like Picks) unless excluded.
     if (!product) return null;
@@ -166,6 +169,7 @@ if (!KEY && !FIXTURE) {
 const cutoff = addDays(today, -45);
 for (const [k, r] of rows) {
   if (r.dl ? r.dl < today : (r.pd || '') < cutoff) rows.delete(k);
+  else if (/^\d{4}$/.test(r.psc) && !inCodes(KEEP, r.psc) && inCodes(HARD, r.psc)) rows.delete(k);
 }
 const out = [...rows.values()].sort((a, b) => b.m - a.m || (b.pd || '').localeCompare(a.pd || ''));
 // Keep the file small enough for phones: all of "my line", then the newest others.
