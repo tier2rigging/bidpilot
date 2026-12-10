@@ -80,6 +80,9 @@ td.nom{white-space:normal;min-width:160px}
 .tag a.cageLnk{color:inherit;text-decoration:underline}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#1f2937;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;max-width:min(560px,92vw);box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:.2s;z-index:9999}#toast.show{opacity:1;transform:translateX(-50%)}
 #modalBox.wide{width:min(820px,100%);max-height:90vh;overflow:auto}
+.cgRow{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);align-items:flex-start}.cgRow .nm{min-width:0}.cgRow .nm>*{display:block}.cgRow .nm .tag{margin-top:3px}.cgRow .act{display:flex;gap:4px;flex:none}#modalBox #mX{flex:none}
+@media (max-width:760px){.cgRow{flex-direction:column;gap:6px}.cgRow .act .btn{padding:5px 12px}}
+.pkSrc a.cgRfq{font-weight:600;color:var(--acc,#2563eb);text-decoration:underline}a.cgRfq{text-decoration:underline}
 #modalBox.wide table.aw{width:100%;table-layout:auto}#modalBox.wide table.aw td{white-space:normal;word-break:normal;overflow-wrap:break-word}
 .flisSum{margin-top:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;line-height:1.45}
 .flTiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;margin:10px 0}.flT{border:1px solid var(--line);border-radius:8px;padding:6px 8px}.flT b{font-size:15px}
@@ -504,6 +507,8 @@ const modFlag=C=>{const M=(C&&C.mods||[]).filter(m=>m.mod&&m.mod!=='0'),t=m=>`${
 const modTip={cancelled:'Cancelled or terminated: skip as a price comp.',settled:'Closed out by a settlement (usually after a termination): the award price is not a delivered price. Skip as a price comp.',reduced:'Money was taken off this award (often a quantity cut). Unit price may still be good, but check the mod.'};
 const modDesc=d=>{d=String(d||'').replace(/^[A-Z0-9-]{6,}!/,'');return d};
 const cageA=c=>c?`<a class="cageLnk" target="_blank" rel="noopener" href="${cageUrl(c)}" title="Open CAGE ${esc(c)} on cage.dla.mil">${esc(c)}</a>`:'';
+// Maker CAGE link: opens every DIBBS RFQ BidPilot has seen that lists this CAGE as an approved source (data/cage, ingest/cages.mjs).
+const cageR=(c,nsn)=>c?`<a href="#" class="cgRfq" data-c="${esc(c)}" data-n="${esc(nsn||'')}" title="See other RFQs (open and closed) that list CAGE ${esc(c)} as an approved source">${esc(c)}</a>`:'';
 const asWonLast=r=>{const x=lastAw(r);return !!(x&&(r[15]||[]).some(a=>a[0]===x.cage))};
 const FILES='https://dibbs2.bsm.dla.mil', DIBBS='https://www.dibbs.bsm.dla.mil';
 const FSG={10:'Weapons',11:'Nuclear ordnance',12:'Fire control',13:'Ammunition & explosives',14:'Guided missiles',15:'Aircraft & airframe',16:'Aircraft components',17:'Aircraft launch/ground handling',18:'Space vehicles',19:'Ships & small craft',20:'Ship & marine equipment',22:'Railway equipment',23:'Ground vehicles',24:'Tractors',25:'Vehicle components',26:'Tires & tubes',28:'Engines & turbines',29:'Engine accessories',30:'Power transmission',31:'Bearings',32:'Woodworking machinery',34:'Metalworking machinery',35:'Service & trade equipment',36:'Special industry machinery',37:'Agricultural machinery',38:'Construction & mining',39:'Materials handling',40:'Rope, cable, chain & fittings',41:'Refrigeration & A/C',42:'Fire fighting, rescue & safety',43:'Pumps & compressors',44:'Furnace & drying equipment',45:'Plumbing & heating',46:'Water purification',47:'Pipe, hose & fittings',48:'Valves',49:'Shop equipment',51:'Hand tools',52:'Measuring tools',53:'Hardware & abrasives',54:'Prefab structures',55:'Lumber & plywood',56:'Construction materials',58:'Communication & radar',59:'Electrical & electronic components',60:'Fiber optics',61:'Electric wire & power',62:'Lighting',63:'Alarm & security',65:'Medical & dental',66:'Instruments & lab',67:'Photographic',68:'Chemicals',69:'Training aids',70:'IT equipment',71:'Furniture',72:'Furnishings',73:'Food prep & serving',74:'Office machines',75:'Office supplies',76:'Books & maps',77:'Musical & radios',78:'Recreational & athletic',79:'Cleaning supplies',80:'Brushes, paints & adhesives',81:'Containers & packaging',83:'Textiles, leather & tents',84:'Clothing & individual equipment',85:'Toiletries',87:'Agricultural supplies',88:'Live animals',89:'Subsistence',91:'Fuels & lubricants',93:'Nonmetallic fabricated materials',94:'Nonmetallic crude materials',95:'Metal bars & sheets',96:'Ores & minerals',99:'Miscellaneous'};
@@ -751,6 +756,7 @@ function toast(msg){let t=document.getElementById('toast');if(!t){t=document.cre
 function copyText(txt){if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(txt).catch(()=>fallbackCopy(txt));fallbackCopy(txt);return Promise.resolve()}
 function fallbackCopy(txt){const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch{}ta.remove()}
 document.addEventListener('click',e=>{const a=e.target.closest('.cageLnk');if(!a)return;e.stopPropagation();const c=a.textContent.trim();copyText(c);toast(`<b>CAGE ${esc(c)} copied.</b> If the CAGE site shows its terms page, click <b>I Agree</b>, then paste it (<b>Ctrl+V</b>) into the CAGE search box.`)},true);
+document.addEventListener('click',e=>{const a=e.target.closest('.cgRfq');if(!a)return;e.preventDefault();e.stopPropagation();cageRfqs(a.dataset.c,a.dataset.n)},true);
 document.addEventListener('click',e=>{const a=e.target.closest('.cgLink');if(!a)return;e.preventDefault();e.stopPropagation();codesGuide(a.dataset.g)},true);
 
 // ---------- watchlist: NSNs to be alerted about ----------
@@ -1130,7 +1136,7 @@ function openDrawer(r){
   ${p.req?`<details><summary class="small" style="cursor:pointer">Read from ${esc(p.req.file||'the PDF')} on ${esc((p.req.read||'').slice(0,10))}. Click to show packaging, shipping and quality requirements.</summary>${reqSheet(p.req)}</details><button class="btn" id="dReq2" style="margin-top:6px">Print requirements</button> <button class="btn" id="dReq">Read again</button>`:`<div class="small">Download the RFQ PDF, then read it to get packaging/boxing, shipping, inspection and quality requirements.</div><button class="btn" id="dReq" style="margin-top:6px">📄 Read RFQ PDF</button>`}
   <h3 style="font-size:15px;margin:14px 0 4px">Approved sources</h3>
   ${(r[15]||[]).length?`<div class="small">DLA will only accept these exact parts. As a reseller, buy from the CAGE or an authorized distributor and keep traceability.</div>
-  <table class="aw"><tbody>${r[15].map(([c,pn])=>`<tr><td>${cageA(c)}</td><td>${esc(pn)}</td><td style="white-space:nowrap"><a target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent('"'+pn+'"')}">Find distributors</a> · <a target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent('"'+pn+'"')}">Images</a></td></tr>`).join('')}</tbody></table>`
+  <table class="aw"><tbody>${r[15].map(([c,pn])=>`<tr><td>${cageR(c,r[1])}</td><td>${esc(pn)}</td><td style="white-space:nowrap"><a target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent('"'+pn+'"')}">Find distributors</a> · <a target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent('"'+pn+'"')}">Images</a></td></tr>`).join('')}</tbody></table>`
   :'<div class="small">None listed. Check the RFQ PDF for spec or drawing requirements before quoting.</div>'}
   <h3 style="font-size:15px;margin:14px 0 4px">Suppliers &amp; quotes</h3>
   <div class="small">Draft an RFQ email (opens in Thunderbird), then log the quote you get back. "Use" copies it into the bid calculator.</div>
@@ -1303,6 +1309,46 @@ $('#supQ').oninput=renderSup;$('#supV').onchange=renderSup;
 $('#sb').onclick=e=>{const g=e.target.closest('.cageGo');if(g){e.preventDefault();$('#tabFind').click();$('#cage').value=g.dataset.c;page=0;run();return}if(e.target.closest('a'))return;const tr=e.target.closest('tr[data-id]');if(tr)supForm(CRM.suppliers[tr.dataset.id])};
 $('#supAdd').onclick=()=>supForm({});
 $('#supCsv').onclick=()=>csv(sups().map(s=>[s.name,s.cage,s.contact,s.email,s.phone,s.website,s.notes]),['Name','CAGE','Contact','Email','Phone','Website','Notes']);
+const CGC={};let CG_ST={};
+function loadCageIdx(c){const f=c.slice(0,2);if(!CGC[f])CGC[f]=new Promise(res=>{CG_ST[f]=res;const sc=document.createElement('script');sc.src=`data/cage/${f}.js?${(D.updated||'').slice(0,13)}`;sc.onerror=()=>res({});document.head.appendChild(sc)});return CGC[f]}
+window.CAGE_LOAD=(f,d)=>{if(CG_ST[f])CG_ST[f](d)};
+async function cageRfqs(c,nsn){c=String(c||'').toUpperCase();
+  modal(`<div class="bar" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>CAGE ${esc(c)}: other RFQs</strong><button class="btn" id="mX">Close ✕</button></div><div class="small" style="margin-top:8px">Looking up RFQs…</div>`);
+  $('#modalBox').classList.add('wide');$('#mX').onclick=closeModal;
+  const [d,co]=await Promise.all([loadCageIdx(c),flisCage(c).catch(()=>null)]);
+  const all=(d&&d[c])||[];
+  // One row per NSN, newest RFQ first; status is the best of its lines (open beats past-due beats closed).
+  const rank={O:0,P:1,C:2},G=new Map();
+  for(const e of all){const g=G.get(e[2]);if(!g){G.set(e[2],{e,n:1,st:e[10],pns:new Set([e[9]].filter(Boolean)),L:[e]});continue}
+    g.n++;g.L.push(e);if(e[9])g.pns.add(e[9]);if(rank[e[10]]<rank[g.st]||(rank[e[10]]===rank[g.st]&&(e[8]||'')>(g.e[8]||''))){g.st=e[10];g.e=e}}
+  const self=G.get(nsn);G.delete(nsn);
+  const list=[...G.values()].sort((a,b)=>rank[a.st]-rank[b.st]||(b.e[8]||'').localeCompare(a.e[8]||''));
+  const cnt={O:0,P:0,C:0};for(const g of list)cnt[g.st]++;
+  const since=all.reduce((m,e)=>!m||(e[7]&&e[7]<m)?e[7]:m,'');
+  let F='',Q='',N=40;
+  const tag=g=>{const e=g.e;return g.st==='O'?`<span class="tag t-ok">Open · due ${esc(e[8])}</span>`:g.st==='P'?`<span class="tag t-warn" title="Return-by date passed, but DIBBS still showed it Open${e[11]?' on '+esc(e[11]):''}">Past due · Open${e[11]?' '+esc(e[11].slice(5)):''}</span>`:`<span class="tag" title="${e[12]?'Last status on DIBBS: '+esc(e[12]):'Return-by passed; BidPilot has not re-checked it on DIBBS yet'}">${e[12]==='Awarded'?'Awarded':e[12]==='Cancelled'?'Cancelled':'Closed'} · was due ${esc(e[8])}</span>`};
+  const rowHtml=g=>{const e=g.e,live=g.st!=='C'&&D.rows.find(r=>r[1]===e[2]&&r[0]===e[0]);
+    return `<div class="cgRow"><div class="nm"><b>${esc(e[4])}</b><span class="small">NSN ${fmtNsn(e[2])} · FSC ${esc(e[3])}${g.pns.size?' · P/N '+[...g.pns].slice(0,3).map(esc).join(', '):''}</span>
+      <span class="small">${esc(e[0])} · Qty ${e[5]??''} ${esc(e[6]||'')}${g.n>1?` · <b>${g.n} RFQ lines</b> seen`:''}</span><span>${tag(g)}</span></div>
+      <div class="act">${live?`<button class="btn p cgOpen" data-k="${esc(key(live))}">Open RFQ</button>`:''}<a class="btn" target="_blank" rel="noopener" href="${DIBBS}/RFQ/RFQNsn.aspx?value=${e[2]}&category=nsn&Scope=all" title="Every RFQ for this NSN on DIBBS, open and closed">DIBBS</a></div></div>`};
+  const draw=()=>{const q=Q.toLowerCase().replace(/-/g,''),L=list.filter(g=>(!F||g.st===F)&&(!q||`${g.e[4]} ${g.e[2]} ${g.e[3]} ${[...g.pns].join(' ')} ${g.L.map(x=>x[0]).join(' ')}`.toLowerCase().replace(/-/g,'').includes(q)));
+    $('#cgList').innerHTML=L.slice(0,N).map(rowHtml).join('')+(L.length>N?`<button class="btn" id="cgMore" style="width:100%;margin-top:8px">Show more (${L.length-N} left)</button>`:'')||'<div class="small" style="padding:10px 0">Nothing matches.</div>';
+    const m=$('#cgMore');if(m)m.onclick=()=>{N+=60;draw()}};
+  const chip=(v,l,n)=>`<button class="btn cgF${F===v?' p':''}" data-f="${v}">${l} <span class="small" style="color:inherit">${n}</span></button>`;
+  const chips=()=>{$('#cgChips').innerHTML=chip('','All',list.length)+chip('O','Open',cnt.O)+chip('P','Past due, still Open',cnt.P)+chip('C','Closed',cnt.C)};
+  $('#modalBox').innerHTML=`<div class="bar" style="display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:flex-start;gap:8px"><div style="min-width:0"><strong style="font-size:16px">CAGE ${esc(c)}${co&&co.name?': '+esc(co.name):''}</strong>
+    <div class="small">${co?esc([co.city,co.state].filter(Boolean).join(', ')):''}${co?' · ':''}DLA CAGE record: ${cageA(c)}</div></div><button class="btn" id="mX">Close ✕</button></div>
+    ${all.length?`<div class="small" style="margin:8px 0">DIBBS RFQs that list this maker as an approved source, from what BidPilot has collected since ${esc(pkMon(since))}: <b>${list.length}</b> other NSN${list.length===1?'':'s'}${self?` (plus this one, ${self.n} RFQ line${self.n===1?'':'s'})`:''}. For older RFQs on one NSN, use its DIBBS button.</div>
+    <div id="cgChips" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+    <input id="cgQ" placeholder="Search item, NSN, part number, solicitation" style="width:100%;margin:8px 0">
+    <div id="cgList"></div>`:`<div class="small" style="margin:10px 0">BidPilot hasn't seen any other RFQ that lists CAGE ${esc(c)} as an approved source (it keeps every RFQ it collects, starting late Oct 2026). DIBBS can still have older ones for this maker's parts: open the RFQ's NSN history on DIBBS.</div>`}`;
+  $('#modalBox').classList.add('wide');$('#mX').onclick=closeModal;
+  if(!all.length)return;
+  chips();draw();
+  $('#cgChips').onclick=e=>{const b=e.target.closest('.cgF');if(!b)return;F=b.dataset.f;N=40;chips();draw()};
+  $('#cgQ').oninput=e=>{Q=e.target.value.trim();N=40;draw()};
+  $('#cgList').onclick=e=>{const b=e.target.closest('.cgOpen');if(!b)return;const r=D.rows.find(x=>key(x)===b.dataset.k);if(r){closeModal();openDrawer(r)}};
+}
 function modal(html){$('#modalBox').classList.remove('wide');$('#modalBox').innerHTML=html;$('#modalBg').classList.remove('hidden')}
 // ---------- RFQ reader (requirements from the RFQ PDF; the file never leaves this browser) ----------
 let _pdfjs=null;
@@ -2138,7 +2184,7 @@ function pkSrcRow(r,s,dist,W){
   const ctLine=ct?`<span class="small" style="display:block">${found?`Found: <b>${esc(ct.e)}</b> `:'No email found online. '}${ct.p?'📞 '+esc(ct.p)+' ':''}${ct.u?`<a target="_blank" rel="noopener" href="${esc(ct.u)}">source</a>`:''}${ct.note?' · '+esc(ct.note):''}</span>`:'';
   const w=!dist&&W&&W[String(s.cage||'').toUpperCase()];
   const wLine=w&&(w.n||w.fsc)?`<span style="display:block;margin-top:2px">${w.n?`<span class="tag t-warn" title="This maker sold this NSN to DLA itself, so it may bid directly and beat a reseller price, or not quote you.">⚠ Sold this NSN to DLA ${w.n}×, last ${esc(pkMon(w.d))}${w.u?' at '+pkMoney(w.u)+'/ea':''}</span> `:''}${w.fsc?`<span class="tag" title="DIBBS awards this BidPilot has collected for other NSNs in FSC ${esc(r[3])}">${w.fsc} other DLA award${w.fsc===1?'':'s'} in FSC ${esc(r[3])}</span>`:''}</span>`:'';
-  return `<div class="pkSrc"><div class="nm"><b>${esc(name)} ${s.cage?`<span class="small">${cageA(s.cage)}</span>`:''}</b><span class="small">${where}${sup&&sup.email?' · '+esc(sup.email):''}</span>${ctLine}${wLine}</div><div class="act">${act}</div></div>`;
+  return `<div class="pkSrc"><div class="nm"><b>${esc(name)} ${s.cage?`<span class="small">${cageR(s.cage,r[1])}</span>`:''}</b><span class="small">${where}${sup&&sup.email?' · '+esc(sup.email):''}</span>${ctLine}${wLine}</div><div class="act">${act}</div></div>`;
 }
 function pkCard(p,i){const r=p.r,st=pkState(r),la=lastAw(r),dl=daysLeft(r[8]);
   return `<div class="pick${st?' done':''}" data-i="${i}">

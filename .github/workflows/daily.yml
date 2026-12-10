@@ -37,6 +37,11 @@ jobs:
         timeout-minutes: 35
         run: node ingest/pastdue.mjs --minutes 25 --backfill ${{ github.event.inputs.backfill || '0' }}
         continue-on-error: true
+      - name: File every RFQ line under its approved-source CAGEs (maker lookup)
+        if: steps.fetch.outputs.down != 'true'
+        timeout-minutes: 10
+        run: node ingest/cages.mjs
+        continue-on-error: true
       - name: Read procurement history from RFQ PDFs
         if: steps.fetch.outputs.down != 'true'
         timeout-minutes: 50
