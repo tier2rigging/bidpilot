@@ -1,1 +1,1 @@
-window.AW_LOAD&&AW_LOAD("1385",[["SPE2DH23P0325","","","2026-11-09","55QZ5",null,"2026-11-09","2026-11-09","1385016758731","FILTER, DISRUPTER","","","",null,"",null,null]]);
+window.AW_LOAD&&AW_LOAD("1385",[["SPRAL127P0001","","","","3ECH4",3330,"2026-12-09","2026-12-09","1385016723123","SHOCK TUBE FITTING","1000231931","SPRAL126Q0048","https://dibbs2.bsm.dla.mil/Downloads/Awards/09DEC26/SPRAL127P0001.PDF",null,"",null,null],["SPE2DH23P0325","","","2026-11-09","55QZ5",null,"2026-11-09","2026-11-09","1385016758731","FILTER, DISRUPTER","","","",null,"",null,null]]);
