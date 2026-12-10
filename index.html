@@ -80,7 +80,7 @@ td.nom{white-space:normal;min-width:160px}
 .tag a.cageLnk{color:inherit;text-decoration:underline}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#1f2937;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;max-width:min(560px,92vw);box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:.2s;z-index:9999}#toast.show{opacity:1;transform:translateX(-50%)}
 #modalBox.wide{width:min(820px,100%);max-height:90vh;overflow:auto}
-.cgRow{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);align-items:flex-start}.cgRow .nm{min-width:0}.cgRow .nm>*{display:block}.cgRow .nm .tag{margin-top:3px}.cgRow .act{display:flex;gap:4px;flex:none}#modalBox #mX{flex:none}
+.cgRow{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);align-items:flex-start}.cgRow .nm{min-width:0}.cgRow .nm>*{display:block}.cgRow .nm .tag{margin-top:3px}.cgRow .act{display:flex;gap:4px;flex:none;align-items:center}.cgFav{font-size:18px;line-height:1;padding:5px 9px}.cgFav.on{background:#fff7d6;border-color:#e3b400}#pkFavT.on{background:#fff7d6;border-color:#e3b400;color:var(--ink)}#modalBox #mX{flex:none}
 @media (max-width:760px){.cgRow{flex-direction:column;gap:6px}.cgRow .act .btn{padding:5px 12px}}
 .pkSrc a.cgRfq{font-weight:600;color:var(--acc,#2563eb);text-decoration:underline}a.cgRfq{text-decoration:underline}
 #modalBox.wide table.aw{width:100%;table-layout:auto}#modalBox.wide table.aw td{white-space:normal;word-break:normal;overflow-wrap:break-word}
@@ -427,7 +427,7 @@ tbody tr:hover td{background:var(--hov)!important}
   </aside>
   <section class="card">
     <div class="bar"><div><strong id="pkHead">Today's picks</strong><div class="small" id="pkSub"></div></div>
-      <span><label class="pkChk"><input type="checkbox" id="pkShowDone"> Show skipped &amp; requested</label></span></div>
+      <span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="pkFavT" title="Show only the RFQs you starred, from Picks or from a maker's CAGE list">⭐ Favorites</button><label class="pkChk"><input type="checkbox" id="pkShowDone"> Show skipped &amp; requested</label></span></div>
     <div id="pkList"></div>
     <div style="text-align:center;margin-top:10px"><button class="btn" id="pkMore">Show 25 more</button></div>
   </section>
@@ -1331,17 +1331,24 @@ async function cageRfqs(c,nsn){c=String(c||'').toUpperCase();
   const tag=g=>{const e=g.e;return g.st==='O'?`<span class="tag t-ok">Open · due ${esc(e[8])}</span>`:g.st==='P'?`<span class="tag t-warn" title="Return-by date passed, but DIBBS still showed it Open${e[11]?' on '+esc(e[11]):''}">Past due · Open${e[11]?' '+esc(e[11].slice(5)):''}</span>`:`<span class="tag" title="${e[12]?'Last status on DIBBS: '+esc(e[12]):'Return-by passed; BidPilot has not re-checked it on DIBBS yet'}">${e[12]==='Awarded'?'Awarded':e[12]==='Cancelled'?'Cancelled':'Closed'} · was due ${esc(e[8])}</span>`};
   const wonOf=g=>(g.L.find(x=>x[13])||[])[13];
   const wonT=g=>{const w=wonOf(g);return w?` <span class="tag t-warn" title="This maker won a DLA award for this NSN itself, so it may bid direct and beat a reseller price">🏆 Maker won it ${w[0]}×${w[1]?', last '+esc(pkMon(w[1])):''}${w[2]!=null?' · qty '+w[2]:''}${w[3]?' at '+pkMoney(w[3])+'/ea':''}</span>`:''};
+  const cgKey=g=>{const e=g.e,live=g.st!=='C'&&D.rows.find(r=>r[1]===e[2]&&r[0]===e[0]);return live?key(live):`${e[0]}:${e[1]||''}:${e[2]}`};
+  const cgRowOf=g=>{const e=g.e,k=cgKey(g),live=D.rows.find(r=>key(r)===k);if(live)return live;
+    // Not in today's list (closed or past due): keep a small copy of the line so Favorites can show it later.
+    return [e[0],e[2],e[1]||'',e[3],e[4],e[5],e[6]||'',e[7]||'',e[8]||'','','','','','','',[[c,[...g.pns][0]||'']],'',g.st==='P'?(e[11]||e[8]||''):'']};
+  const favN=()=>Object.values(CRM.picks||{}).filter(v=>v.fav).length;
+  const favBtn=g=>{const on=!!((CRM.picks||{})[cgKey(g)]||{}).fav;return `<button class="btn cgFav${on?' on':''}" data-n="${esc(g.e[2])}" title="${on?'Remove from':'Add to'} ⭐ Favorites (Picks tab → ⭐ Favorites)" aria-label="Favorite">${on?'⭐':'☆'}</button>`};
+  const G2=new Map(list.map(g=>[g.e[2],g]));
   const rowHtml=g=>{const e=g.e,live=g.st!=='C'&&D.rows.find(r=>r[1]===e[2]&&r[0]===e[0]);
     return `<div class="cgRow"><div class="nm"><b>${esc(e[4])}</b><span class="small">NSN ${fmtNsn(e[2])} · FSC ${esc(e[3])}${g.pns.size?' · P/N '+[...g.pns].slice(0,3).map(esc).join(', '):''}</span>
       <span class="small">${esc(e[0])} · Qty ${e[5]??''} ${esc(e[6]||'')}${g.n>1?` · <b>${g.n} RFQ lines</b> seen`:''}</span><span>${tag(g)}${wonT(g)}</span></div>
-      <div class="act">${live?`<button class="btn p cgOpen" data-k="${esc(key(live))}">Open RFQ</button>`:''}<a class="btn" target="_blank" rel="noopener" href="${DIBBS}/RFQ/RFQNsn.aspx?value=${e[2]}&category=nsn&Scope=all" title="Every RFQ for this NSN on DIBBS, open and closed">DIBBS</a></div></div>`};
+      <div class="act">${favBtn(g)}${live?`<button class="btn p cgOpen" data-k="${esc(key(live))}">Open RFQ</button>`:''}<a class="btn" target="_blank" rel="noopener" href="${DIBBS}/RFQ/RFQNsn.aspx?value=${e[2]}&category=nsn&Scope=all" title="Every RFQ for this NSN on DIBBS, open and closed">DIBBS</a></div></div>`};
   const draw=()=>{const q=Q.toLowerCase().replace(/-/g,''),L=list.filter(g=>(!F||(F==='W'?wonOf(g):g.st===F))&&(!q||`${g.e[4]} ${g.e[2]} ${g.e[3]} ${[...g.pns].join(' ')} ${g.L.map(x=>x[0]).join(' ')}`.toLowerCase().replace(/-/g,'').includes(q)));
     $('#cgList').innerHTML=L.slice(0,N).map(rowHtml).join('')+(L.length>N?`<button class="btn" id="cgMore" style="width:100%;margin-top:8px">Show more (${L.length-N} left)</button>`:'')||'<div class="small" style="padding:10px 0">Nothing matches.</div>';
     const m=$('#cgMore');if(m)m.onclick=()=>{N+=60;draw()}};
   const chip=(v,l,n)=>`<button class="btn cgF${F===v?' p':''}" data-f="${v}">${l} <span class="small" style="color:inherit">${n}</span></button>`;
   const chips=()=>{$('#cgChips').innerHTML=chip('','All',list.length)+chip('O','Open',cnt.O)+chip('P','Past due, still Open',cnt.P)+chip('C','Closed',cnt.C)+chip('W','🏆 Maker won before',list.filter(wonOf).length)};
   $('#modalBox').innerHTML=`<div class="bar" style="display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:flex-start;gap:8px"><div style="min-width:0"><strong style="font-size:16px">CAGE ${esc(c)}${co&&co.name?': '+esc(co.name):''}</strong>
-    <div class="small">${co?esc([co.city,co.state].filter(Boolean).join(', ')):''}${co?' · ':''}DLA CAGE record: ${cageA(c)}</div></div><button class="btn" id="mX">Close ✕</button></div>
+    <div class="small">${co?esc([co.city,co.state].filter(Boolean).join(', ')):''}${co?' · ':''}DLA CAGE record: ${cageA(c)}</div></div><span style="display:flex;gap:6px;flex:none">${all.length?`<button class="btn" id="cgFavGo" title="Open Picks → ⭐ Favorites to review everything you starred">⭐ Favorites <span id="cgFavN">${favN()}</span></button>`:''}<button class="btn" id="mX">Close ✕</button></span></div>
     ${all.length?`<div class="small" style="margin:8px 0">DIBBS RFQs that list this maker as an approved source, from what BidPilot has collected since ${esc(pkMon(since))}: <b>${list.length}</b> other NSN${list.length===1?'':'s'}${self?` (plus this one, ${self.n} RFQ line${self.n===1?'':'s'})`:''}.${self&&wonOf(self)?` <span class="tag t-warn">⚠ This maker won this NSN itself ${wonOf(self)[0]}×${wonOf(self)[1]?', last '+esc(pkMon(wonOf(self)[1])):''}${wonOf(self)[3]?' at '+pkMoney(wonOf(self)[3])+'/ea':''}</span>`:''} For older RFQs on one NSN, use its DIBBS button.</div>
     <div id="cgChips" style="display:flex;gap:6px;flex-wrap:wrap"></div>
     <input id="cgQ" placeholder="Search item, NSN, part number, solicitation" style="width:100%;margin:8px 0">
@@ -1351,7 +1358,14 @@ async function cageRfqs(c,nsn){c=String(c||'').toUpperCase();
   chips();draw();
   $('#cgChips').onclick=e=>{const b=e.target.closest('.cgF');if(!b)return;F=b.dataset.f;N=40;chips();draw()};
   $('#cgQ').oninput=e=>{Q=e.target.value.trim();N=40;draw()};
-  $('#cgList').onclick=e=>{const b=e.target.closest('.cgOpen');if(!b)return;const r=D.rows.find(x=>key(x)===b.dataset.k);if(r){closeModal();openDrawer(r)}};
+  $('#cgFavGo').onclick=()=>{closeModal();pkShowFavs(true)};
+  $('#cgList').onclick=e=>{const f=e.target.closest('.cgFav');if(f){const g=G2.get(f.dataset.n);if(!g)return;const k=cgKey(g),cur=CRM.picks[k]||{},on=!cur.fav;
+      if(on)CRM.picks[k]={...cur,fav:true,row:cur.row||cgRowOf(g),from:cur.from||c,saved:nowIso()};
+      else if(cur.st)CRM.picks[k]={...cur,fav:false,saved:nowIso()};else{delete CRM.picks[k];CRM.deleted['k:'+k]=nowIso()}
+      crmSave();f.classList.toggle('on',on);f.textContent=on?'⭐':'☆';f.title=`${on?'Remove from':'Add to'} ⭐ Favorites (Picks tab → ⭐ Favorites)`;$('#cgFavN').textContent=favN();
+      const pn=$('#pkFavN');if(pn)pn.textContent=favN()?`(${favN()})`:'';const t=$('#pkFavT');if(t)t.innerHTML=`⭐ Favorites ${favN()||''}`;
+      toast(on?'⭐ Added to Favorites. Picks tab → ⭐ Favorites shows them all.':'Removed from Favorites.');return}
+    const b=e.target.closest('.cgOpen');if(!b)return;const r=D.rows.find(x=>key(x)===b.dataset.k);if(r){closeModal();openDrawer(r)}};
 }
 function modal(html){$('#modalBox').classList.remove('wide');$('#modalBox').innerHTML=html;$('#modalBg').classList.remove('hidden')}
 // ---------- RFQ reader (requirements from the RFQ PDF; the file never leaves this browser) ----------
@@ -2104,6 +2118,8 @@ const codeName=c=>c.length===2?fsgName(c):(FSC[c]||'').toLowerCase();
 const pickOf=window.BP_PICKS.makePickOf({lastAw,histRead,daysLeft,openAmsc,secOf,asWonLast,myHist:r=>window.BP_BIDS?BP_BIDS.myHist(r):null});
 let PK=[],PK_N=25;
 const pkFav=r=>!!((CRM.picks||{})[key(r)]||{}).fav;
+const pkClosed=r=>!r[17]&&!D.rows.some(x=>x[0]===r[0]&&x[1]===r[1])&&daysLeft(r[8])!=null&&daysLeft(r[8])<0?1:0;
+function pkShowFavs(on){PF.fav=on?'1':'';store.set('bp_pkf',PF);PK_N=25;if($('#picksView').classList.contains('hidden'))$('#tabPicks').click();else{pkFiltForm();renderPicks()}window.scrollTo(0,0)}
 let PK_VIS=[];
 function pkState(r){const k=key(r),s=(CRM.picks||{})[k];if(s&&s.st==='skip')return 'skip';const p=pipe[k];if(p)return Object.values(p.quotes||{}).some(q=>q.requested)?'sent':'pipe';return ''}
 function pkCompute(){const R=pkCompile(pkR());PK=[];for(const r of D.rows){const x=pickOf(r,R);if(x)PK.push({r,...x})}
@@ -2194,7 +2210,7 @@ function pkCard(p,i){const r=p.r,st=pkState(r),la=lastAw(r),dl=daysLeft(r[8]);
   return `<div class="pick${st?' done':''}" data-i="${i}">
   <div><h3><a href="#" class="pkOpen" style="color:inherit;text-decoration:none" title="Open the full RFQ review">${esc(r[4])}</a></h3><div class="small">NSN ${fmtNsn(r[1])} · FSC ${esc(r[3])} ${esc((FSC[r[3]]||'').slice(0,30))}</div>
     <div class="small">Qty <b>${r[5]??''} ${esc(r[6]||'')}</b> · ${SA[r[9]]||r[9]||''} · ${r[17]?`<span class="tag t-warn">Past due ${esc(r[8])}, Open on ${esc(r[17])}</span>`:`Return by <b>${esc(r[8]||'')}</b>${dl!=null?` (${dl}d)`:''}`}</div>
-    <div class="why">${pkIsNew(r)?'<span class="tag t-ok">🆕 New today</span>':pkFirst(r)?`<span class="tag" title="First became a pick">Pick since ${esc(pkFirst(r).slice(5))}</span>`:''}${p.sc==null?'<span class="tag t-warn">No longer a pick (still open: check the RFQ)</span>':''}${p.why.map(w=>`<span class="tag ${/Past due|Never|COTS/.test(w)?'t-ok':'t-acc'}">${esc(w)}</span>`).join('')}${p.sc==null?'':`<button class="tag pkSc" style="border:0;cursor:pointer;font:inherit;font-size:11px;font-weight:700" title="Ease score: ${esc((p.pts||[]).map(([l,n])=>`${n>0?'+':''}${n} ${l}`).join(', '))}. Tap for details.">★ ${p.sc}</button>`}${st==='skip'?'<span class="tag t-warn">Skipped</span>':st==='sent'?'<span class="tag t-ok">Quotes requested</span>':st==='pipe'?'<span class="tag t-acc">In pipeline</span>':''}</div>
+    <div class="why">${pkIsNew(r)?'<span class="tag t-ok">🆕 New today</span>':pkFirst(r)?`<span class="tag" title="First became a pick">Pick since ${esc(pkFirst(r).slice(5))}</span>`:''}${p.sc==null?(pkClosed(r)?'<span class="tag" title="The return-by date passed and DIBBS no longer lists it as open">Closed</span>':'<span class="tag t-warn">Not in today\'s picks (still open: check the RFQ)</span>'):''}${p.from?`<span class="tag" title="Starred from this maker's CAGE list">From CAGE ${esc(p.from)} list</span>`:''}${p.why.map(w=>`<span class="tag ${/Past due|Never|COTS/.test(w)?'t-ok':'t-acc'}">${esc(w)}</span>`).join('')}${p.sc==null?'':`<button class="tag pkSc" style="border:0;cursor:pointer;font:inherit;font-size:11px;font-weight:700" title="Ease score: ${esc((p.pts||[]).map(([l,n])=>`${n>0?'+':''}${n} ${l}`).join(', '))}. Tap for details.">★ ${p.sc}</button>`}${st==='skip'?'<span class="tag t-warn">Skipped</span>':st==='sent'?'<span class="tag t-ok">Quotes requested</span>':st==='pipe'?'<span class="tag t-acc">In pipeline</span>':''}</div>
     <div class="pkActs"><button class="btn pkFavB" title="Favorite this pick to come back to it (Filter → Favorites only)">${pkFav(r)?'⭐ Favorite':'☆ Favorite'}</button><button class="btn p pkOpen" title="Full RFQ review: item lookups and images, DLA catalog, PDF, solicitation page, NSN history, quote form, details and history">🔎 Review RFQ</button><a class="btn" target="_blank" rel="noopener" href="${pdf(r)}">PDF</a>${st==='skip'?'<button class="btn pkUnskip">Unskip</button>':'<button class="btn pkSkip">Skip</button>'}</div></div>
   <div class="pkTgt"><div class="lbl">Target price</div><div class="small">Checking…</div></div>
   <div class="srcs"><div class="lbl">Ask for quotes</div><div class="pkSrcs"><div class="small">Finding approved makers…</div></div></div></div>`}
@@ -2262,14 +2278,18 @@ function renderPicks(){
   if(!PD_STATE&&pkR().pd)loadPastDue();
   pkCompute();$('#pkRulesSum').textContent=pkRulesSum();
   const favs=Object.entries(CRM.picks||{}).filter(([,v])=>v.fav&&v.row),inPk=new Set(PK.map(p=>key(p.r)));
-  const favExtra=favs.filter(([k])=>!inPk.has(k)).map(([k,v])=>({r:(D.rows.find(x=>key(x)===k)||v.row),sc:null,why:[],pts:[]}));
+  const favExtra=favs.filter(([k])=>!inPk.has(k)).map(([k,v])=>({r:(D.rows.find(x=>key(x)===k)||v.row),sc:null,why:[],pts:[],from:v.from}));
   $('#pkFavN').textContent=favs.length?`(${favs.length})`:'';
-  const show=$('#pkShowDone').checked,base=PF.fav?PK.filter(p=>pkFav(p.r)).concat(favExtra):PK.filter(p=>show||!pkState(p.r)),L=base.filter(p=>pfMatch(p.r)),n=L.length;pfFscList(base);
+  $('#pkFavT').classList.toggle('on',!!PF.fav);$('#pkFavT').innerHTML=PF.fav?'✕ Close Favorites':`⭐ Favorites ${favs.length||''}`;
+  // Favorites view: everything starred, open first (soonest due), closed last. Only the search box applies, so a starred RFQ never hides behind a filter.
+  const fq=PF.q.toLowerCase().replace(/-/g,''),favAll=PK.filter(p=>pkFav(p.r)).concat(favExtra).filter(p=>p.r&&(!fq||`${p.r[4]} ${p.r[1]} ${p.r[0]} ${(p.r[15]||[]).map(a=>a.join(' ')).join(' ')}`.toLowerCase().includes(fq)))
+    .sort((a,b)=>pkClosed(a.r)-pkClosed(b.r)||String(a.r[8]||'').localeCompare(String(b.r[8]||'')));
+  const show=$('#pkShowDone').checked,base=PF.fav?favAll:PK.filter(p=>show||!pkState(p.r)),L=PF.fav?favAll:base.filter(p=>pfMatch(p.r)),n=L.length;pfFscList(base);
   const nNew=PK.filter(p=>!pkState(p.r)&&pkIsNew(p.r)).length,nPd=PK.filter(p=>!pkState(p.r)&&p.r[17]).length;
-  $('#pkHead').textContent=`Today's picks: ${PK.filter(p=>!pkState(p.r)).length.toLocaleString()}`+(pfOn()?` · ${n.toLocaleString()} shown by your filters`:'');
-  $('#pkSub').textContent=`${nNew} new today · ${nPd} past due but still Open · data updated ${new Date(D.updated||Date.now()).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}${PD_STATE===1?' · loading past-due lines…':''}. Every email opens as a draft for you to review and send.`;
+  $('#pkHead').textContent=PF.fav?`⭐ Favorites: ${favs.length}`+(fq?` · ${n} match your search`:''):`Today's picks: ${PK.filter(p=>!pkState(p.r)).length.toLocaleString()}`+(pfOn()?` · ${n.toLocaleString()} shown by your filters`:'');
+  $('#pkSub').textContent=PF.fav?'Everything you starred, from Picks or from a maker\'s CAGE list. Open ones first (soonest due), closed last. Filters don\'t apply here, only the search box.':`${nNew} new today · ${nPd} past due but still Open · data updated ${new Date(D.updated||Date.now()).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}${PD_STATE===1?' · loading past-due lines…':''}. Every email opens as a draft for you to review and send.`;
   const vis=L.slice(0,PK_N);PK_VIS=vis;
-  $('#pkList').innerHTML=vis.map((p,i)=>{try{return pkCard(p,i)}catch(e){console.error('pick card',e);return ''}}).join('')||(pfOn()?'<p class="small">No picks match your filters. Try <b>Clear filters</b>.</p>':'<p class="small">No RFQs match your rules today. Loosen a rule under ⚙ My rules (for example the minimum score or years since last bought).</p>');
+  $('#pkList').innerHTML=vis.map((p,i)=>{try{return pkCard(p,i)}catch(e){console.error('pick card',e);return ''}}).join('')||(PF.fav?'<p class="small">No favorites yet. Tap ☆ on a pick, or on any RFQ in a maker\'s CAGE list (click a maker CAGE under Ask for quotes).</p>':pfOn()?'<p class="small">No picks match your filters. Try <b>Clear filters</b>.</p>':'<p class="small">No RFQs match your rules today. Loosen a rule under ⚙ My rules (for example the minimum score or years since last bought).</p>');
   $('#pkMore').style.display=n>PK_N?'':'none';$('#pkMore').textContent=`Show ${Math.min(25,n-PK_N)} more (${(n-PK_N).toLocaleString()} left)`;
   $('#pkList').querySelectorAll('.pick').forEach(el=>pkFill(el,vis[+el.dataset.i].r));
 }
@@ -2290,6 +2310,7 @@ $('#pkList').onclick=e=>{const c=e.target.closest('.pick');if(!c)return;const r=
   const a=e.target.closest('.pkAdd');if(a){const ex=a.dataset.sid&&CRM.suppliers[a.dataset.sid];supForm(ex||{cage:a.dataset.c,name:titleCo(a.dataset.n)},()=>pkFill(c,row));return}
 };
 $('#pkShowDone').onchange=()=>{PK_N=25;renderPicks()};
+$('#pkFavT').onclick=()=>pkShowFavs(!PF.fav);
 $('#pkMore').onclick=()=>{PK_N+=25;renderPicks()};
 $('#tabPicks').onclick=()=>{$('#picksView').classList.remove('hidden');$('#findView').classList.add('hidden');$('#pipeView').classList.add('hidden');$('#tabPicks').classList.add('on');$('#tabFind').classList.remove('on');$('#tabPipe').classList.remove('on');
   if(window.innerWidth<=760)$('#pkRulesD').open=false;pkRulesForm();pkFiltForm();renderPicks()};
