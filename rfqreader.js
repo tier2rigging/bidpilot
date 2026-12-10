@@ -5,7 +5,7 @@
 
   // ---------- PDF -> lines (pdf.js text items grouped by row) ----------
   async function pdfToLines(pdfjsLib, data) {
-    const doc = await pdfjsLib.getDocument({ data, isEvalSupported: false }).promise;
+    const doc = await pdfjsLib.getDocument({ data, isEvalSupported: false, verbosity: 0 }).promise;
     const lines = [];
     for (let p = 1; p <= doc.numPages; p++) {
       const page = await doc.getPage(p);

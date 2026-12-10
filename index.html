@@ -1128,12 +1128,12 @@ function openDrawer(r){
     <div>RFQ type</div><div>${TYPE[r[11]]||'—'}${TYPE_HELP[r[11]||'M']?`<br><span class="small">${esc(TYPE_HELP[r[11]||'M'][1])}</span>`:''}</div>
     <div>FOB</div><div>${r[12]==='O'?'Origin':r[12]==='D'?'Destination':'—'}</div>
     <div>Inspection point</div><div>${r[16]==='O'?'Origin':r[16]==='D'?'Destination':'—'}</div>
-    <div>Acceptance point</div><div>${r[16]==='O'?'Origin':r[16]==='D'?'Destination':'—'} <span class="small">(confirm in RFQ PDF)</span></div>
+    <div>Acceptance point</div><div id="dAcc">${r[16]==='O'?'Origin':r[16]==='D'?'Destination':'—'} <span class="small">(confirm in RFQ PDF)</span></div>
     <div>Delivery days</div><div>${r[13]??'—'}</div>
     <div>PR</div><div>${r[2]||''}</div>
   </div>
   <h3 style="font-size:15px;margin:14px 0 4px">Requirements to fulfill (from the RFQ PDF)</h3>
-  ${p.req?`<details><summary class="small" style="cursor:pointer">Read from ${esc(p.req.file||'the PDF')} on ${esc((p.req.read||'').slice(0,10))}. Click to show packaging, shipping and quality requirements.</summary>${reqSheet(p.req)}</details><button class="btn" id="dReq2" style="margin-top:6px">Print requirements</button> <button class="btn" id="dReq">Read again</button>`:`<div class="small">Download the RFQ PDF, then read it to get packaging/boxing, shipping, inspection and quality requirements.</div><button class="btn" id="dReq" style="margin-top:6px">📄 Read RFQ PDF</button>`}
+  <div id="dReqBox">${p.req?reqBlock(p.req):'<div class="small">Loading the requirements the daily job read from the RFQ PDF…</div>'}</div>
   <h3 style="font-size:15px;margin:14px 0 4px">Approved sources</h3>
   ${(r[15]||[]).length?`<div class="small">DLA will only accept these exact parts. As a reseller, buy from the CAGE or an authorized distributor and keep traceability.</div>
   <table class="aw"><tbody>${r[15].map(([c,pn])=>`<tr><td>${cageR(c,r[1])}<span class="dAsW" data-c="${esc(String(c).toUpperCase())}"></span></td><td>${esc(pn)}</td><td style="white-space:nowrap"><a target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent('"'+pn+'"')}">Find distributors</a> · <a target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent('"'+pn+'"')}">Images</a></td></tr>`).join('')}</tbody></table>`
@@ -1218,10 +1218,27 @@ function openDrawer(r){
   dr.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>save(b.dataset.s));
   $('#psave').onclick=()=>save();
   dr.querySelectorAll('.relGo').forEach(t=>t.onclick=()=>{const x=D.rows.find(y=>key(y)===t.dataset.k);if(x)openDrawer(x)});
-  $('#dReq').onclick=()=>readerModal(r); if($('#dReq2'))$('#dReq2').onclick=()=>printReq(p.req);
+  if(p.req)wireReq(r,p.req);else autoReq(r);
   renderQuotes(r);
   nsnAwards(r);
 }
+// Requirements sheet in the drawer: the daily job reads every open RFQ PDF and stores the sheet on the
+// req-data branch (one small file per last-2-characters of the solicitation). A sheet you read yourself wins.
+function reqBlock(res){return `<details${res.auto?' open':''}><summary class="small" style="cursor:pointer">${res.auto?`Read automatically from ${esc(res.file||'the RFQ PDF')} by the daily job on ${esc(res.read||'')}.`:`Read from ${esc(res.file||'the PDF')} on ${esc((res.read||'').slice(0,10))}.`} Click to ${res.auto?'hide':'show'} packaging, shipping and quality requirements.</summary>${reqSheet(res)}</details><button class="btn" id="dReq2" style="margin-top:6px">Print requirements</button> <button class="btn" id="dReq">${res.auto?'Read the PDF myself':'Read again'}</button>`}
+function wireReq(r,res){$('#dReq').onclick=()=>readerModal(r);if($('#dReq2'))$('#dReq2').onclick=()=>printReq(res)}
+const REQ_SHARDS={};
+function reqShard(sol){const k=sol.slice(-2).toUpperCase().replace(/[^0-9A-Z]/g,'_');
+  if(!REQ_SHARDS[k])REQ_SHARDS[k]=fetch((CFG.reqBase||'https://raw.githubusercontent.com/tier2rigging/bidpilot/req-data/')+'s/'+k+'.json',{cache:'no-cache'}).then(x=>x.ok?x.json():{}).catch(()=>{delete REQ_SHARDS[k];return {}});
+  return REQ_SHARDS[k]}
+async function autoReq(r){
+  const box=$('#dReqBox'),k=key(r),manual=()=>`<button class="btn" id="dReq" style="margin-top:6px">📄 Read RFQ PDF</button>`;
+  const o=(await reqShard(r[0]))[r[0]];
+  if(CUR_KEY!==k||!document.body.contains(box))return;   // drawer moved on to another RFQ
+  if(o&&!o.e&&((o.i||[]).length||o.c)){const res=RfqReader.unpack(o);box.innerHTML=(res.items.length?'':'<div class="tag t-warn" style="margin-bottom:6px">This RFQ\'s layout didn\'t give line details (packaging, ship-to). Clauses and buyer are below; check the PDF for the rest.</div>')+reqBlock(res);wireReq(r,res);
+    const it=res.items.find(x=>!r[2]||x.pr===r[2])||res.items[0],acc=$('#dAcc');
+    if(acc&&it&&it.acceptance)acc.innerHTML=`${esc(it.acceptance[0]+it.acceptance.slice(1).toLowerCase())} <span class="small">(from the RFQ PDF)</span>`;return}
+  box.innerHTML=`<div class="small">${o?'The daily job couldn\'t read this RFQ PDF (it may be a scan or an unusual layout).':'Not read yet. The daily job reads new RFQ PDFs each weekday morning, so this fills in on its own after the next run.'} To read it now, download the RFQ PDF (red button above), then:</div>${manual()}`;
+  wireReq(r,null)}
 function renderRfqHist(r,rows){
   const el=$('#rfqHist');if(!el)return;
   if(rows===null){el.textContent='Not read yet. The daily job reads each RFQ\'s PDF; check back after the next run.';return}
