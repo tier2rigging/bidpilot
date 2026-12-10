@@ -1,0 +1,39 @@
+name: Part source check request
+run-name: Check ${{ github.event.inputs.pn }} (${{ github.event.inputs.cage }})
+# The "Check this part" button in BidPilot's P/N deep search queues a part here. The weekday Claude
+# part-source check (ingest/SOURCES.md) works through the queue and saves verified pages.
+on:
+  workflow_dispatch:
+    inputs:
+      pn: { description: "Part number as cataloged", required: true }
+      cage: { description: "Maker CAGE", required: true }
+      nsn: { description: "NSN (13 digits, optional)", required: false, default: "" }
+permissions:
+  contents: write
+concurrency:
+  group: sources-data
+  cancel-in-progress: false
+jobs:
+  queue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: ingest
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Add to queue
+        env:
+          PN: ${{ github.event.inputs.pn }}
+          CAGE: ${{ github.event.inputs.cage }}
+          NSN: ${{ github.event.inputs.nsn }}
+        run: |
+          git fetch --depth 1 origin sources-data && git show FETCH_HEAD:sources.json > /tmp/sources.json || echo '{"s":{},"q":[]}' > /tmp/sources.json
+          node ingest/sources.mjs queue /tmp/sources.json "$PN" "$CAGE" "$NSN"
+          git config user.name "bidpilot-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout --orphan sources-data-tmp && git rm -rq --cached . && cp /tmp/sources.json sources.json
+          git add sources.json && git commit -qm "Queue part check $PN $CAGE"
+          git push -f origin HEAD:sources-data

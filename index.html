@@ -1604,9 +1604,27 @@ function pnLinks(pn,cage,name,fsc,web){
   const el=/^(58|59|60|61|62|63|66)/.test(fsc||'');
   if(el)L.push(['Octopart',`https://octopart.com/search?q=${q(pn)}`,'Prices and stock across electronics distributors'],['Digi-Key',`https://www.digikey.com/en/products/result?keywords=${q(pn)}`,''],['Mouser',`https://www.mouser.com/c/?q=${q(pn)}`,''],['Grainger',`https://www.grainger.com/search?searchQuery=${q(pn)}`,'']);
   else L.push(['Grainger',`https://www.grainger.com/search?searchQuery=${q(pn)}`,''],['McMaster-Carr',`https://www.mcmaster.com/${q(pn)}`,''],['MSC',`https://www.mscdirect.com/browse/tn?searchterm=${q(pn)}`,''],['Zoro',`https://www.zoro.com/search?q=${q(pn)}`,'']);
-  L.push(['GSA Advantage',`https://www.gsaadvantage.gov/advantage/ws/search/advantage_search?q=0:0${q(pn)}&db=0&searchType=1`,'Government-contract prices for this P/N']);
   if(cage)L.push([`CAGE ${cage} record`,cageUrl(cage),'cage.dla.mil: address, status, parent company']);
   return L.map(([t,h,ti])=>`<a class="btn" target="_blank" rel="noopener" href="${esc(h)}"${ti?` title="${esc(ti)}"`:''} style="font-size:12px;padding:4px 8px">${esc(t)} ↗</a>`).join('')}
+// Verified part sources: pages a weekday Claude check opened and saw the exact P/N on (ingest/SOURCES.md, sources-data branch).
+let SRC_P=null;
+function loadSources(force){if(!SRC_P||force)SRC_P=fetch((CFG.sourcesBase||'https://raw.githubusercontent.com/tier2rigging/bidpilot/sources-data/')+'sources.json?t='+(force?Date.now():(D.updated||'').slice(0,13)),{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({})).then(j=>({s:j.s||{},q:j.q||[]}));return SRC_P}
+function pnSrcHtml(sx,sq,pn,cage,from){
+  const L=(sx&&sx.l)||[],btn=`<button class="btn pnChk" style="font-size:12px;padding:4px 8px">${sx?'🔄 Check again':'🔎 Check this part'}</button>`;
+  if(L.length)return `<div class="small" style="margin-bottom:4px">Pages that were opened and seen to list <b>${esc(pn)}</b>${sx.d?`, checked ${esc(sx.d)}`:''}.</div>
+    <table class="aw"><thead><tr><th>Site</th><th>Details</th></tr></thead><tbody>${L.map(s=>`<tr><td><a target="_blank" rel="noopener" href="${esc(s.u)}">${esc(s.site)} ↗</a><div class="small">${s.how==='page'?'P/N found on page':'P/N seen on page'} · ${esc(s.d||'')}</div></td><td>${s.price?`<b>${esc(s.price)}</b> `:''}<span class="small">${esc(s.note||'')}</span></td></tr>`).join('')}</tbody></table>
+    <div style="margin-top:6px">${sq?'<span class="small">Re-check queued for the next weekday morning run.</span>':btn}</div>`;
+  if(sq)return `<p class="small">⏳ Queued. The weekday morning check opens pages for this P/N and lists only the ones that show it.</p>`;
+  if(sx)return `<p class="small">Checked ${esc(sx.d||'')}: no page found that lists this exact P/N. ${btn}</p>`;
+  return `<p class="small">Not checked yet. Parts on your daily Picks are checked automatically each weekday morning. ${btn}</p>`}
+async function pnQueue(b,pn,cage,nsn){
+  const T=CFG.lkToken||CFG.token;
+  if(!T){b.outerHTML='<span class="small">Add the DIBBS lookup token in ⚙ Settings first (same token works for this).</span>';return}
+  b.disabled=true;b.textContent='Queuing…';
+  try{const r=await fetch(`https://api.github.com/repos/${LK_REPO}/actions/workflows/pnq.yml/dispatches`,{method:'POST',headers:{Authorization:'Bearer '+T,Accept:'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify({ref:'main',inputs:{pn,cage,nsn:nsn||''}})});
+    if(!r.ok)throw new Error('GitHub '+r.status);
+    b.outerHTML='<span class="small">⏳ Queued. Verified pages show here after the next weekday morning check.</span>';SRC_P=null}
+  catch(e){b.disabled=false;b.textContent='🔎 Check this part';b.insertAdjacentHTML('afterend',` <span class="small">Could not queue: ${esc(e.message)}</span>`)}}
 async function flisPnDeep(pn,cage,from){
   const out=$('#flOut');if(!out)return;pn=String(pn||'').trim();cage=String(cage||'').toUpperCase();$('#flQ').value=pn;
   out.innerHTML=`<p class="small">Deep search for ${esc(pn)}${cage?' · CAGE '+esc(cage):''}…</p>`;
@@ -1623,7 +1641,7 @@ async function flisPnDeep(pn,cage,from){
     for(const f of rows)if(!S.has(f[2]))S.set(f[2],{cage:f[2],name:'',st:'',pns:new Set([f[1]]),n:new Set([f[3]]),exact:false});
     const srcs=[...S.values()].sort((a,b)=>(b.cage===cage)-(a.cage===cage)||b.n.size-a.n.size||b.exact-a.exact);
     const ct=CT[cage]||{},sup=cage?supByCage(cage):null,name=(co&&co.name)||(S.get(cage)||{}).name||ct.n||'';
-    const web=(sup&&sup.website)||ct.u||'';
+    const web=(sup&&sup.website)||'';   // only a website you saved for this maker (contact-lookup URLs can be distributors)
     const fsc=(items[0]&&items[0].f)||(from||'').slice(0,4);
     // DLA demand per NSN: open RFQs in today's data, collected awards, and RFQ procurement history.
     const dem=await Promise.all(items.map(async it=>{const nsn=(it.f||'')+it.niin,f=nsn.slice(0,4);
@@ -1637,6 +1655,7 @@ async function flisPnDeep(pn,cage,from){
     const sim=stem?(await flisPrefix(stem,40,k)):[];
     sim.sort((a,b)=>(b[2]===cage)-(a[2]===cage));
     const contact=[sup&&sup.email?`<a href="mailto:${esc(sup.email)}">${esc(sup.email)}</a> <span class="tag t-ok">your supplier</span>`:ct.e?`<a href="mailto:${esc(ct.e)}">${esc(ct.e)}</a>`:'',(sup&&sup.phone)||ct.p?esc((sup&&sup.phone)||ct.p):'',web?`<a target="_blank" rel="noopener" href="${esc(/^https?:/.test(web)?web:'https://'+web)}">${esc(pnHost(web))}</a>`:''].filter(Boolean).join(' · ');
+    const [SRC]=await Promise.all([loadSources()]);const sx=SRC.s[lkNorm(pn)+'|'+cage],sq=(SRC.q||[]).some(x=>lkNorm(x.pn)===lkNorm(pn)&&x.cage===cage);
     let h=`<div class="flisBox">
       ${from?`<button class="btn flBack" data-n="${esc(from)}" style="font-size:12px;padding:4px 8px;margin-bottom:8px">← Back to NSN ${fmtNsn(from)}</button>`:''}
       <h3 style="margin:0;font-size:17px">🔍 P/N ${esc(pn)}</h3>
@@ -1651,7 +1670,8 @@ async function flisPnDeep(pn,cage,from){
       </div>`;
     if(mkWins)h+=`<p class="tag t-warn" style="display:block;margin:6px 0">⚠ CAGE ${esc(cage)} has won DLA awards for this item itself, so it may bid against you instead of quoting you.</p>`;
     // Targeted web search, first: what Tier uses most
-    h+=`<h4 style="margin:12px 0 4px">Find it from the maker or a distributor</h4><div class="small" style="margin-bottom:4px">Exact-P/N searches on the maker's own site, spec PDFs, and catalogs that list the maker's P/N (for traceability), picked for FSC ${esc(fsc)}.</div>
+    h+=`<h4 style="margin:12px 0 4px">✓ Verified sources</h4>${pnSrcHtml(sx,sq,pn,cage,from)}`;
+    h+=`<h4 style="margin:12px 0 4px">Search links <span class="small" style="font-weight:400">(not checked)</span></h4><div class="small" style="margin-bottom:4px">These only open a search for the exact P/N. The site may show no results.</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap">${pnLinks(pn,cage,name,fsc,web)}</div>`;
     // NSNs + demand
     h+=`<h4 style="margin:12px 0 4px">NSNs that carry this part number</h4>`;
@@ -1676,6 +1696,7 @@ async function flisPnDeep(pn,cage,from){
     h+='</div>';
     out.innerHTML=h;flisWire(out);
     out.querySelector('.flBack')?.addEventListener('click',e=>flisShow(e.currentTarget.dataset.n));
+    out.querySelector('.pnChk')?.addEventListener('click',e=>pnQueue(e.currentTarget,pn,cage,from));
     out.querySelectorAll('.flCageR').forEach(a=>a.onclick=e=>{e.preventDefault();cageRfqs(a.dataset.c,a.dataset.n)});
     out.querySelectorAll('.flRfq').forEach(a=>a.onclick=e=>{e.preventDefault();const r=D.rows.find(x=>x[0]===a.dataset.s&&x[1]===a.dataset.n);if(r){closeModal();openDrawer(r)}});
     out.scrollIntoView?.({block:'start'});
