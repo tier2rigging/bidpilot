@@ -86,6 +86,7 @@ td.nom{white-space:normal;min-width:160px}
 #modalBox.wide table.aw{width:100%;table-layout:auto}#modalBox.wide table.aw td{white-space:normal;word-break:normal;overflow-wrap:break-word}
 .flisSum{margin-top:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;line-height:1.45}
 .flTiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;margin:10px 0}.flT{border:1px solid var(--line);border-radius:8px;padding:6px 8px}.flT b{font-size:15px}
+.flPn{white-space:nowrap}
 #flOut table.aw td,#flOut table.aw th{padding:4px 6px;font-size:13px}#flOut h4{font-size:14px}
 #modalBox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;width:min(560px,100%)}
 .sync{font-size:12px;padding:3px 8px;border-radius:10px;background:var(--bg);border:1px solid var(--line);cursor:pointer}
@@ -1541,9 +1542,10 @@ async function flisInto(el,nsn){
     if(!it){el.innerHTML='<div class="small" style="margin-top:6px">📇 Not in the DLA public catalog.</div>';return}
     const mm=flisMain(it),ps=it.p||[];
     el.innerHTML=`<div class="flisSum"><b>📇 Catalog:</b> ${esc(it.n||'')}${mm?` · <b>${flisPrice(mm[4])}</b> ${esc(mm[3]||'')} · AAC ${esc(mm[1]||'–')}`:''}${it.x?` · <span class="tag t-warn">replaced by ${fmtNsn(it.f+it.x)}</span>`:''}
-      <div class="small">${ps.length?`${it.pc||ps.length} part number${(it.pc||ps.length)===1?'':'s'}: `+ps.slice(0,4).map(p=>`<b>${esc(p[0])}</b> (${esc(p[1])}${p[6]?' '+esc(p[6].slice(0,28)):''})`).join(', ')+((it.pc||ps.length)>4?' …':''):'No part numbers listed.'}</div>
+      <div class="small">${ps.length?`${it.pc||ps.length} part number${(it.pc||ps.length)===1?'':'s'}: `+ps.slice(0,4).map(p=>`<a href="#" class="flPnS" data-p="${esc(p[0])}" data-c="${esc(p[1])}" title="Deep search this part number"><b>${esc(p[0])}</b></a> (${esc(p[1])}${p[6]?' '+esc(p[6].slice(0,28)):''})`).join(', ')+((it.pc||ps.length)>4?' …':''):'No part numbers listed.'}</div>
       <button class="btn" id="flisMore" style="font-size:12px;padding:4px 8px;margin-top:4px">📇 Full catalog record</button></div>`;
     $('#flisMore').onclick=()=>nsnLookup(nsn);
+    el.querySelectorAll('.flPnS').forEach(a=>a.onclick=e=>{e.preventDefault();nsnLookup('');flisPnDeep(a.dataset.p,a.dataset.c,nsn)});
   }catch(e){if(el.isConnected)el.innerHTML=`<div class="small" style="margin-top:6px">📇 Catalog unavailable: ${esc(e.message)}</div>`}}
 
 // Full lookup window: NSN / NIIN, part number or CAGE.
@@ -1565,7 +1567,7 @@ async function flisShow(q){
       let cg=null;if(/^[A-Z0-9]{5}$/.test(k)){cg=await flisCage(k);if(cg)html+=flisCageHtml(cg)}
       const pr=await flisParts(q);
       if(pr.rows.length&&(pr.exact||!cg)){html+=`<h3 style="margin:12px 0 6px;font-size:15px">${pr.exact?'Part number '+esc(q):'Part numbers starting with '+esc(k)}</h3>
-        <table class="aw"><thead><tr><th>Part number</th><th>CAGE</th><th>NSN</th><th>Item</th></tr></thead><tbody>${pr.rows.slice(0,60).map(f=>`<tr><td>${esc(f[1])}</td><td><a href="#" class="flCage" data-c="${esc(f[2])}">${esc(f[2])}</a></td><td><a href="#" class="flNiin" data-n="${f[3]}">${f[3]}</a></td><td class="flNm" data-n="${f[3]}"></td></tr>`).join('')}</tbody></table>`}
+        <table class="aw"><thead><tr><th>Part number</th><th>CAGE</th><th>NSN</th><th>Item</th></tr></thead><tbody>${pr.rows.slice(0,60).map(f=>`<tr><td><a href="#" class="flPn" data-p="${esc(f[1])}" data-c="${esc(f[2])}" data-f="" title="Deep search this part number">🔍 ${esc(f[1])}</a></td><td><a href="#" class="flCage" data-c="${esc(f[2])}">${esc(f[2])}</a></td><td><a href="#" class="flNiin" data-n="${f[3]}">${f[3]}</a></td><td class="flNm" data-n="${f[3]}"></td></tr>`).join('')}</tbody></table>`}
       if(!html)html=`<p>Nothing found for ${esc(q)}. Try the full NSN, the part number as printed, or a 5-character CAGE.</p>`}
     out.innerHTML=html;flisWire(out);
     // Fill in NSN + item name for part-number rows (one chunk each, cached).
@@ -1575,11 +1577,109 @@ async function flisShow(q){
 function flisWire(el){
   el.querySelectorAll('.flNiin').forEach(a=>a.onclick=e=>{e.preventDefault();flisShow(a.textContent.length===9?a.dataset.n:a.textContent)});
   el.querySelectorAll('.flCage').forEach(a=>a.onclick=e=>{e.preventDefault();flisShow(a.dataset.c)});
+  el.querySelectorAll('.flPn').forEach(a=>a.onclick=e=>{e.preventDefault();const f=a.dataset.f;flisPnDeep(a.dataset.p,a.dataset.c,f&&f.length===13?f:'')});
   el.querySelectorAll('.flFind').forEach(b=>b.onclick=()=>{closeModal();$('#tabFind').click();$('#q').value=b.dataset.q;$('#q').dispatchEvent(new Event('input'))});
 }
 function flisCageHtml(c){return `<div class="flisBox"><h3 style="margin:0 0 4px;font-size:15px">CAGE ${esc(c.cage)}: ${esc(c.name)}</h3>
   <div class="small">${esc([c.street,[c.city,c.state,c.zip].filter(Boolean).join(' '),c.ctry].filter(Boolean).join(' · '))}${c.st?` · status ${esc(c.st)}${c.st==='A'?' (active)':c.st==='H'?' (historical)':''}`:''}</div>
   <div style="margin-top:6px"><a class="btn" target="_blank" rel="noopener" href="${cageUrl(c.cage)}" style="font-size:12px;padding:4px 8px">cage.dla.mil</a></div></div>`}
+// ---------- Part-number deep search (click a P/N in the catalog) ----------
+// Everything BidPilot knows about one part number + maker CAGE: every NSN that carries it, every other
+// maker/distributor CAGE cataloged on those NSNs, similar P/Ns, DLA demand (RFQs + awards) and targeted catalog links.
+async function flisPrefix(k,lim,skip){const ks=(await flisMan()).p;let i=Math.max(await flisFind('p',k),0);const out=[];
+  for(let j=i;j<ks.length&&j<=i+1&&out.length<lim;j++){for(const l of await flisChunk('p',j)){const f=l.split('\t');if(f[0].startsWith(k)&&f[0]!==skip){out.push(f);if(out.length>=lim)break}}if(j+1<ks.length&&!ks[j+1].startsWith(k)&&ks[j+1]>k)break}
+  return out}
+function pnStem(pn){const segs=String(pn).toUpperCase().split(/[-\/\s.]+/).filter(Boolean),k=lkNorm(pn);
+  const s=segs.length>1?lkNorm(segs.slice(0,-1).join('')):k.slice(0,Math.max(4,k.length-2));return s.length>=4&&s!==k?s:''}
+const coShort=n=>String(n||'').replace(/[,.]/g,' ').replace(/\b(INC|INCORPORATED|LLC|L L C|CORP|CORPORATION|CO|COMPANY|LTD|LIMITED|THE|DBA|DIV|DIVISION|OF|USA|US|LP|PLC|GMBH)\b/g,' ').replace(/\s+/g,' ').trim().split(' ').slice(0,2).join(' ');
+const pnHost=u=>{try{return new URL(/^https?:/.test(u)?u:'https://'+u).hostname.replace(/^www\./,'')}catch{return''}};
+function pnLinks(pn,cage,name,fsc,web){
+  const q=encodeURIComponent,g=s=>`https://www.google.com/search?q=${q(s)}`,co=coShort(name),host=pnHost(web);
+  const L=[];
+  const nsnSites='-site:nsncenter.com -site:nsnlookup.com -site:iso-group.com -site:wbparts.com -site:nsn-now.com -site:govtenders.com -site:nationalstocknumber.info';
+  if(host)L.push([`Search ${co||'maker'} site (${host})`,g(`site:${host} "${pn}"`),`Searches only ${host} for this exact part number`]);
+  else if(co)L.push([`Find ${co} website`,g(`"${name}" ${cage?'CAGE '+cage+' ':''}official site`),'No website on file for this maker yet. Add it to the supplier record to get a site search here']);
+  L.push(['Datasheets & drawings (PDF)',g(`"${pn}"${co?` "${co}"`:''} filetype:pdf`),'PDF spec sheets, catalogs and drawings that print this exact P/N']);
+  L.push(['Distributors listing maker P/N',g(`"${pn}"${co?` "${co}"`:''} ${nsnSites}`),'Pages that show this exact P/N next to the maker name (traceable to the OEM). NSN-reseller sites filtered out']);
+  const el=/^(58|59|60|61|62|63|66)/.test(fsc||'');
+  if(el)L.push(['Octopart',`https://octopart.com/search?q=${q(pn)}`,'Prices and stock across electronics distributors'],['Digi-Key',`https://www.digikey.com/en/products/result?keywords=${q(pn)}`,''],['Mouser',`https://www.mouser.com/c/?q=${q(pn)}`,''],['Grainger',`https://www.grainger.com/search?searchQuery=${q(pn)}`,'']);
+  else L.push(['Grainger',`https://www.grainger.com/search?searchQuery=${q(pn)}`,''],['McMaster-Carr',`https://www.mcmaster.com/${q(pn)}`,''],['MSC',`https://www.mscdirect.com/browse/tn?searchterm=${q(pn)}`,''],['Zoro',`https://www.zoro.com/search?q=${q(pn)}`,'']);
+  L.push(['GSA Advantage',`https://www.gsaadvantage.gov/advantage/ws/search/advantage_search?q=0:0${q(pn)}&db=0&searchType=1`,'Government-contract prices for this P/N']);
+  if(cage)L.push([`CAGE ${cage} record`,cageUrl(cage),'cage.dla.mil: address, status, parent company']);
+  return L.map(([t,h,ti])=>`<a class="btn" target="_blank" rel="noopener" href="${esc(h)}"${ti?` title="${esc(ti)}"`:''} style="font-size:12px;padding:4px 8px">${esc(t)} ↗</a>`).join('')}
+async function flisPnDeep(pn,cage,from){
+  const out=$('#flOut');if(!out)return;pn=String(pn||'').trim();cage=String(cage||'').toUpperCase();$('#flQ').value=pn;
+  out.innerHTML=`<p class="small">Deep search for ${esc(pn)}${cage?' · CAGE '+esc(cage):''}…</p>`;
+  try{
+    const k=lkNorm(pn),stem=pnStem(pn);
+    const [pr,co,,cidx]=await Promise.all([flisParts(pn),cage?flisCage(cage).catch(()=>null):null,loadContacts().catch(()=>{}),cage?loadCageIdx(cage).catch(()=>({})):{}]);
+    const rows=pr.exact?pr.rows:[];
+    const niins=[...new Set(rows.map(f=>f[3]).concat(from&&/^\d{13}$/.test(from)?[from.slice(4)]:[]))].slice(0,15);
+    const items=(await Promise.all(niins.map(n=>flisItem(n).catch(()=>null)))).filter(Boolean);
+    if(!out.isConnected)return;
+    // Sources: every CAGE cataloged on any of those NSNs.
+    const S=new Map();
+    for(const it of items)for(const p of it.p||[]){const s=S.get(p[1])||{cage:p[1],name:p[6]||'',st:p[2],pns:new Set(),n:new Set(),exact:false};s.pns.add(p[0]);s.n.add(it.niin);if(p[4]==='2')s.exact=true;if(!s.name&&p[6])s.name=p[6];S.set(p[1],s)}
+    for(const f of rows)if(!S.has(f[2]))S.set(f[2],{cage:f[2],name:'',st:'',pns:new Set([f[1]]),n:new Set([f[3]]),exact:false});
+    const srcs=[...S.values()].sort((a,b)=>(b.cage===cage)-(a.cage===cage)||b.n.size-a.n.size||b.exact-a.exact);
+    const ct=CT[cage]||{},sup=cage?supByCage(cage):null,name=(co&&co.name)||(S.get(cage)||{}).name||ct.n||'';
+    const web=(sup&&sup.website)||ct.u||'';
+    const fsc=(items[0]&&items[0].f)||(from||'').slice(0,4);
+    // DLA demand per NSN: open RFQs in today's data, collected awards, and RFQ procurement history.
+    const dem=await Promise.all(items.map(async it=>{const nsn=(it.f||'')+it.niin,f=nsn.slice(0,4);
+      const [aw,hi]=await Promise.all([loadAwards(f),loadHist(f)]);
+      const buys=[...aw.filter(a=>a[8]===nsn).map(a=>({d:a[6],c:a[4],u:a[15],q:a[13]})),...((hi[nsn])||[]).map(x=>({d:x[4],c:x[0],u:+x[3],q:x[2]}))].filter(b=>b.d).sort((a,b)=>b.d.localeCompare(a.d));
+      const seen=new Set(),bu=buys.filter(b=>{const z=b.d+b.c+b.u;if(seen.has(z))return false;seen.add(z);return true});
+      const open=D.rows.filter(r=>r[1]===nsn);
+      return{it,nsn,open,bu}}));
+    const mkWins=dem.reduce((n,d)=>n+d.bu.filter(b=>b.c===cage).length,0);
+    const crs=(cidx&&cidx[cage])||[],crO=crs.filter(e=>e[10]==='O').length;
+    const sim=stem?(await flisPrefix(stem,40,k)):[];
+    sim.sort((a,b)=>(b[2]===cage)-(a[2]===cage));
+    const contact=[sup&&sup.email?`<a href="mailto:${esc(sup.email)}">${esc(sup.email)}</a> <span class="tag t-ok">your supplier</span>`:ct.e?`<a href="mailto:${esc(ct.e)}">${esc(ct.e)}</a>`:'',(sup&&sup.phone)||ct.p?esc((sup&&sup.phone)||ct.p):'',web?`<a target="_blank" rel="noopener" href="${esc(/^https?:/.test(web)?web:'https://'+web)}">${esc(pnHost(web))}</a>`:''].filter(Boolean).join(' · ');
+    let h=`<div class="flisBox">
+      ${from?`<button class="btn flBack" data-n="${esc(from)}" style="font-size:12px;padding:4px 8px;margin-bottom:8px">← Back to NSN ${fmtNsn(from)}</button>`:''}
+      <h3 style="margin:0;font-size:17px">🔍 P/N ${esc(pn)}</h3>
+      <div class="small">${cage?`Maker CAGE <b>${esc(cage)}</b>${name?' · '+esc(name):''}${co?' · '+esc([co.city,co.state,co.ctry].filter(Boolean).join(', ')):''}${co&&co.st&&co.st!=='A'?` · <span class="tag t-warn">CAGE status ${esc(co.st)}</span>`:''}`:''}</div>
+      ${contact?`<div class="small" style="margin-top:2px">${contact}</div>`:''}
+      <div class="flTiles">
+        <div class="flT"><div class="small">NSNs with this P/N</div><b>${rows.length?new Set(rows.map(f=>f[3])).size:0}</b></div>
+        <div class="flT"><div class="small">Sources cataloged</div><b>${srcs.length}</b></div>
+        <div class="flT"><div class="small">Open RFQs now</div><b>${dem.reduce((n,d)=>n+d.open.length,0)}</b></div>
+        <div class="flT"><div class="small">DLA buys on file</div><b>${dem.reduce((n,d)=>n+d.bu.length,0)}</b></div>
+        ${cage?`<div class="flT"><div class="small">Maker won itself</div><b>${mkWins?`<span style="color:var(--warn,#b45309)">${mkWins}×</span>`:'0'}</b></div>`:''}
+      </div>`;
+    if(mkWins)h+=`<p class="tag t-warn" style="display:block;margin:6px 0">⚠ CAGE ${esc(cage)} has won DLA awards for this item itself, so it may bid against you instead of quoting you.</p>`;
+    // Targeted web search, first: what Tier uses most
+    h+=`<h4 style="margin:12px 0 4px">Find it from the maker or a distributor</h4><div class="small" style="margin-bottom:4px">Exact-P/N searches on the maker's own site, spec PDFs, and catalogs that list the maker's P/N (for traceability), picked for FSC ${esc(fsc)}.</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">${pnLinks(pn,cage,name,fsc,web)}</div>`;
+    // NSNs + demand
+    h+=`<h4 style="margin:12px 0 4px">NSNs that carry this part number</h4>`;
+    h+=dem.length?`<table class="aw"><thead><tr><th>NSN / item</th><th>Last DLA buy</th><th>Open RFQs</th></tr></thead><tbody>${dem.map(d=>{const mm=flisMain(d.it),b=d.bu[0];
+      return `<tr><td><a href="#" class="flNiin" data-n="${d.it.niin}">${fmtNsn(d.nsn)}</a>${d.nsn===from?' <span class="small">(this one)</span>':''}<div class="small">${esc(d.it.n||'')}${mm&&mm[4]?' · catalog '+flisPrice(mm[4])+' '+esc(mm[3]||''):''}${d.it.x?' · <span class="tag t-warn">cancelled</span>':''}</div></td>
+      <td>${b?`${esc(b.d)}<div class="small">${b.u>0?'$'+b.u.toFixed(2)+'/ea · ':''}${b.q?esc(b.q)+' · ':''}CAGE ${esc(b.c)}${b.c===cage?' <b>(maker)</b>':''}${d.bu.length>1?` · ${d.bu.length} buys`:''}</div>`:'<span class="small">none on file</span>'}</td>
+      <td>${d.open.length?d.open.slice(0,3).map(r=>`<a href="#" class="flRfq" data-s="${esc(r[0])}" data-n="${esc(r[1])}">${esc(r[0])}</a><div class="small">due ${esc(r[8]||'')}</div>`).join(''):`<a target="_blank" rel="noopener" class="small" href="${DIBBS}/RFQ/RFQNsn.aspx?value=${d.nsn}&category=nsn&Scope=all">DIBBS ↗</a>`}</td></tr>`}).join('')}</tbody></table>`:`<p class="small">${pr.rows.length?'No exact match in the catalog; see similar part numbers below.':'This part number is not in the DLA public catalog.'}</p>`;
+    // Sources
+    if(srcs.length)h+=`<h4 style="margin:12px 0 4px">Who else is cataloged for the same item</h4>
+      <div class="small" style="margin-bottom:4px">Every maker and distributor CAGE on these NSNs, with the part number they use. Different maker = a possible second source to quote from.</div>
+      <table class="aw"><thead><tr><th>CAGE</th><th>Company</th><th>Their P/N</th></tr></thead><tbody>${srcs.slice(0,40).map(s=>{const cs=supByCage(s.cage),c2=CT[s.cage];
+        return `<tr${s.cage===cage?' style="font-weight:600"':''}><td><a href="#" class="flCage" data-c="${esc(s.cage)}">${esc(s.cage)}</a>${s.st&&s.st!=='A'?` <span class="small">(${esc(s.st)})</span>`:''}</td>
+        <td>${esc(s.name||(c2&&c2.n)||'')}${cs&&cs.email?' <span class="tag t-ok">supplier</span>':c2&&c2.e?' <span class="tag t-acc" title="Email found by the contact lookup">email</span>':''}${s.cage===cage?' <span class="small">(this maker)</span>':''}</td>
+        <td>${[...s.pns].slice(0,3).map(p=>`<a href="#" class="flPn" data-p="${esc(p)}" data-c="${esc(s.cage)}" data-f="${esc(from||'')}">${esc(p)}</a>`).join(', ')}</td></tr>`}).join('')}</tbody></table>`;
+    // Maker's DLA business
+    if(cage)h+=`<h4 style="margin:12px 0 4px">CAGE ${esc(cage)} at DLA</h4><div class="small">${crs.length?`Approved source on <b>${new Set(crs.map(e=>e[2])).size}</b> NSNs in BidPilot's RFQ history${crO?`, <b>${crO}</b> open now`:''}.`:'Not listed as an approved source on any RFQ in BidPilot\'s history.'}
+      ${crs.length?` <a href="#" class="flCageR" data-c="${esc(cage)}" data-n="${esc(from||'')}">See this maker's RFQs →</a>`:''}</div>`;
+    // Similar P/Ns
+    if(sim.length)h+=`<h4 style="margin:12px 0 4px">Similar part numbers (starting ${esc(stem)})</h4>
+      <div class="small" style="margin-bottom:4px">Same series, different size or option. Same maker listed first.</div>
+      <table class="aw"><thead><tr><th>Part number</th><th>CAGE</th><th>NSN</th></tr></thead><tbody>${sim.slice(0,25).map(f=>`<tr${f[2]===cage?' style="font-weight:600"':''}><td><a href="#" class="flPn" data-p="${esc(f[1])}" data-c="${esc(f[2])}" data-f="">${esc(f[1])}</a></td><td><a href="#" class="flCage" data-c="${esc(f[2])}">${esc(f[2])}</a></td><td><a href="#" class="flNiin" data-n="${f[3]}">${f[3]}</a></td></tr>`).join('')}</tbody></table>`;
+    h+='</div>';
+    out.innerHTML=h;flisWire(out);
+    out.querySelector('.flBack')?.addEventListener('click',e=>flisShow(e.currentTarget.dataset.n));
+    out.querySelectorAll('.flCageR').forEach(a=>a.onclick=e=>{e.preventDefault();cageRfqs(a.dataset.c,a.dataset.n)});
+    out.querySelectorAll('.flRfq').forEach(a=>a.onclick=e=>{e.preventDefault();const r=D.rows.find(x=>x[0]===a.dataset.s&&x[1]===a.dataset.n);if(r){closeModal();openDrawer(r)}});
+    out.scrollIntoView?.({block:'start'});
+  }catch(e){out.innerHTML=`<p class="small">Deep search failed: ${esc(e.message)}</p>`}}
 function flisItemHtml(it,H){
   const nsn=(it.f||'')+it.niin,fn=fmtNsn(nsn),mm=flisMain(it),code=(c,v)=>v?`<span${flisTip(H,c,v)}>${esc(v)}</span>`:'–';
   const tile=(l,v)=>`<div class="flT"><div class="small">${l}</div><b>${v}</b></div>`;
@@ -1591,7 +1691,7 @@ function flisItemHtml(it,H){
   ${it.hm==='Y'?`<p class="tag t-warn" style="display:block;margin:8px 0"${flisTip(H,'HMIC',it.hm)}>Hazardous material (HMIC Y, listed in HMIRS): check handling, packaging and shipping rules.</p>`:''}
   <div class="flTiles">${tile('Unit price',mm?flisPrice(mm[4])||'–':'–')}${tile('Unit of issue',mm?esc(mm[3]||'–'):'–')}${tile('AAC',mm?code('AAC',mm[1]):'–')}${tile('Source of supply',mm?esc(mm[2]||'–'):esc(it.sos||'–'))}${tile('CIIC',mm?code('CIIC',mm[6]):'–')}${tile('Shelf life',mm?code('SLC',mm[7]):'–')}${tile('DEMIL',code('DMIL',it.dm))}${tile('Assigned',esc(it.asg||'–'))}</div>
   <h4 style="margin:12px 0 4px">Part numbers &amp; manufacturers${it.pc?` (top ${(it.p||[]).length} of ${it.pc})`:''}</h4>
-  ${(it.p||[]).length?`<table class="aw"><thead><tr><th>Part number</th><th>CAGE</th><th>Company</th><th>RNCC</th><th>RNVC</th></tr></thead><tbody>${it.p.map(p=>`<tr${p[4]==='2'?' style="font-weight:600"':''}><td>${esc(p[0])}</td><td><a href="#" class="flCage" data-c="${esc(p[1])}">${esc(p[1])}</a>${p[2]&&p[2]!=='A'?` <span class="small"${flisTip(H,'CAGE_STATUS',p[2])}>(${esc(p[2])})</span>`:''}</td><td>${esc(p[6]||'')}</td><td${flisTip(H,'RNCC',p[3])}>${esc(p[3]||'')}</td><td${flisTip(H,'RNVC',p[4])}>${esc(p[4]||'')}</td></tr>`).join('')}</tbody></table><div class="small">Bold rows (RNVC 2) identify the item exactly. Hover a code for its meaning.</div>`:'<p class="small">No part numbers in the public data.</p>'}
+  ${(it.p||[]).length?`<table class="aw"><thead><tr><th>Part number</th><th>CAGE</th><th>Company</th><th>RNCC</th><th>RNVC</th></tr></thead><tbody>${it.p.map(p=>`<tr${p[4]==='2'?' style="font-weight:600"':''}><td><a href="#" class="flPn" data-p="${esc(p[0])}" data-c="${esc(p[1])}" data-f="${nsn}" title="Deep search this part number">🔍 ${esc(p[0])}</a></td><td><a href="#" class="flCage" data-c="${esc(p[1])}">${esc(p[1])}</a>${p[2]&&p[2]!=='A'?` <span class="small"${flisTip(H,'CAGE_STATUS',p[2])}>(${esc(p[2])})</span>`:''}</td><td>${esc(p[6]||'')}</td><td${flisTip(H,'RNCC',p[3])}>${esc(p[3]||'')}</td><td${flisTip(H,'RNVC',p[4])}>${esc(p[4]||'')}</td></tr>`).join('')}</tbody></table><div class="small">Bold rows (RNVC 2) identify the item exactly. Tap a 🔍 part number to search the maker's site, distributors and other NSNs for it. Hover a code for its meaning.</div>`:'<p class="small">No part numbers in the public data.</p>'}
   ${(it.m||[]).length?`<h4 style="margin:12px 0 4px">Management by service</h4><table class="aw"><thead><tr><th>Service</th><th>Price</th><th>UI</th><th>AAC</th><th>SOS</th><th>QUP</th><th>Effective</th></tr></thead><tbody>${it.m.map(x=>`<tr><td title="MOE ${esc(x[0])}">${esc(FLIS_MOE[x[0]]||x[0])}</td><td>${flisPrice(x[4])}</td><td>${esc(x[3]||'')}</td><td${flisTip(H,'AAC',x[1])}>${esc(x[1]||'')}</td><td>${esc(x[2]||'')}</td><td>${esc(x[5]||'')}</td><td>${esc(x[9]||'')}</td></tr>`).join('')}</tbody></table>`:''}
   <h4 style="margin:12px 0 4px">Codes</h4><div class="small">Criticality ${code('CRIT',it.cr)} · HMIC ${code('HMIC',it.hm)} · PMIC ${code('PMIC',it.pm)} · ESD/EMI ${code('ESD',it.esd)} · ADP ${code('ADP',it.adp)} · ENAC ${code('ENAC',it.enac)} · Schedule B ${esc(it.sb||'–')}${it.lsos?' · Last known SOS '+esc(it.lsos):''}</div>
   ${(it.ph||[]).length?`<h4 style="margin:12px 0 4px">Phrases</h4><div class="small">${it.ph.map(p=>`${esc(FLIS_MOE[p[0]]||p[0])}: ${esc(p[2]||'')}`).join('<br>')}</div>`:''}
