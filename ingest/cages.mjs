@@ -8,6 +8,7 @@
 // Output: data/cage/<first two characters of CAGE>.js
 //   window.CAGE_LOAD&&CAGE_LOAD("75",{"75Q65":[[sol,pr,nsn,fsc,nom,qty,unit,issue,ret,pn,status,openOn],...]})
 //   status: O open (return-by today or later), P past due but DIBBS still showed it Open on openOn, C closed (no longer listed)
+//   won (14th field): [awards, last date, qty, $/ea] when this CAGE itself won a DLA award for the NSN (data/hist + data/awards), else null
 //   dibbs (13th field, closed lines): what DIBBS last showed for it (Awarded, Cancelled, Pending, not listed), null if not checked yet
 
 import fs from 'node:fs';
@@ -71,7 +72,22 @@ for (const r of R.rows) addRow(r);
 for (const r of P.rows) addRow(r);
 for (const r of Q.rows) addRow(r);
 
-// 4. statuses
+// 4. past DLA awards per NSN and winning CAGE (RFQ-PDF procurement history + collected DIBBS awards)
+const WIN = new Map(); // nsn -> Map(cage -> {n, d, q, u, ids})
+const cid = (x) => String(x || '').split(/\s/)[0].replace(/P\d{5}$/, '');
+const win = (nsn, cage, id, d, q, u) => {
+  cage = String(cage || '').trim().toUpperCase(); if (!nsn || !cage) return;
+  if (!WIN.has(nsn)) WIN.set(nsn, new Map());
+  const m = WIN.get(nsn); const w = m.get(cage) || { n: 0, d: '', q: null, u: null, ids: new Set() }; m.set(cage, w);
+  const k = cid(id); if (k && w.ids.has(k)) return; if (k) w.ids.add(k);
+  w.n++; if ((d || '') >= w.d) { w.d = d || ''; w.q = q ?? null; w.u = u > 0 ? u : null; }
+};
+const loadJs = (dir, fn) => { try { for (const f of fs.readdirSync(dir)) { if (!f.endsWith('.js')) continue; const t = fs.readFileSync(path.join(dir, f), 'utf8'); const i = t.indexOf(','); try { fn(JSON.parse(t.slice(i + 1, t.lastIndexOf(')')))); } catch {} } } catch {} };
+loadJs('data/hist', (o) => { for (const [n, L] of Object.entries(o)) for (const h of L || []) win(n, h[0], h[1], h[4], h[2], h[3]); });
+loadJs('data/awards', (A) => { for (const a of A || []) if (a[8]) win(a[8], a[4], a[1] || a[0], a[6], a[13], a[15]); });
+log(`award history for ${WIN.size} NSNs`);
+
+// 5. statuses
 const open = new Set(R.rows.filter((r) => !r[8] || r[8] >= today).map((r) => lk(r[0], r[2], r[1])));
 let G = {}; try { G = JSON.parse(fs.readFileSync('data/pastdue-state.json', 'utf8')).gone || {}; } catch {}
 const pd = new Map(P.rows.map((r) => [lk(r[0], r[2], r[1]), r[17] || null]));
@@ -83,9 +99,12 @@ for (const [c, m] of [...idx].sort((a, b) => a[0].localeCompare(b[0]))) {
   for (const [k, e] of m) {
     if (e[8] && e[8] < cut) continue;
     e.length = 12;
+    const w = WIN.get(e[2])?.get(c);
+    e[13] = w ? [w.n, w.d || null, w.q, w.u] : null;
     if (open.has(k)) { e[10] = 'O'; nO++; }
     else if (pd.has(k)) { e[10] = 'P'; if (pd.get(k)) e[11] = pd.get(k); nP++; }
     else { e[10] = 'C'; e[12] = G[k] || null; }
+    if (e[12] === undefined) e[12] = null;
     list.push(e);
   }
   if (!list.length) continue;

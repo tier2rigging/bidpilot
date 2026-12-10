@@ -1327,15 +1327,17 @@ async function cageRfqs(c,nsn){c=String(c||'').toUpperCase();
   const since=all.reduce((m,e)=>!m||(e[7]&&e[7]<m)?e[7]:m,'');
   let F='',Q='',N=40;
   const tag=g=>{const e=g.e;return g.st==='O'?`<span class="tag t-ok">Open · due ${esc(e[8])}</span>`:g.st==='P'?`<span class="tag t-warn" title="Return-by date passed, but DIBBS still showed it Open${e[11]?' on '+esc(e[11]):''}">Past due · Open${e[11]?' '+esc(e[11].slice(5)):''}</span>`:`<span class="tag" title="${e[12]?'Last status on DIBBS: '+esc(e[12]):'Return-by passed; BidPilot has not re-checked it on DIBBS yet'}">${e[12]==='Awarded'?'Awarded':e[12]==='Cancelled'?'Cancelled':'Closed'} · was due ${esc(e[8])}</span>`};
+  const wonOf=g=>(g.L.find(x=>x[13])||[])[13];
+  const wonT=g=>{const w=wonOf(g);return w?` <span class="tag t-warn" title="This maker won a DLA award for this NSN itself, so it may bid direct and beat a reseller price">🏆 Maker won it ${w[0]}×${w[1]?', last '+esc(pkMon(w[1])):''}${w[2]!=null?' · qty '+w[2]:''}${w[3]?' at '+pkMoney(w[3])+'/ea':''}</span>`:''};
   const rowHtml=g=>{const e=g.e,live=g.st!=='C'&&D.rows.find(r=>r[1]===e[2]&&r[0]===e[0]);
     return `<div class="cgRow"><div class="nm"><b>${esc(e[4])}</b><span class="small">NSN ${fmtNsn(e[2])} · FSC ${esc(e[3])}${g.pns.size?' · P/N '+[...g.pns].slice(0,3).map(esc).join(', '):''}</span>
-      <span class="small">${esc(e[0])} · Qty ${e[5]??''} ${esc(e[6]||'')}${g.n>1?` · <b>${g.n} RFQ lines</b> seen`:''}</span><span>${tag(g)}</span></div>
+      <span class="small">${esc(e[0])} · Qty ${e[5]??''} ${esc(e[6]||'')}${g.n>1?` · <b>${g.n} RFQ lines</b> seen`:''}</span><span>${tag(g)}${wonT(g)}</span></div>
       <div class="act">${live?`<button class="btn p cgOpen" data-k="${esc(key(live))}">Open RFQ</button>`:''}<a class="btn" target="_blank" rel="noopener" href="${DIBBS}/RFQ/RFQNsn.aspx?value=${e[2]}&category=nsn&Scope=all" title="Every RFQ for this NSN on DIBBS, open and closed">DIBBS</a></div></div>`};
-  const draw=()=>{const q=Q.toLowerCase().replace(/-/g,''),L=list.filter(g=>(!F||g.st===F)&&(!q||`${g.e[4]} ${g.e[2]} ${g.e[3]} ${[...g.pns].join(' ')} ${g.L.map(x=>x[0]).join(' ')}`.toLowerCase().replace(/-/g,'').includes(q)));
+  const draw=()=>{const q=Q.toLowerCase().replace(/-/g,''),L=list.filter(g=>(!F||(F==='W'?wonOf(g):g.st===F))&&(!q||`${g.e[4]} ${g.e[2]} ${g.e[3]} ${[...g.pns].join(' ')} ${g.L.map(x=>x[0]).join(' ')}`.toLowerCase().replace(/-/g,'').includes(q)));
     $('#cgList').innerHTML=L.slice(0,N).map(rowHtml).join('')+(L.length>N?`<button class="btn" id="cgMore" style="width:100%;margin-top:8px">Show more (${L.length-N} left)</button>`:'')||'<div class="small" style="padding:10px 0">Nothing matches.</div>';
     const m=$('#cgMore');if(m)m.onclick=()=>{N+=60;draw()}};
   const chip=(v,l,n)=>`<button class="btn cgF${F===v?' p':''}" data-f="${v}">${l} <span class="small" style="color:inherit">${n}</span></button>`;
-  const chips=()=>{$('#cgChips').innerHTML=chip('','All',list.length)+chip('O','Open',cnt.O)+chip('P','Past due, still Open',cnt.P)+chip('C','Closed',cnt.C)};
+  const chips=()=>{$('#cgChips').innerHTML=chip('','All',list.length)+chip('O','Open',cnt.O)+chip('P','Past due, still Open',cnt.P)+chip('C','Closed',cnt.C)+chip('W','🏆 Maker won before',list.filter(wonOf).length)};
   $('#modalBox').innerHTML=`<div class="bar" style="display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:flex-start;gap:8px"><div style="min-width:0"><strong style="font-size:16px">CAGE ${esc(c)}${co&&co.name?': '+esc(co.name):''}</strong>
     <div class="small">${co?esc([co.city,co.state].filter(Boolean).join(', ')):''}${co?' · ':''}DLA CAGE record: ${cageA(c)}</div></div><button class="btn" id="mX">Close ✕</button></div>
     ${all.length?`<div class="small" style="margin:8px 0">DIBBS RFQs that list this maker as an approved source, from what BidPilot has collected since ${esc(pkMon(since))}: <b>${list.length}</b> other NSN${list.length===1?'':'s'}${self?` (plus this one, ${self.n} RFQ line${self.n===1?'':'s'})`:''}. For older RFQs on one NSN, use its DIBBS button.</div>
