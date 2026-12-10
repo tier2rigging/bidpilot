@@ -58,7 +58,7 @@ if (cmd === 'todo') {
   const fresh = (k) => { const x = j.s[k]; return x && x.d && (new Date(today) - new Date(x.d)) / 864e5 < 60; };
   for (const q of j.q) { const k = keyOf(q.pn, q.cage); if (seen.has(k)) continue; seen.add(k);
     out.push([q.pn, q.cage, await cageName(q.cage).catch(() => ''), q.nsn || '', '', 'requested'].join('\t')); }
-  const P = rest[1] === 'queued' ? { rows: [] } : JSON.parse(fs.readFileSync('data/picks.json', 'utf8'));
+  const P = j.q.length || rest[1] === 'queued' ? { rows: [] } : JSON.parse(fs.readFileSync('data/picks.json', 'utf8'));
   for (const r of [...P.rows].sort((a, b) => b[1] - a[1])) {
     if (out.length >= max) break;
     const it = await item(r[2]).catch(() => null); if (!it) continue;
