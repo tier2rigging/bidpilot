@@ -37,10 +37,30 @@ jobs:
         timeout-minutes: 35
         run: node ingest/pastdue.mjs --minutes 25 --backfill ${{ github.event.inputs.backfill || '0' }}
         continue-on-error: true
-      - name: Read procurement history from RFQ PDFs
+      - name: Get the stored RFQ requirements (req-data branch)
+        if: steps.fetch.outputs.down != 'true'
+        run: git clone -q --depth 1 -b req-data "https://github.com/${GITHUB_REPOSITORY}.git" reqdata && rm -rf reqdata/.git || mkdir -p reqdata
+        continue-on-error: true
+      - name: Read procurement history and fulfillment requirements from RFQ PDFs
         if: steps.fetch.outputs.down != 'true'
         timeout-minutes: 50
         run: node ingest/history.mjs --minutes 40
+        env:
+          REQ_DIR: reqdata
+        continue-on-error: true
+      - name: Publish RFQ requirements (req-data branch, replaced each run so main stays small)
+        if: steps.fetch.outputs.down != 'true'
+        working-directory: reqdata
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          test -f index.json || { echo "no requirements written"; exit 0; }
+          git init -q -b req-data
+          git config user.name "bidpilot-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -qm "RFQ requirements $(date -u +%F)"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" req-data
         continue-on-error: true
       - name: Collect awards
         if: steps.fetch.outputs.down != 'true'

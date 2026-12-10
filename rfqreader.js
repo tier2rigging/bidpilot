@@ -27,7 +27,9 @@
         lines.push(line.replace(/\s+$/, ''));
       }
       lines.push('');
+      if (page.cleanup) page.cleanup();
     }
+    if (doc.destroy) await doc.destroy();
     return lines;
   }
 
@@ -171,6 +173,27 @@
     return o.join('\n');
   }
 
-  const api = { pdfToLines, parse, toText };
+  // ---------- compact form (stored by the daily job, one entry per solicitation) ----------
+  // Drops empty fields and the labels the reader already knows, so thousands of RFQs fit in small files.
+  const CL = new Map(CLAUSES), PK = new Map(PKG_FIELDS);
+  function pack(r) {
+    const strip = (o) => { const x = {}; for (const [k, v] of Object.entries(o)) { if (v === '' || v == null || (Array.isArray(v) && !v.length)) continue; x[k] = v; } return x; };
+    const o = { h: strip(r.header), i: r.items.map((it) => strip({ ...it, packaging: it.packaging.map(([c, , v]) => [c, v]) })) };
+    if (r.clauses.length) o.c = r.clauses.map(([n]) => n);
+    if (r.standards.length) o.s = r.standards;
+    if (r.notes.length) o.n = r.notes;
+    return o;
+  }
+  function unpack(o) {
+    const ARR = ['reqCodes', 'approved', 'packaging', 'shipTo', 'parcelTo', 'freightTo', 'markFor', 'transport'];
+    return {
+      header: { ...(o.h || {}) },
+      items: (o.i || []).map((it) => { const x = { ...it }; for (const k of ARR) x[k] = x[k] || []; x.packaging = x.packaging.map(([c, v]) => [c, PK.get(c) || c, v]); return x; }),
+      clauses: (o.c || []).map((n) => [n, CL.get(n) || '']), standards: o.s || [], notes: o.n || [],
+      file: o.f, read: o.r, auto: true,
+    };
+  }
+
+  const api = { pdfToLines, parse, toText, pack, unpack };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.RfqReader = api;
 })(typeof window !== 'undefined' ? window : globalThis);
