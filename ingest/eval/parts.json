@@ -1,11 +1,12 @@
 [
  {
-  "pn": "EE2-802X3",
-  "cage": "0WTB2",
-  "maker": "HOLLAND CORPORATION, J HENRY",
-  "item": "SLING,EYE",
-  "nsn": "3940014981558",
-  "fsc": "3940"
+  "pn": "NG318B-10",
+  "cage": "4LF36",
+  "maker": "PHOENIX TRADING INC.",
+  "item": "GLOVES,ELECTRICAL WORKERS'",
+  "nsn": "8415014444360",
+  "fsc": "8415",
+  "others": "HONEYWELL INTERNATIONAL INC DBA HONEYWELL INTERN|SALISBURY ELECTRICAL SAFETY, LLC. DIV SALISBURY"
  },
  {
   "pn": "LS3000",
@@ -14,22 +15,6 @@
   "item": "SLING,MULTIPLE LEG",
   "nsn": "3940016633960",
   "fsc": "3940"
- },
- {
-  "pn": "3262354",
-  "cage": "75Q65",
-  "maker": "OSHKOSH DEFENSE LLC",
-  "item": "BRACKET,MOUNTING",
-  "nsn": "5340015186506",
-  "fsc": "5340"
- },
- {
-  "pn": "318214",
-  "cage": "1PWP4",
-  "maker": "HAMILTON JET, INC.",
-  "item": "CLEVIS,ROD END",
-  "nsn": "5340017007311",
-  "fsc": "5340"
  },
  {
   "pn": "80-0090",
@@ -48,30 +33,6 @@
   "fsc": "4030"
  },
  {
-  "pn": "65145K67",
-  "cage": "39428",
-  "maker": "MCMASTER-CARR SUPPLY CO",
-  "item": "CYLINDER ASSEMBLY,REACTION",
-  "nsn": "2540016214213",
-  "fsc": "2540"
- },
- {
-  "pn": "3000271-012F",
-  "cage": "92878",
-  "maker": "HDT EXPEDITIONARY SYSTEMS INC",
-  "item": "HOSE,NONMETALLIC",
-  "nsn": "4720001393968",
-  "fsc": "4720"
- },
- {
-  "pn": "332/C4248",
-  "cage": "0JKF0",
-  "maker": "JCB INC.",
-  "item": "CLAMP,HOSE",
-  "nsn": "4730016119208",
-  "fsc": "4730"
- },
- {
   "pn": "FTH-5A-RT -C",
   "cage": "5EM82",
   "maker": "ESSENTRA PLASTICS LLC DBA ESSENTRA COMPONENTS",
@@ -80,83 +41,11 @@
   "fsc": "5975"
  },
  {
-  "pn": "1172C",
-  "cage": "92194",
-  "maker": "BELDEN, INC.",
-  "item": "CABLE,SPECIAL PURPOSE,ELECTRICAL",
-  "nsn": "6145009435482",
-  "fsc": "6145"
- },
- {
-  "pn": "12719724",
-  "cage": "24617",
-  "maker": "GENERAL MOTORS CORP",
-  "item": "CONTROLLER,GLOW PLUG",
-  "nsn": "2920017308918",
-  "fsc": "2920"
- },
- {
-  "pn": "17BV346",
-  "cage": "75Q65",
-  "maker": "OSHKOSH DEFENSE LLC",
-  "item": "CAP,VALVE",
-  "nsn": "4820011555834",
-  "fsc": "4820"
- },
- {
-  "pn": "NEF-13RS",
-  "cage": "76377",
-  "maker": "STANLEY INDUSTRIAL & AUTOMOTIVE LLC",
-  "item": "LAMP,FLUORESCENT",
-  "nsn": "6240014988507",
-  "fsc": "6240"
- },
- {
-  "pn": "13315-200",
-  "cage": "51563",
-  "maker": "ROHR, INC. DBA ROHR INDUSTRIES INC DIV ROHR INC.",
-  "item": "SEAL,PLAIN",
-  "nsn": "5330015359906",
-  "fsc": "5330"
- },
- {
-  "pn": "6251K225",
-  "cage": "75883",
-  "maker": "SERVICE CHAIN/DRIVES DIV OF HKK CHAIN CORP OF AM",
-  "item": "LINK,CHAIN,END",
-  "nsn": "4010014246522",
-  "fsc": "4010"
- },
- {
-  "pn": "1-1507",
-  "cage": "17514",
-  "maker": "THERMAL DYNAMICS CORP",
-  "item": "CUTTING MACHINE,PLASMA ARC",
-  "nsn": "3433014460860",
-  "fsc": "3433"
- },
- {
   "pn": "895287Q41",
   "cage": "88907",
   "maker": "BRUNSWICK CORP DBA MERCURY MARINE DIV MERCURY MA",
   "item": "INDICATOR,TEMPERATURE,THERMOCOUP",
   "nsn": "6685015729965",
   "fsc": "6685"
- },
- {
-  "pn": "39R4-124M1",
-  "cage": "98437",
-  "maker": "ELLIS & WATTS INTERNATIONAL, LLC",
-  "item": "HEATING ELEMENT,ELECTRICAL,NONIM",
-  "nsn": "4520011799792",
-  "fsc": "4520"
- },
- {
-  "pn": "534493CL3",
-  "cage": "77445",
-  "maker": "RTX CORPORATION DBA PRATT & WHITNEY DIV PRATT &W",
-  "item": "WEIGHT,COUNTERBALANCE",
-  "nsn": "3040009179955",
-  "fsc": "3040"
  }
 ]

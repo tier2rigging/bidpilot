@@ -7,4 +7,4 @@ const { pnCheck } = new Function('now', src.slice(a, b) + ';return { pnCheck };'
 const DB = { prepare: () => ({ bind: () => ({ run: async () => ({ meta: { changes: 1 } }), first: async () => null }) }) };
 const env = { BRAVE_API_KEY: process.env.BRAVE_API_KEY, DB, BRAVE_MONTHLY_CAP: '5000' };
 const parts = JSON.parse(fs.readFileSync(new URL('./parts.json', import.meta.url)));
-for (const p of parts) { const r = await pnCheck(env, p.pn, p.cage, p.maker, p.item, p.nsn); console.log('AFTER ' + JSON.stringify({ pn: p.pn, fsc: p.fsc, l: r.l.map((x) => [x.how, x.site, x.u, x.note]) })); await new Promise((z) => setTimeout(z, 1500)); }
+for (const p of parts) { const r = await pnCheck(env, p.pn, p.cage, p.maker, p.item, p.nsn, p.others || ''); console.log('AFTER ' + JSON.stringify({ pn: p.pn, fsc: p.fsc, l: r.l.map((x) => [x.how, x.site, x.u, x.note]) })); await new Promise((z) => setTimeout(z, 1500)); }
