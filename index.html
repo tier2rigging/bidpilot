@@ -1594,7 +1594,7 @@ async function flisInto(el,nsn){
     if(!it){el.innerHTML='<div class="small" style="margin-top:6px">📇 Not in the DLA public catalog.</div>';return}
     const mm=flisMain(it),ps=it.p||[];el.dataset.nsn=nsn;
     el.innerHTML=`<div class="flisSum"><b>📇 Catalog:</b> ${esc(it.n||'')}${mm?` · <b>${flisPrice(mm[4])}</b> ${esc(mm[3]||'')} · AAC ${esc(mm[1]||'–')}`:''}${it.x?` · <span class="tag t-warn">replaced by ${fmtNsn(it.f+it.x)}</span>`:''}
-      <div class="small">${ps.length?`${it.pc||ps.length} part number${(it.pc||ps.length)===1?'':'s'}: `+ps.slice(0,4).map(p=>`<a href="#" class="flPnS" data-p="${esc(p[0])}" data-c="${esc(p[1])}" title="Deep search this part number"><b>${esc(p[0])}</b></a> (${esc(p[1])}${p[6]?' '+esc(p[6].slice(0,28)):''})`).join(', ')+((it.pc||ps.length)>4?' …':''):'No part numbers listed.'}</div>
+      <div class="small">${ps.length?`${it.pc||ps.length} part number${(it.pc||ps.length)===1?'':'s'}: `+ps.slice(0,4).map(p=>`<a href="#" class="flPnS" data-p="${esc(p[0])}" data-c="${esc(p[1])}" data-n="${esc(p[6]||'')}" title="Deep search this part number"><b>${esc(p[0])}</b></a> (${esc(p[1])}${p[6]?' '+esc(p[6].slice(0,28)):''})`).join(', ')+((it.pc||ps.length)>4?' …':''):'No part numbers listed.'}</div>
       <button class="btn" id="flisMore" style="font-size:12px;padding:4px 8px;margin-top:4px">📇 Full catalog record</button></div>`;
     $('#flisMore').onclick=()=>nsnLookup(nsn);
     el.querySelectorAll('.flPnS').forEach(a=>a.onclick=e=>{e.preventDefault();nsnLookup('');flisPnDeep(a.dataset.p,a.dataset.c,nsn)});pnDecorate(el);
@@ -1659,22 +1659,27 @@ function pnLinks(pn,cage,name,fsc,web){
   if(cage)L.push([`CAGE ${cage} record`,cageUrl(cage),'cage.dla.mil: address, status, parent company']);
   return L.map(([t,h,ti])=>`<a class="btn" target="_blank" rel="noopener" href="${esc(h)}"${ti?` title="${esc(ti)}"`:''} style="font-size:12px;padding:4px 8px">${esc(t)} ↗</a>`).join('')}
 // Verified part sources: pages a weekday Claude check opened and saw the exact P/N on (ingest/SOURCES.md, sources-data branch).
-let SRC_P=null;
+let SRC_P=null;const PN_NAME={};
 function loadSources(force){if(!SRC_P||force)SRC_P=fetch((CFG.sourcesBase||'https://raw.githubusercontent.com/tier2rigging/bidpilot/sources-data/')+'sources.json?t='+(force?Date.now():(D.updated||'').slice(0,13)),{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({})).then(j=>({s:j.s||{},q:j.q||[]}));return SRC_P}
 function pnSrcHtml(sx,sq,pn,cage,from){
+  const dr=pnDirect(pn,cage,PN_NAME[pn+'|'+cage]);if(dr&&!((sx&&sx.l)||[]).some(s=>s.how==='direct'))sx={...(sx||{}),l:[dr,...((sx&&sx.l)||[])]};
   const L=(sx&&sx.l)||[],btn=`<button class="btn pnChk" style="font-size:12px;padding:4px 8px" title="Claude searches deeper and reads the pages (within the hour)">${sx?'🔄 Deep re-check':'🔎 Deep check'}</button>`;
   if(L.length)return `<div class="small" style="margin-bottom:4px">Pages that were opened and seen to list <b>${esc(pn)}</b>${sx.d?`, checked ${esc(sx.d)}`:''}.</div>
-    <table class="aw"><thead><tr><th>Site</th><th>Details</th></tr></thead><tbody>${L.map(s=>`<tr><td><a target="_blank" rel="noopener" href="${esc(s.u)}">${esc(s.site)} ↗</a><div class="small">${{page:'P/N found on page',seen:'P/N seen on page',api:'Exact match in distributor catalog',listing:'P/N in search listing only'}[s.how]||''}${s.d?' · '+esc(s.d):''}</div></td><td>${s.price?`<b>${esc(s.price)}</b> `:''}<span class="small">${esc(s.note||'')}</span></td></tr>`).join('')}</tbody></table>
+    <table class="aw"><thead><tr><th>Site</th><th>Details</th></tr></thead><tbody>${L.map(s=>`<tr><td><a target="_blank" rel="noopener" href="${esc(s.u)}">${esc(s.site)} ↗</a><div class="small">${{direct:'Direct product page',page:'P/N found on page',seen:'P/N seen on page',api:'Exact match in distributor catalog',listing:'P/N in search listing only'}[s.how]||''}${s.d?' · '+esc(s.d):''}</div></td><td>${s.price?`<b>${esc(s.price)}</b> `:''}<span class="small">${esc(s.note||'')}</span></td></tr>`).join('')}</tbody></table>
     <div style="margin-top:6px">${sq?'<span class="small">Re-check queued.</span>':btn}</div>`;
   if(sq)return `<p class="small">⏳ Queued. The check opens pages for this P/N and lists only the ones that show it; results show here when it finishes.</p>`;
   if(sx)return `<p class="small">Checked ${esc(sx.d||'')}: no page found that lists this exact P/N. ${btn}</p>`;
   return `<p class="small">Not checked yet. ${btn}</p>`}
+// When the "maker" is itself a catalog house, its part number IS its catalog number: link straight to the product.
+const PN_DIRECT=[[/MCMASTER/i,'39428','mcmaster.com',pn=>`https://www.mcmaster.com/${encodeURIComponent(pn)}/`],[/\bGRAINGER\b/i,'','grainger.com',pn=>`https://www.grainger.com/product/${encodeURIComponent(pn)}`]];
+function pnDirect(pn,cage,name){const d=PN_DIRECT.find(([re,c])=>(c&&c===String(cage||'').toUpperCase())||re.test(name||''));
+  return d?{u:d[3](String(pn).trim()),site:d[2],how:'direct',price:'',note:`The maker is ${d[2]}: its part number is its catalog number, so this is the product page`}:null}
 // Best verified page for a P/N: the maker's own page first, then a listing with a price, skipping discontinued ones.
 function pnBest(x){const L=((x&&x.l)||[]).filter(s=>!/discontinu|unavailable|obsolete/i.test(s.note||''));
-  return L.find(s=>/\bmaker\b|manufacturer|\bOEM\b/i.test(s.note||''))||L.find(s=>s.price)||L[0]||null}
+  return L.find(s=>s.how==='direct')||L.find(s=>/\bmaker\b|manufacturer|\bOEM\b/i.test(s.note||''))||L.find(s=>s.price)||L[0]||null}
 // Part numbers with a verified page open that page directly; a small 🔍 next to them opens BidPilot's deep search.
 async function pnDecorate(root){const S=(await loadSources()).s;if(!root.isConnected)return;
-  root.querySelectorAll('.flPn,.flPnS').forEach(a=>{if(a.dataset.dec)return;a.dataset.dec=1;const kk=lkNorm(a.dataset.p)+'|'+String(a.dataset.c||'').toUpperCase(),b=pnBest(S[kk])||pnBest(PNI[kk]&&{l:(PNI[kk].l||[]).filter(s=>s.how!=='listing')});if(!b)return;
+  root.querySelectorAll('.flPn,.flPnS').forEach(a=>{if(a.dataset.dec)return;a.dataset.dec=1;const kk=lkNorm(a.dataset.p)+'|'+String(a.dataset.c||'').toUpperCase(),b=pnDirect(a.dataset.p,a.dataset.c,a.dataset.n)||pnBest(S[kk])||pnBest(PNI[kk]&&{l:(PNI[kk].l||[]).filter(s=>s.how!=='listing')});if(!b)return;
     const d=document.createElement('a');d.href='#';d.className=a.className;for(const k of['p','c','f'])if(a.dataset[k]!=null)d.dataset[k]=a.dataset[k];d.dataset.dec=1;d.textContent='🔍';d.title='BidPilot deep search: all verified sources, other NSNs, DLA buys';
     a.className='pnGo';a.href=b.u;a.target='_blank';a.rel='noopener';a.title=`Open the product page on ${b.site}${b.price?' ('+b.price+')':''}`;a.textContent=a.dataset.p+' ↗';a.onclick=null;
     const v=document.createElement('span');v.className='tag t-ok';v.style.marginLeft='4px';v.textContent=b.site;v.title=b.note||'';a.after(' ',d,' ',v)});
@@ -1691,6 +1696,7 @@ async function pnInstant(out,pn,cage,name,from,sx,sq,refresh,item){
   if(r&&r.spec){box.querySelector('.pnLive')?.remove();box.insertAdjacentHTML('afterbegin','<p class="small">This is a military or industry spec number, not a maker part number, so it is not searched. Use the maker part numbers listed with it.</p>');return}
   const on=r&&r.engines&&(r.engines.search||r.engines.mouser);
   if(on){PNI[k]=r;const seen=new Set(),L=[...(r.l||[]),...((sx&&sx.l)||[])].filter(s=>!seen.has(s.u)&&seen.add(s.u));
+    const dr=pnDirect(pn,cage,name);if(dr&&!L.some(s=>s.how==='direct'))L.unshift(dr);
     if(L.length){box.innerHTML=pnSrcHtml({...(sx||{}),d:r.d,l:L},sq,pn,cage,from).replace('Pages that were opened','Pages that were checked')+`<div class="small" style="margin-top:4px">⚡ Instant check ${r.cached?'from '+esc(r.d):'just now'}${r.cap?` · ${r.used||0} of ${r.cap} free searches used this month`:''} · <a href="#" class="pnRe">check again</a></div>`;pnWire(out,pn,cage,from);pnDecorate(out)}
     else{box.innerHTML=`<p class="small">⚡ Instant check: no web page found that prints <b>${esc(pn)}</b>${r.looked?` (${r.looked} pages opened)`:''}. <a href="#" class="pnRe">check again</a></p>`+pnSrcHtml(sx,sq,pn,cage,from);pnWire(out,pn,cage,from);
       if(!sx&&!sq&&(CFG.lkToken||CFG.token))pnQueue(box.querySelector('.pnChk'),pn,cage,from)}   // nothing instantly: hand it to the deeper Claude check
@@ -1735,7 +1741,7 @@ async function flisPnDeep(pn,cage,from){
     for(const f of rows)if(!S.has(f[2]))S.set(f[2],{cage:f[2],name:'',st:'',pns:new Set([f[1]]),n:new Set([f[3]]),exact:false});
     const srcs=[...S.values()].sort((a,b)=>(b.cage===cage)-(a.cage===cage)||b.n.size-a.n.size||b.exact-a.exact);
     const ct=CT[cage]||{},sup=cage?supByCage(cage):null,name=(co&&co.name)||(S.get(cage)||{}).name||ct.n||'';
-    const web=(sup&&sup.website)||'';   // only a website you saved for this maker (contact-lookup URLs can be distributors)
+    const web=(sup&&sup.website)||'';PN_NAME[pn+'|'+cage]=name;   // only a website you saved for this maker (contact-lookup URLs can be distributors)
     const fsc=(items[0]&&items[0].f)||(from||'').slice(0,4);
     // DLA demand per NSN: open RFQs in today's data, collected awards, and RFQ procurement history.
     const dem=await Promise.all(items.map(async it=>{const nsn=(it.f||'')+it.niin,f=nsn.slice(0,4);
@@ -1779,7 +1785,7 @@ async function flisPnDeep(pn,cage,from){
       <table class="aw"><thead><tr><th>CAGE</th><th>Company</th><th>Their P/N</th></tr></thead><tbody>${srcs.slice(0,40).map(s=>{const cs=supByCage(s.cage),c2=CT[s.cage];
         return `<tr${s.cage===cage?' style="font-weight:600"':''}><td><a href="#" class="flCage" data-c="${esc(s.cage)}">${esc(s.cage)}</a>${s.st&&s.st!=='A'?` <span class="small">(${esc(s.st)})</span>`:''}</td>
         <td>${esc(s.name||(c2&&c2.n)||'')}${cs&&cs.email?' <span class="tag t-ok">supplier</span>':c2&&c2.e?' <span class="tag t-acc" title="Email found by the contact lookup">email</span>':''}${s.cage===cage?' <span class="small">(this maker)</span>':''}</td>
-        <td>${[...s.pns].slice(0,3).map(p=>`<a href="#" class="flPn" data-p="${esc(p)}" data-c="${esc(s.cage)}" data-f="${esc(from||'')}">${esc(p)}</a>`).join(', ')}</td></tr>`}).join('')}</tbody></table>`;
+        <td>${[...s.pns].slice(0,3).map(p=>`<a href="#" class="flPn" data-p="${esc(p)}" data-c="${esc(s.cage)}" data-n="${esc(s.name||'')}" data-f="${esc(from||'')}">${esc(p)}</a>`).join(', ')}</td></tr>`}).join('')}</tbody></table>`;
     // Maker's DLA business
     if(cage)h+=`<h4 style="margin:12px 0 4px">CAGE ${esc(cage)} at DLA</h4><div class="small">${crs.length?`Approved source on <b>${new Set(crs.map(e=>e[2])).size}</b> NSNs in BidPilot's RFQ history${crO?`, <b>${crO}</b> open now`:''}.`:'Not listed as an approved source on any RFQ in BidPilot\'s history.'}
       ${crs.length?` <a href="#" class="flCageR" data-c="${esc(cage)}" data-n="${esc(from||'')}">See this maker's RFQs →</a>`:''}</div>`;
@@ -1809,7 +1815,7 @@ function flisItemHtml(it,H){
   ${it.hm==='Y'?`<p class="tag t-warn" style="display:block;margin:8px 0"${flisTip(H,'HMIC',it.hm)}>Hazardous material (HMIC Y, listed in HMIRS): check handling, packaging and shipping rules.</p>`:''}
   <div class="flTiles">${tile('Unit price',mm?flisPrice(mm[4])||'–':'–')}${tile('Unit of issue',mm?esc(mm[3]||'–'):'–')}${tile('AAC',mm?code('AAC',mm[1]):'–')}${tile('Source of supply',mm?esc(mm[2]||'–'):esc(it.sos||'–'))}${tile('CIIC',mm?code('CIIC',mm[6]):'–')}${tile('Shelf life',mm?code('SLC',mm[7]):'–')}${tile('DEMIL',code('DMIL',it.dm))}${tile('Assigned',esc(it.asg||'–'))}</div>
   <h4 style="margin:12px 0 4px">Part numbers &amp; manufacturers${it.pc?` (top ${(it.p||[]).length} of ${it.pc})`:''}</h4>
-  ${(it.p||[]).length?`<table class="aw"><thead><tr><th>Part number</th><th>CAGE</th><th>Company</th><th>RNCC</th><th>RNVC</th></tr></thead><tbody>${it.p.map(p=>`<tr${p[4]==='2'?' style="font-weight:600"':''}><td><a href="#" class="flPn" data-p="${esc(p[0])}" data-c="${esc(p[1])}" data-f="${nsn}" title="Deep search this part number">🔍 ${esc(p[0])}</a></td><td><a href="#" class="flCage" data-c="${esc(p[1])}">${esc(p[1])}</a>${p[2]&&p[2]!=='A'?` <span class="small"${flisTip(H,'CAGE_STATUS',p[2])}>(${esc(p[2])})</span>`:''}</td><td>${esc(p[6]||'')}</td><td${flisTip(H,'RNCC',p[3])}>${esc(p[3]||'')}</td><td${flisTip(H,'RNVC',p[4])}>${esc(p[4]||'')}</td></tr>`).join('')}</tbody></table><div class="small">Bold rows (RNVC 2) identify the item exactly. Tap a 🔍 part number to search the maker's site, distributors and other NSNs for it. Hover a code for its meaning.</div>`:'<p class="small">No part numbers in the public data.</p>'}
+  ${(it.p||[]).length?`<table class="aw"><thead><tr><th>Part number</th><th>CAGE</th><th>Company</th><th>RNCC</th><th>RNVC</th></tr></thead><tbody>${it.p.map(p=>`<tr${p[4]==='2'?' style="font-weight:600"':''}><td><a href="#" class="flPn" data-p="${esc(p[0])}" data-c="${esc(p[1])}" data-n="${esc(p[6]||'')}" data-f="${nsn}" title="Deep search this part number">🔍 ${esc(p[0])}</a></td><td><a href="#" class="flCage" data-c="${esc(p[1])}">${esc(p[1])}</a>${p[2]&&p[2]!=='A'?` <span class="small"${flisTip(H,'CAGE_STATUS',p[2])}>(${esc(p[2])})</span>`:''}</td><td>${esc(p[6]||'')}</td><td${flisTip(H,'RNCC',p[3])}>${esc(p[3]||'')}</td><td${flisTip(H,'RNVC',p[4])}>${esc(p[4]||'')}</td></tr>`).join('')}</tbody></table><div class="small">Bold rows (RNVC 2) identify the item exactly. Tap a 🔍 part number to search the maker's site, distributors and other NSNs for it. Hover a code for its meaning.</div>`:'<p class="small">No part numbers in the public data.</p>'}
   ${(it.m||[]).length?`<h4 style="margin:12px 0 4px">Management by service</h4><table class="aw"><thead><tr><th>Service</th><th>Price</th><th>UI</th><th>AAC</th><th>SOS</th><th>QUP</th><th>Effective</th></tr></thead><tbody>${it.m.map(x=>`<tr><td title="MOE ${esc(x[0])}">${esc(FLIS_MOE[x[0]]||x[0])}</td><td>${flisPrice(x[4])}</td><td>${esc(x[3]||'')}</td><td${flisTip(H,'AAC',x[1])}>${esc(x[1]||'')}</td><td>${esc(x[2]||'')}</td><td>${esc(x[5]||'')}</td><td>${esc(x[9]||'')}</td></tr>`).join('')}</tbody></table>`:''}
   <h4 style="margin:12px 0 4px">Codes</h4><div class="small">Criticality ${code('CRIT',it.cr)} · HMIC ${code('HMIC',it.hm)} · PMIC ${code('PMIC',it.pm)} · ESD/EMI ${code('ESD',it.esd)} · ADP ${code('ADP',it.adp)} · ENAC ${code('ENAC',it.enac)} · Schedule B ${esc(it.sb||'–')}${it.lsos?' · Last known SOS '+esc(it.lsos):''}</div>
   ${(it.ph||[]).length?`<h4 style="margin:12px 0 4px">Phrases</h4><div class="small">${it.ph.map(p=>`${esc(FLIS_MOE[p[0]]||p[0])}: ${esc(p[2]||'')}`).join('<br>')}</div>`:''}

@@ -280,7 +280,9 @@ async function pnCheck(env, pn, cage, maker, item, nsn) {
   })().catch((e) => { out.error = String(e.message || e); }));
   await Promise.all(jobs);
   const rank = { api: 0, page: 1, listing: 2 };
-  out.l.sort((a, b) => rank[a.how] - rank[b.how]); out.l = out.l.slice(0, 10);
+  // The maker's own website first (its domain contains a maker brand word), then catalog API, page, listing.
+  const own = (x) => (BW.some((w) => x.site.toUpperCase().replace(/[^A-Z0-9]/g, '').includes(w.replace(/[^A-Z0-9]/g, ''))) ? 0 : 1);
+  out.l.sort((a, b) => own(a) - own(b) || rank[a.how] - rank[b.how]); out.l = out.l.slice(0, 10);
   return out;
 }
 
