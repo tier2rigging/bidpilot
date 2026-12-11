@@ -1212,7 +1212,7 @@ function openDrawer(r){
   const form=()=>({bqDays:$v('#bqDays'),bqOffer:$s('#bqOffer'),bqMfr:$s('#bqMfr').toUpperCase(),bqEnd:$s('#bqEnd'),bqInsp:$s('#bqInsp').toUpperCase(),cost:$v('#pc'),ship:$v('#ps'),pack:$v('#pk'),labor:$v('#pl'),freight:$v('#pf'),other:$v('#po'),mtarget:$v('#pm'),bid:$v('#pb2')});
   const money=v=>'$'+(v||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
   window.mcalc=()=>{
-    const f=form(),m=bidMath(f,q),ptw=DR_PTW,tgt=f.mtarget??CFG.mtarget;
+    const f=form(),m=bidMath(f,q),ptw=DR_PTW?Math.round(DR_PTW*100)/100:DR_PTW,tgt=f.mtarget??CFG.mtarget;
     $('#bidSum').innerHTML=f.cost==null&&f.bid==null?'':`<div>Total cost</div><div>${money(m.cost)} <span class="small">(${money(m.unitCost)}/ea all-in)</span></div>
       <div>Revenue</div><div>${f.bid!=null?money(m.rev):'—'}</div>
       <div>Profit</div><div>${f.bid!=null?money(m.profit)+` (${m.margin.toFixed(1)}%)`:'—'}</div>
@@ -1225,7 +1225,7 @@ function openDrawer(r){
     if(m.profit<=0){cls='v-no';msg=`NO-GO: losing money. Break-even is ${money(m.unitCost)}/ea.`}
     else if(m.margin<tgt){cls=ptw&&f.bid<=ptw?'v-chk':'v-no';msg=`${cls==='v-chk'?'CHECK':'NO-GO'}: margin ${m.margin.toFixed(1)}% is under your ${tgt}% target.`+(ptw&&f.bid<=ptw?(ptw-f.bid>0.01*ptw?` You could raise the bid up to ${money(ptw)}/ea and still be at the last award price.`:` You're already at price-to-win, so you'd need a cheaper supplier to hit your target.`):'')}
     else if(ptw&&f.bid>ptw){cls='v-chk';msg=`CHECK: margin is good (${m.margin.toFixed(1)}%), but the bid is ${over.toFixed(1)}% over the price to win (last award in today's dollars). Expect competition at or below ${money(ptw)}.`}
-    else{cls='v-go';msg=`GO: ${m.margin.toFixed(1)}% margin`+(ptw?`, ${Math.abs(over).toFixed(1)}% under price-to-win.`:'. No award price to compare yet.')}
+    else{cls='v-go';msg=`GO: ${m.margin.toFixed(1)}% margin`+(ptw?(Math.abs(over)<0.05?', right at the price to win.':`, ${Math.abs(over).toFixed(1)}% under price-to-win.`):'. No award price to compare yet.')}
     v.innerHTML=`<div class="verdict ${cls}">${msg}</div>`;
   };
   dr.querySelectorAll('.cin').forEach(i=>i.oninput=mcalc);
@@ -1283,6 +1283,7 @@ async function nsnAwards(r){
   const h0=hrows&&hrows.find(x=>x[3]>0&&!cancelled(x[1]));
   if(h0&&(!priced||h0[4]>priced[6]))priced=[null,null,null,null,h0[0],null,h0[4],null,null,null,null,null,null,h0[2],'',h0[3]];
   const btn=$('#lastAw');
+  const money=v=>'$'+(v||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
   if(priced){const A=ppiAdj(priced[15],priced[6],r[3]||r[1].slice(0,4)),bid=A.v,yrs=(new Date(today)-new Date(priced[6]))/3.156e10;
     // Other recent priced buys in today's dollars, to see whether the last one was a low or a high.
     const seenC=new Set(),recent=[];
