@@ -1632,13 +1632,13 @@ function pnWire(out,pn,cage,from){out.querySelector('.pnChk')?.addEventListener(
 // After queuing, watch sources-data (GitHub API, not the 5-minute raw cache) until the check publishes this part.
 async function pnPoll(pn,cage,from,before){
   const T=CFG.lkToken||CFG.token,k=lkNorm(pn)+'|'+cage,t0=Date.now();
-  while(Date.now()-t0<25*60e3){
-    await new Promise(r=>setTimeout(r,30e3));
+  while(Date.now()-t0<75*60e3){
+    await new Promise(r=>setTimeout(r,60e3));
     const box=document.querySelector('#flOut .pnSrc');if(!box||$('#flQ')?.value!==pn)return;
     try{const r=await fetch(`https://api.github.com/repos/${LK_REPO}/contents/sources.json?ref=sources-data&t=${Date.now()}`,{cache:'no-store',headers:{Accept:'application/vnd.github.raw',...(T?{Authorization:'Bearer '+T}:{})}});
       if(!r.ok)continue;const j=await r.json(),x=(j.s||{})[k],q=(j.q||[]).some(y=>lkNorm(y.pn)+'|'+y.cage===k);
       if(x&&!q&&JSON.stringify(x)!==before){SRC_P=Promise.resolve({s:j.s||{},q:j.q||[]});box.innerHTML=pnSrcHtml(x,false,pn,cage,from);pnWire(box.closest('#flOut'),pn,cage,from);return}
-      const st=box.querySelector('.pnWait');if(st)st.textContent=`⏳ Checking… ${Math.round((Date.now()-t0)/60e3)} min so far. Results usually take 3 to 10 minutes.`}catch{}}
+      const st=box.querySelector('.pnWait');if(st)st.textContent=`⏳ Checking… ${Math.round((Date.now()-t0)/60e3)} min so far. Parts are checked within the hour, any day.`}catch{}}
   const st=document.querySelector('#flOut .pnSrc .pnWait');if(st)st.textContent='⏳ Still queued. It will show here after the check finishes; reopen this part later.'}
 async function pnQueue(b,pn,cage,nsn){
   const T=CFG.lkToken||CFG.token;if(!b)return;
@@ -1647,7 +1647,7 @@ async function pnQueue(b,pn,cage,nsn){
   b.disabled=true;b.textContent='Queuing…';
   try{const r=await fetch(`https://api.github.com/repos/${LK_REPO}/actions/workflows/pnq.yml/dispatches`,{method:'POST',headers:{Authorization:'Bearer '+T,Accept:'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify({ref:'main',inputs:{pn,cage,nsn:nsn||''}})});
     if(!r.ok)throw new Error('GitHub '+r.status);
-    b.outerHTML='<span class="small pnWait">⏳ Checking… results usually take 3 to 10 minutes.</span>';SRC_P=null;pnPoll(pn,cage,nsn,before)}
+    b.outerHTML='<span class="small pnWait">⏳ Queued. Parts are checked within the hour, any day, and the results show up here.</span>';SRC_P=null;pnPoll(pn,cage,nsn,before)}
   catch(e){b.disabled=false;b.textContent='🔎 Check this part';b.insertAdjacentHTML('afterend',` <span class="small">Could not queue: ${esc(e.message)}</span>`)}}
 async function flisPnDeep(pn,cage,from){
   const out=$('#flOut');if(!out)return;pn=String(pn||'').trim();cage=String(cage||'').toUpperCase();$('#flQ').value=pn;
