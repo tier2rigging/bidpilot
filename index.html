@@ -1662,9 +1662,9 @@ function pnLinks(pn,cage,name,fsc,web){
 let SRC_P=null;
 function loadSources(force){if(!SRC_P||force)SRC_P=fetch((CFG.sourcesBase||'https://raw.githubusercontent.com/tier2rigging/bidpilot/sources-data/')+'sources.json?t='+(force?Date.now():(D.updated||'').slice(0,13)),{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({})).then(j=>({s:j.s||{},q:j.q||[]}));return SRC_P}
 function pnSrcHtml(sx,sq,pn,cage,from){
-  const L=(sx&&sx.l)||[],btn=`<button class="btn pnChk" style="font-size:12px;padding:4px 8px">${sx?'🔄 Check again':'🔎 Check this part'}</button>`;
+  const L=(sx&&sx.l)||[],btn=`<button class="btn pnChk" style="font-size:12px;padding:4px 8px" title="Claude searches deeper and reads the pages (within the hour)">${sx?'🔄 Deep re-check':'🔎 Deep check'}</button>`;
   if(L.length)return `<div class="small" style="margin-bottom:4px">Pages that were opened and seen to list <b>${esc(pn)}</b>${sx.d?`, checked ${esc(sx.d)}`:''}.</div>
-    <table class="aw"><thead><tr><th>Site</th><th>Details</th></tr></thead><tbody>${L.map(s=>`<tr><td><a target="_blank" rel="noopener" href="${esc(s.u)}">${esc(s.site)} ↗</a><div class="small">${s.how==='page'?'P/N found on page':'P/N seen on page'} · ${esc(s.d||'')}</div></td><td>${s.price?`<b>${esc(s.price)}</b> `:''}<span class="small">${esc(s.note||'')}</span></td></tr>`).join('')}</tbody></table>
+    <table class="aw"><thead><tr><th>Site</th><th>Details</th></tr></thead><tbody>${L.map(s=>`<tr><td><a target="_blank" rel="noopener" href="${esc(s.u)}">${esc(s.site)} ↗</a><div class="small">${{page:'P/N found on page',seen:'P/N seen on page',api:'Exact match in distributor catalog',listing:'P/N in search listing only'}[s.how]||''}${s.d?' · '+esc(s.d):''}</div></td><td>${s.price?`<b>${esc(s.price)}</b> `:''}<span class="small">${esc(s.note||'')}</span></td></tr>`).join('')}</tbody></table>
     <div style="margin-top:6px">${sq?'<span class="small">Re-check queued.</span>':btn}</div>`;
   if(sq)return `<p class="small">⏳ Queued. The check opens pages for this P/N and lists only the ones that show it; results show here when it finishes.</p>`;
   if(sx)return `<p class="small">Checked ${esc(sx.d||'')}: no page found that lists this exact P/N. ${btn}</p>`;
@@ -1674,12 +1674,28 @@ function pnBest(x){const L=((x&&x.l)||[]).filter(s=>!/discontinu|unavailable|obs
   return L.find(s=>/\bmaker\b|manufacturer|\bOEM\b/i.test(s.note||''))||L.find(s=>s.price)||L[0]||null}
 // Part numbers with a verified page open that page directly; a small 🔍 next to them opens BidPilot's deep search.
 async function pnDecorate(root){const S=(await loadSources()).s;if(!root.isConnected)return;
-  root.querySelectorAll('.flPn,.flPnS').forEach(a=>{if(a.dataset.dec)return;a.dataset.dec=1;const b=pnBest(S[lkNorm(a.dataset.p)+'|'+String(a.dataset.c||'').toUpperCase()]);if(!b)return;
+  root.querySelectorAll('.flPn,.flPnS').forEach(a=>{if(a.dataset.dec)return;a.dataset.dec=1;const kk=lkNorm(a.dataset.p)+'|'+String(a.dataset.c||'').toUpperCase(),b=pnBest(S[kk])||pnBest(PNI[kk]&&{l:(PNI[kk].l||[]).filter(s=>s.how!=='listing')});if(!b)return;
     const d=document.createElement('a');d.href='#';d.className=a.className;for(const k of['p','c','f'])if(a.dataset[k]!=null)d.dataset[k]=a.dataset[k];d.dataset.dec=1;d.textContent='🔍';d.title='BidPilot deep search: all verified sources, other NSNs, DLA buys';
     a.className='pnGo';a.href=b.u;a.target='_blank';a.rel='noopener';a.title=`Open the product page on ${b.site}${b.price?' ('+b.price+')':''}`;a.textContent=a.dataset.p+' ↗';a.onclick=null;
     const v=document.createElement('span');v.className='tag t-ok';v.style.marginLeft='4px';v.textContent=b.site;v.title=b.note||'';a.after(' ',d,' ',v)});
   if(root.id==='flOut'||root.closest?.('#flOut'))flisWire(root);
   root.querySelectorAll('.flPnS').forEach(a=>{if(a.onclick)return;const nsn=a.closest('[data-nsn]')?.dataset.nsn||'';a.onclick=e=>{e.preventDefault();nsnLookup('');flisPnDeep(a.dataset.p,a.dataset.c,nsn)}})}
+// Instant check: the Worker searches the web and opens the pages while you wait (worker/src/index.js pnCheck).
+const PNI={};
+async function pnInstant(out,pn,cage,name,from,sx,sq,refresh){
+  const box=out.querySelector('.pnSrc');if(!box)return;const k=lkNorm(pn)+'|'+cage;
+  box.insertAdjacentHTML('afterbegin','<p class="small pnLive">⚡ Checking the web for this exact P/N now…</p>');
+  let r=null;try{const x=await api('GET',`pncheck?pn=${encodeURIComponent(pn)}&cage=${encodeURIComponent(cage)}&maker=${encodeURIComponent(name||'')}${refresh?'&refresh=1':''}`);if(x.ok)r=x.json}catch{}
+  if(!box.isConnected)return;
+  const on=r&&r.engines&&(r.engines.search||r.engines.mouser);
+  if(on){PNI[k]=r;const seen=new Set(),L=[...(r.l||[]),...((sx&&sx.l)||[])].filter(s=>!seen.has(s.u)&&seen.add(s.u));
+    if(L.length){box.innerHTML=pnSrcHtml({...(sx||{}),d:r.d,l:L},sq,pn,cage,from).replace('Pages that were opened','Pages that were checked')+`<div class="small" style="margin-top:4px">⚡ Instant check ${r.cached?'from '+esc(r.d):'just now'} · <a href="#" class="pnRe">check again</a></div>`;pnWire(out,pn,cage,from);pnDecorate(out)}
+    else{box.innerHTML=`<p class="small">⚡ Instant check: no web page found that prints <b>${esc(pn)}</b>${r.looked?` (${r.looked} pages opened)`:''}. <a href="#" class="pnRe">check again</a></p>`+pnSrcHtml(sx,sq,pn,cage,from);pnWire(out,pn,cage,from);
+      if(!sx&&!sq&&(CFG.lkToken||CFG.token))pnQueue(box.querySelector('.pnChk'),pn,cage,from)}   // nothing instantly: hand it to the deeper Claude check
+    box.querySelector('.pnRe')?.addEventListener('click',e=>{e.preventDefault();pnInstant(out,pn,cage,name,from,sx,sq,true)});return}
+  box.querySelector('.pnLive')?.remove();
+  if(r&&r.engines)box.insertAdjacentHTML('afterbegin','<p class="small">⚡ Instant check is not switched on yet (needs a search key).</p>');
+  if(!sx&&!sq&&(CFG.lkToken||CFG.token))pnQueue(box.querySelector('.pnChk'),pn,cage,from)}
 function pnWire(out,pn,cage,from){out.querySelector('.pnChk')?.addEventListener('click',e=>pnQueue(e.currentTarget,pn,cage,from))}
 // After queuing, watch sources-data (GitHub API, not the 5-minute raw cache) until the check publishes this part.
 async function pnPoll(pn,cage,from,before){
@@ -1773,7 +1789,8 @@ async function flisPnDeep(pn,cage,from){
     out.innerHTML=h;flisWire(out);
     out.querySelector('.flBack')?.addEventListener('click',e=>flisShow(e.currentTarget.dataset.n));
     pnWire(out,pn,cage,from);pnDecorate(out);
-    if(!sx&&!sq&&(CFG.lkToken||CFG.token))pnQueue(out.querySelector('.pnChk'),pn,cage,from);   // opening an unchecked part starts its check
+    if(SERVER)pnInstant(out,pn,cage,name,from,sx,sq);   // instant web check through the BidPilot API
+    else if(!sx&&!sq&&(CFG.lkToken||CFG.token))pnQueue(out.querySelector('.pnChk'),pn,cage,from);   // no API: queue the Claude check
     out.querySelectorAll('.flCageR').forEach(a=>a.onclick=e=>{e.preventDefault();cageRfqs(a.dataset.c,a.dataset.n)});
     out.querySelectorAll('.flRfq').forEach(a=>a.onclick=e=>{e.preventDefault();const r=D.rows.find(x=>x[0]===a.dataset.s&&x[1]===a.dataset.n);if(r){closeModal();openDrawer(r)}});
     out.scrollIntoView?.({block:'start'});

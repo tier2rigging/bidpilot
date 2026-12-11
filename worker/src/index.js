@@ -22,6 +22,7 @@ async function ensureSchema(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS crm (workspace TEXT PRIMARY KEY, data TEXT NOT NULL, version INTEGER NOT NULL, updated TEXT NOT NULL, updated_by TEXT)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS settings (email TEXT PRIMARY KEY, data TEXT NOT NULL, updated TEXT NOT NULL)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS ws_settings (workspace TEXT PRIMARY KEY, data TEXT NOT NULL, updated TEXT NOT NULL, updated_by TEXT)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS pn_src (k TEXT PRIMARY KEY, d TEXT NOT NULL, data TEXT NOT NULL)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS audit (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, actor TEXT NOT NULL, action TEXT NOT NULL, detail TEXT)`),
   ]);
   schemaReady = true;
@@ -193,6 +194,64 @@ async function admin(request, env, db, me, path) {
   return err(404, 'not_found', 'Unknown admin action.');
 }
 
+
+// ---------- instant part check (P/N deep search) ----------
+// Finds web pages that print an exact maker part number, in seconds, while you wait:
+//   Brave Search API (BRAVE_API_KEY) for candidate pages, then each page is fetched and checked for the exact P/N;
+//   Mouser API (MOUSER_API_KEY) for an exact manufacturer-P/N match with price and stock.
+// Results are cached in D1 for 30 days. The hourly Claude check (ingest/SOURCES.md) is the deeper fallback.
+const pnNorm = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+function pnOnPage(html, pn) {
+  const k = pnNorm(pn); if (k.length < 4) return false;
+  const text = String(html).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;/g, ' ').replace(/&amp;/g, '&');
+  const re = /[A-Za-z0-9]+(?:[-\/. ][A-Za-z0-9]+)*/g; let m;
+  while ((m = re.exec(text))) {
+    const t = pnNorm(m[0]); if (t === k) return true;
+    if (t.length > k.length && t.includes(k)) { const parts = m[0].split(/ /); for (let a = 0; a < parts.length; a++) { let acc = ''; for (let b = a; b < parts.length; b++) { acc += pnNorm(parts[b]); if (acc === k) return true; if (acc.length >= k.length) break; } } }
+  }
+  return false;
+}
+const NSN_SITES = /(nsncenter|nsnlookup|iso-group|wbparts|nsn-now|govtenders|nationalstocknumber|govplanet|parttarget|nsndepot|aviationpartsinc|nsnsearch|dibbs|sam\.gov|govtribe|highergov|cage\.report|cagecode)/i;
+const siteOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
+const coShort = (n) => String(n || '').replace(/[,.]/g, ' ').replace(/\b(INC|INCORPORATED|LLC|CORP|CORPORATION|CO|COMPANY|LTD|LIMITED|THE|DBA|DIV|DIVISION|OF|USA|US|LP|PLC|GMBH)\b/gi, ' ').replace(/\s+/g, ' ').trim().split(' ').slice(0, 2).join(' ');
+async function timed(p, ms) { return Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error('timeout')), ms))]); }
+async function pnCheck(env, pn, cage, maker) {
+  const out = { d: now().slice(0, 10), l: [], engines: { search: !!env.BRAVE_API_KEY, mouser: !!env.MOUSER_API_KEY }, looked: 0 };
+  const co = coShort(maker), k = pnNorm(pn), jobs = [];
+  if (env.MOUSER_API_KEY) jobs.push((async () => {
+    const r = await timed(fetch(`https://api.mouser.com/api/v1/search/partnumber?apiKey=${encodeURIComponent(env.MOUSER_API_KEY)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ SearchByPartRequest: { mouserPartNumber: pn, partSearchOptions: 'Exact' } }) }), 8000);
+    const j = await r.json(); for (const p of (j.SearchResults && j.SearchResults.Parts) || []) {
+      if (pnNorm(p.ManufacturerPartNumber) !== k) continue;
+      const pb = (p.PriceBreaks || [])[0];
+      out.l.push({ u: p.ProductDetailUrl, site: 'mouser.com', how: 'api', price: pb ? `${pb.Price} (qty ${pb.Quantity})` : '', note: `Mouser lists ${p.Manufacturer || ''} ${p.ManufacturerPartNumber}${p.Availability ? ' · ' + p.Availability : ''}`.trim() });
+    }
+  })().catch(() => {}));
+  if (env.BRAVE_API_KEY) jobs.push((async () => {
+    const qs = [`"${pn}"${co ? ` "${co}"` : ''}`, `"${pn}"`], seen = new Set(), cands = [];
+    for (const q of qs) {
+      if (cands.length >= 8) break;
+      const r = await timed(fetch(`https://api.search.brave.com/res/v1/web/search?count=15&q=${encodeURIComponent(q)}`, { headers: { Accept: 'application/json', 'X-Subscription-Token': env.BRAVE_API_KEY } }), 8000);
+      const j = await r.json();
+      for (const x of (j.web && j.web.results) || []) { const s = siteOf(x.url); if (!s || NSN_SITES.test(s) || seen.has(x.url)) continue; seen.add(x.url); cands.push(x); if (cands.length >= 8) break; }
+    }
+    await Promise.all(cands.map(async (x) => {
+      const snip = pnOnPage(`${x.title || ''} ${x.description || ''} ${(x.extra_snippets || []).join(' ')}`, pn);
+      let how = '', note = '';
+      try {
+        const r = await timed(fetch(x.url, { headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36', Accept: 'text/html,*/*' }, redirect: 'follow' }), 7000);
+        out.looked++;
+        if (r.ok) { const html = (await r.text()).slice(0, 1_500_000); if (pnOnPage(html, pn)) { how = 'page'; if (co && new RegExp(co.split(' ')[0], 'i').test(html)) note = `names ${co}`; } }
+      } catch {}
+      if (!how && snip) { how = 'listing'; note = 'P/N in the search listing; the site blocked a page check'; }
+      if (how) out.l.push({ u: x.url, site: siteOf(x.url), how, price: '', note: note || (x.title || '').slice(0, 90) });
+    }));
+  })().catch((e) => { out.error = String(e.message || e); }));
+  await Promise.all(jobs);
+  const rank = { api: 0, page: 1, listing: 2 };
+  out.l.sort((a, b) => rank[a.how] - rank[b.how]); out.l = out.l.slice(0, 10);
+  return out;
+}
+
 // ---------- main ----------
 export default {
   async fetch(request, env) {
@@ -209,6 +268,16 @@ export default {
       const { user, ws, isAdmin } = me;
 
       if (path === 'me') return json({ email, name: user.name, role: user.role, admin: isAdmin, workspace: { id: ws.id, name: ws.name, locked: !!ws.locked } });
+
+      if (path === 'pncheck' && request.method === 'GET') {
+        const pn = (url.searchParams.get('pn') || '').slice(0, 60), cage = (url.searchParams.get('cage') || '').toUpperCase().slice(0, 5), maker = (url.searchParams.get('maker') || '').slice(0, 120);
+        if (pnNorm(pn).length < 3) return err(400, 'bad_request', 'Part number too short.');
+        const k = pnNorm(pn) + '|' + cage;
+        if (!url.searchParams.get('refresh')) { const row = await db.prepare('SELECT d, data FROM pn_src WHERE k = ?').bind(k).first(); if (row && (Date.now() - new Date(row.d)) / 864e5 < 30) return json({ ...JSON.parse(row.data), cached: true }); }
+        const res = await pnCheck(env, pn, cage, maker);
+        if (res.engines.search || res.engines.mouser) await db.prepare('INSERT INTO pn_src (k, d, data) VALUES (?,?,?) ON CONFLICT(k) DO UPDATE SET d = excluded.d, data = excluded.data').bind(k, res.d, JSON.stringify(res)).run();
+        return json(res);
+      }
 
       if (path === 'crm' && request.method === 'GET') {
         const row = await db.prepare('SELECT data, version, updated, updated_by FROM crm WHERE workspace = ?').bind(ws.id).first();

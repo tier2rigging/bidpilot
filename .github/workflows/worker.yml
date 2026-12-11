@@ -53,3 +53,11 @@ jobs:
       - name: Give the Worker its Cloudflare token (for invite / lock-out sync with Access)
         if: steps.tok.outputs.ok == 'true'
         run: printf '%s' "$CLOUDFLARE_API_TOKEN" | wrangler secret put CF_API_TOKEN
+      - name: Part-check keys (optional; add BRAVE_API_KEY / MOUSER_API_KEY repo secrets to turn on instant part checks)
+        if: steps.tok.outputs.ok == 'true'
+        env:
+          BRAVE_API_KEY: ${{ secrets.BRAVE_API_KEY }}
+          MOUSER_API_KEY: ${{ secrets.MOUSER_API_KEY }}
+        run: |
+          if [ -n "$BRAVE_API_KEY" ]; then printf '%s' "$BRAVE_API_KEY" | wrangler secret put BRAVE_API_KEY; else echo "No BRAVE_API_KEY secret"; fi
+          if [ -n "$MOUSER_API_KEY" ]; then printf '%s' "$MOUSER_API_KEY" | wrangler secret put MOUSER_API_KEY; else echo "No MOUSER_API_KEY secret"; fi
