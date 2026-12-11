@@ -443,6 +443,7 @@ tbody tr:hover td{background:var(--hov)!important}
 <script src="data/award-summary.js"></script>
 <script src="data/my-awards.js"></script>
 <script src="data/hist-summary.js"></script>
+<script src="data/ppi.js"></script>
 <script src="data/reqcodes.js"></script>
 <script src="rfqreader.js"></script>
 <script src="picks-core.js?v=20261210a"></script>
@@ -462,6 +463,23 @@ function lastAw(r){
   if(h&&h[0])b={date:h[0],unit:h[1],cage:h[2],same:!!h[4],count:h[3]};
   if(a&&a[2]&&(!b||a[2]>b.date))b={date:a[2],unit:a[0]>0?a[0]:(b?b.unit:null),cage:a[1],same:!!(a[4]||(b&&b.same)),count:Math.max(a[3]||0,b?b.count:0)};
   return b;
+}
+// Price in today's dollars: the BLS Producer Price Index that fits the FSC (data/ppi.js, refreshed by the daily job).
+// Falls back to +3%/yr when there's no index for that month. Returns {v,f,pct,how,src,name,from,to}.
+function ppiAdj(price,date,fsc){
+  if(!(price>0)||!date)return null;
+  const yrs=Math.max(0,(new Date(today)-new Date(String(date).slice(0,10)))/3.156e10);
+  const flat={v:price*Math.pow(1.03,yrs),f:Math.pow(1.03,yrs),pct:(Math.pow(1.03,yrs)-1)*100,src:'flat',how:yrs>=1?'+3%/yr':'recent, no adjustment'};
+  const P=window.PPI;if(!P||!P.series)return flat;
+  const c=String(fsc||'').slice(0,4),id=P.map[c]||P.map[c.slice(0,2)]||P.def,S=P.series[id];if(!S||!S.v||!S.v.length)return flat;
+  const mi=ym=>{const[y,m]=String(ym).split('-').map(Number);return y*12+m-1},s0=mi(S.from),fmt=n=>new Date(Math.floor(n/12),n%12,15).toLocaleDateString(undefined,{month:'short',year:'numeric'});
+  let i1=S.v.length-1;while(i1>=0&&S.v[i1]==null)i1--;if(i1<0)return flat;
+  let i0=mi(date)-s0,pre=1;
+  if(i0<0){pre=Math.pow(1.03,-i0/12);i0=0}                     // award older than the index: +3%/yr up to its first month
+  if(i0>=i1)return{...flat,v:price,f:1,pct:0,src:'ppi',id,name:S.name,how:`recent, PPI not out yet past ${fmt(s0+i1)}`};
+  let j=i0;while(j<i1&&S.v[j]==null)j++;
+  const f=pre*S.v[i1]/S.v[j],pct=(f-1)*100;
+  return{v:price*f,f,pct,src:'ppi',id,name:S.name,from:fmt(s0+j),to:fmt(s0+i1),how:`PPI ${S.name} ${pct>=0?'+':''}${pct.toFixed(1)}%${pre>1?' (+3%/yr before '+fmt(s0)+')':''}`};
 }
 const histRead=r=>!!(HS[r[1]]||sumOf(r));
 // Suggested: low-hanging fruit across all FSCs. Points for signs of an easy, resellable buy with
@@ -1096,7 +1114,7 @@ function csv(rows,head){const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;const
 $('#csv').onclick=()=>csv(filtered.map(r=>[r[8],r[0],fmtNsn(r[1]),r[4],r[3],FSC[r[3]]||'',r[5],r[6],SA[r[9]]||r[9],r[10],TYPE[r[11]]||r[11],r[13],r[2],(r[15]||[]).map(a=>a[0]+' '+a[1]).join('; '),r[12]==='O'?'Origin':r[12]==='D'?'Destination':'',r[16]==='O'?'Origin':r[16]==='D'?'Destination':'',pdf(r)]),['Return by','Solicitation','NSN','Item','FSC','FSC name','Qty','Unit','Set-aside','AMSC','Type','Delivery days','PR','Approved sources (CAGE PN)','FOB','Inspection/Acceptance','RFQ PDF']);
 
 // ---------- drawer ----------
-let DR_PTW=null;
+let DR_PTW=null,DR_PTW_HOW='';
 // The row whose popup is open stays highlighted (in Discover and in the pipeline).
 let CUR_KEY=null;
 function markCur(){document.querySelectorAll('#tb tr.cur,#pb tr.cur').forEach(t=>t.classList.remove('cur'));if(!CUR_KEY)return;
@@ -1154,7 +1172,7 @@ function openDrawer(r){
   <div class="row3"><div><label>Inbound ship $</label><input id="ps" class="cin" type="number" step="0.01" value="${p.ship??''}"></div><div><label>Packaging $</label><input id="pk" class="cin" type="number" step="0.01" value="${p.pack??''}"></div><div><label>Labor $</label><input id="pl" class="cin" type="number" step="0.01" value="${p.labor??''}"></div></div>
   <div class="row3"><div><label>Outbound freight $</label><input id="pf" class="cin" type="number" step="0.01" value="${p.freight??''}" ${r[12]==='O'?'placeholder="FOB Origin: usually 0"':''}></div><div><label>Other / fees $</label><input id="po" class="cin" type="number" step="0.01" value="${p.other??''}"></div><div><label>Target margin %</label><input id="pm" class="cin" type="number" step="1" value="${p.mtarget??CFG.mtarget}"></div></div>
   <div class="small" style="margin-top:4px">Dollar amounts other than Supplier $/ea are totals for the whole line.</div>
-  <div class="row2" style="align-items:end"><div><label>My bid $/ea</label><input id="pb2" class="cin" type="number" step="0.01" value="${p.bid??''}"></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" id="atMargin">At target margin</button><button class="btn" id="lastAw">Last award +3%/yr</button></div></div>
+  <div class="row2" style="align-items:end"><div><label>My bid $/ea</label><input id="pb2" class="cin" type="number" step="0.01" value="${p.bid??''}"></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" id="atMargin">At target margin</button><button class="btn" id="lastAw" title="Last DLA award price, adjusted to today with the Producer Price Index for this kind of item">Price to win</button></div></div>
   <div class="small" id="lastAwNote" style="margin-top:4px"></div>
   <div class="sumgrid" id="bidSum"></div>
   <div id="verdict"></div>
@@ -1199,20 +1217,20 @@ function openDrawer(r){
       <div>Revenue</div><div>${f.bid!=null?money(m.rev):'—'}</div>
       <div>Profit</div><div>${f.bid!=null?money(m.profit)+` (${m.margin.toFixed(1)}%)`:'—'}</div>
       <div>Break-even</div><div>${money(m.unitCost)}/ea</div>
-      <div>Price to win</div><div>${ptw?money(ptw)+'/ea <span class="small">(last award +3%/yr)</span>':'<span class="small">no priced award yet</span>'}</div>`;
+      <div>Price to win</div><div>${ptw?money(ptw)+`/ea <span class="small">(${esc(DR_PTW_HOW||'last award')})</span>`:'<span class="small">no priced award yet</span>'}</div>`;
     const v=$('#verdict');
     if(f.bid==null||f.cost==null){v.innerHTML='';return}
     const over=ptw?(f.bid-ptw)/ptw*100:null;
     let cls,msg;
     if(m.profit<=0){cls='v-no';msg=`NO-GO: losing money. Break-even is ${money(m.unitCost)}/ea.`}
     else if(m.margin<tgt){cls=ptw&&f.bid<=ptw?'v-chk':'v-no';msg=`${cls==='v-chk'?'CHECK':'NO-GO'}: margin ${m.margin.toFixed(1)}% is under your ${tgt}% target.`+(ptw&&f.bid<=ptw?(ptw-f.bid>0.01*ptw?` You could raise the bid up to ${money(ptw)}/ea and still be at the last award price.`:` You're already at price-to-win, so you'd need a cheaper supplier to hit your target.`):'')}
-    else if(ptw&&f.bid>ptw){cls='v-chk';msg=`CHECK: margin is good (${m.margin.toFixed(1)}%), but the bid is ${over.toFixed(1)}% over the last award +3%/yr. Expect competition at or below ${money(ptw)}.`}
+    else if(ptw&&f.bid>ptw){cls='v-chk';msg=`CHECK: margin is good (${m.margin.toFixed(1)}%), but the bid is ${over.toFixed(1)}% over the price to win (last award in today's dollars). Expect competition at or below ${money(ptw)}.`}
     else{cls='v-go';msg=`GO: ${m.margin.toFixed(1)}% margin`+(ptw?`, ${Math.abs(over).toFixed(1)}% under price-to-win.`:'. No award price to compare yet.')}
     v.innerHTML=`<div class="verdict ${cls}">${msg}</div>`;
   };
   dr.querySelectorAll('.cin').forEach(i=>i.oninput=mcalc);
   $('#atMargin').onclick=()=>{const f=form(),tg=(f.mtarget??CFG.mtarget)/100;if(f.cost==null)return;const b=bidMath({...f,bid:0},q).unitCost/(1-tg);$('#pb2').value=b.toFixed(2);mcalc()};
-  DR_PTW=null;mcalc();
+  DR_PTW=null;DR_PTW_HOW='';mcalc();
   const save=status=>{
     const cur={...(pipe[k]||{}),status:status??((pipe[k]||{}).status||'Watching'),vendor:$('#pv').value,...form(),next:$('#pNext').value.trim(),supPn:$('#pSupPn').value.trim(),buyer:$('#pBuyer').value.trim(),notes:$('#pn').value,row:r,saved:new Date().toISOString()};
     if(status==='')delPipe(k);else{pipe[k]=cur;autoSuppliers(r);crmSave()} pipeCount(); renderTable(); openDrawer(r);
@@ -1265,9 +1283,19 @@ async function nsnAwards(r){
   const h0=hrows&&hrows.find(x=>x[3]>0&&!cancelled(x[1]));
   if(h0&&(!priced||h0[4]>priced[6]))priced=[null,null,null,null,h0[0],null,h0[4],null,null,null,null,null,null,h0[2],'',h0[3]];
   const btn=$('#lastAw');
-  if(priced){const yrs=(new Date(today)-new Date(priced[6]))/3.156e10, bid=priced[15]*Math.pow(1.03,Math.max(0,yrs));
-    $('#lastAwNote').textContent=`Last procurement $${priced[15].toFixed(2)}/ea on ${priced[6]} (CAGE ${priced[4]}).${yrs>=1?` That's ${yrs.toFixed(1)} years ago, so the +3%/yr adjustment matters.`:''}${skipped.length?` Skipped cancelled/settled: ${skipped.map(x=>`$${x[3]} (${x[0]})`).join(', ')}.`:''}`;
-    DR_PTW=bid;btn.onclick=()=>{$('#pb2').value=bid.toFixed(2);mcalc()};mcalc()}
+  if(priced){const A=ppiAdj(priced[15],priced[6],r[3]||r[1].slice(0,4)),bid=A.v,yrs=(new Date(today)-new Date(priced[6]))/3.156e10;
+    // Other recent priced buys in today's dollars, to see whether the last one was a low or a high.
+    const seenC=new Set(),recent=[];
+    for(const x of [...(hrows||[]).filter(x=>x[3]>0&&!cancelled(x[1])).map(x=>({d:x[4],u:+x[3],q:x[2],c:x[0],k:String(x[1]||'').replace(/P\d{5}$/,'')})),...list.filter(a=>a[15]>0&&a[5]!==0).map(a=>({d:a[6],u:a[15],q:a[13],c:a[4],k:String(a[1]||a[0]||'').replace(/P\d{5}$/,'')}))].sort((a,b)=>(b.d||'').localeCompare(a.d||''))){
+      if(x.k&&seenC.has(x.k))continue;seenC.add(x.k);if(new Date(today)-new Date(x.d)>5*3.156e10)continue;const a=ppiAdj(x.u,x.d,r[3]);if(a)recent.push({...x,adj:a.v});if(recent.length>=6)break}
+    const qLast=+priced[13]||null,qNow=+r[5]||null;
+    const pctTxt=A.src==='ppi'?(A.from?` The ${esc(A.name)} price index ${A.pct>=0?'rose':'fell'} ${Math.abs(A.pct).toFixed(1)}% from ${esc(A.from)} to ${esc(A.to)}`:` ${esc(A.how)}`):(yrs>=1?' Adjusted +3%/yr (no price index loaded)':'');
+    const sorted=recent.map(x=>x.adj).sort((a,b)=>a-b),med=sorted.length?sorted[Math.floor((sorted.length-1)/2)]:null;
+    $('#lastAwNote').innerHTML=`<b>Price to win ${money(bid)}/ea</b>: last award $${priced[15].toFixed(2)}/ea on ${esc(priced[6])} (CAGE ${esc(priced[4])}${qLast?', qty '+qLast:''}).${pctTxt}.`
+      +(recent.length>1?` Last ${recent.length} buys in 5 years, in today's dollars: low ${money(sorted[0])}, median ${money(med)}, high ${money(sorted.at(-1))}.`:'')
+      +(qLast&&qNow&&(qNow>=qLast*3||qNow*3<=qLast)?` <span class="tag t-warn">Qty ${qNow} vs ${qLast} last time: unit price may differ</span>`:'')
+      +(skipped.length?` Skipped cancelled/settled: ${skipped.map(x=>`$${x[3]} (${esc(x[0])})`).join(', ')}.`:'');
+    DR_PTW=bid;DR_PTW_HOW=A.src==='ppi'&&A.from?`last award + PPI ${(A.pct>=0?'+':'')+A.pct.toFixed(1)}%`:A.src==='ppi'?'last award':'last award +3%/yr';btn.onclick=()=>{$('#pb2').value=bid.toFixed(2);mcalc()};mcalc()}
   else{btn.disabled=true;$('#lastAwNote').textContent='No priced award collected yet for this NSN.'}
   if(!list.length){el.textContent='No awards collected for this NSN yet. History builds from the first daily run onward.';return}
   const pkg=a=>a[1]?`${DIBBS}/Awards/AwdRec.aspx?contract=${a[0]}&dlv=${a[1]}&cnt=${a[2]}`:'';
@@ -2373,7 +2401,7 @@ async function pkWins(r){const n=r[1];if(!/^\d{13}$/.test(n))return{};const f=n.
 const pkMon=d=>d?new Date(d+'T12:00').toLocaleDateString(undefined,{month:'short',year:'numeric'}):'';
 const pkGoogle=(co,c)=>'https://www.google.com/search?q='+encodeURIComponent(`"${(co&&co.name)||c}" ${co&&co.city?co.city:''} sales email request for quote`);
 function pkTarget(r,it){const la=lastAw(r),mm=it&&flisMain(it);
-  if(la&&la.unit)return{v:la.unit,how:`Last award ${new Date(la.date+'T12:00').toLocaleDateString(undefined,{month:'short',year:'numeric'})}${la.cage?' · CAGE '+la.cage:''}`};
+  if(la&&la.unit){const A=ppiAdj(la.unit,la.date,r[3]);return{v:A.v,how:`Last award ${pkMoney(la.unit)} ${new Date(la.date+'T12:00').toLocaleDateString(undefined,{month:'short',year:'numeric'})}${la.cage?' · CAGE '+la.cage:''}${Math.abs(A.pct)>=0.5?` · ${A.src==='ppi'?'PPI':'+3%/yr'} ${A.pct>=0?'+':''}${A.pct.toFixed(0)}% to today`:''}`}}
   if(mm&&+mm[4])return{v:+mm[4],how:'DLA catalog price (no award on record)'};
   return null}
 const pkMoney=v=>'$'+(+v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});

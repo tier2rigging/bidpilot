@@ -92,6 +92,11 @@ jobs:
           SAM_API_KEY: ${{ secrets.SAM_API_KEY }}
           SAM_DAILY_CALLS: ${{ vars.SAM_DAILY_CALLS || '9' }}
         continue-on-error: true
+      - name: Producer Price Index for price-to-win (BLS, refetched weekly)
+        if: steps.fetch.outputs.down != 'true'
+        timeout-minutes: 5
+        run: node ingest/ppi.mjs
+        continue-on-error: true
       - name: Commit data
         if: steps.fetch.outputs.down != 'true'
         run: |

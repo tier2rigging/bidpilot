@@ -19,10 +19,10 @@ const lastTouch=q=>[q.requested,...(q.fu||[])].filter(Boolean).sort().pop()||'';
 const isOpen=r=>{const dl=daysLeft(r[8]);return dl==null||dl>=0||!!r[17]};
 const supName=s=>s?(s.name||s.cage||'Supplier'):'Supplier';
 
-// Price to win: last award +3%/yr, else the DLA catalog price (when already looked up).
+// Price to win: last award in today's dollars (PPI, else +3%/yr), else the DLA catalog price (when already looked up).
 function ptwOf(r,catalog){
   const la=lastAw(r);
-  if(la&&la.unit>0){const yrs=Math.max(0,(new Date(today)-new Date(la.date))/3.156e10);return{v:la.unit*Math.pow(1.03,yrs),how:`last award ${usd(la.unit)} (${mon(la.date)} ${String(la.date).slice(0,4)})${yrs>=1?' +3%/yr':''}`}}
+  if(la&&la.unit>0){const A=G.ppiAdj(la.unit,la.date,r[3]);return{v:A.v,how:`last award ${usd(la.unit)} (${mon(la.date)} ${String(la.date).slice(0,4)})${Math.abs(A.pct)>=0.5?` ${A.src==='ppi'?'+ PPI':'+3%/yr'} ${A.pct>=0?'+':''}${A.pct.toFixed(1)}%`:''}`}}
   if(catalog>0)return{v:+catalog,how:'DLA catalog price (no award on record)'};
   return null}
 async function catPrice(r){try{if(!/^\d{13}$/.test(r[1]))return null;const v=await pkVet(r),mm=v.it&&flisMain(v.it);return mm&&+mm[4]>0?+mm[4]:null}catch{return null}}
@@ -155,11 +155,10 @@ function drawerCalc(r){
 }
 async function drawerPtw(r){
   if(DR_PTW!=null||key(r)!==CUR_KEY)return;const c=await catPrice(r);if(!c||key(r)!==CUR_KEY||DR_PTW!=null)return;
-  DR_PTW=c;DR_SRC='catalog';const btn=$('#lastAw');if(btn){btn.disabled=false;btn.textContent='Catalog price';btn.onclick=()=>{$('#pb2').value=c.toFixed(2);G.mcalc()}}
+  DR_PTW=c;DR_SRC='catalog';DR_PTW_HOW='DLA catalog price';const btn=$('#lastAw');if(btn){btn.disabled=false;btn.textContent='Catalog price';btn.onclick=()=>{$('#pb2').value=c.toFixed(2);G.mcalc()}}
   const n=$('#lastAwNote');if(n)n.textContent=`No priced award on record. Using the DLA catalog price ${usd(c)}/ea as the price to win.`;G.mcalc()}
 function calcExtra(){
   const sum=$('#bidSum');if(!sum||!sum.innerHTML)return;
-  if(DR_SRC==='catalog')sum.innerHTML=sum.innerHTML.replace('(last award +3%/yr)','(DLA catalog price)');
   const n=v=>$(v)&&$(v).value!==''?+$(v).value:0,q=(DR_ROW&&DR_ROW[5])||1;
   const tg=($('#pm')&&$('#pm').value!==''?+$('#pm').value:CFG.mtarget)/100,extras=n('#ps')+n('#pk')+n('#pl')+n('#pf')+n('#po');
   if(DR_PTW){const maxC=(DR_PTW*q*(1-tg)-extras)/q;sum.insertAdjacentHTML('beforeend',`<div>Max supplier price</div><div>${maxC>0?usd(maxC)+'/ea':'<span style="color:var(--acc)">none</span>'} <span class="small">to make ${Math.round(tg*100)}% at the price to win</span></div>`)}
