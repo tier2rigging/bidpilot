@@ -212,7 +212,7 @@ function pnOnPage(html, pn) {
   }
   return false;
 }
-const NSN_SITES = /(nsncenter|nsnlookup|iso-group|wbparts|nsn-now|govtenders|nationalstocknumber|govplanet|parttarget|nsndepot|aviationpartsinc|nsnsearch|dibbs|sam\.gov|govtribe|highergov|cage\.report|cagecode)/i;
+const NSN_SITES = /(nsn|aerobase|asapsemi|asap-|aviation|aerospace|govparts|milspec|partsbase|ilsmart|govtparts|nsncenter|nsnlookup|iso-group|wbparts|nsn-now|govtenders|nationalstocknumber|govplanet|parttarget|nsndepot|aviationpartsinc|nsnsearch|dibbs|sam\.gov|govtribe|highergov|cage\.report|cagecode)/i;
 const siteOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
 const coShort = (n) => String(n || '').replace(/[,.]/g, ' ').replace(/\b(INC|INCORPORATED|LLC|CORP|CORPORATION|CO|COMPANY|LTD|LIMITED|THE|DBA|DIV|DIVISION|OF|USA|US|LP|PLC|GMBH)\b/gi, ' ').replace(/\s+/g, ' ').trim().split(' ').slice(0, 2).join(' ');
 // Hard monthly cap on Brave searches so the free $5 monthly credit (about 1,000 searches) is never exceeded.
@@ -227,7 +227,24 @@ async function braveTake(env) {
 }
 const braveStop = (env) => env.DB.prepare('INSERT INTO usage (k, n) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET n = excluded.n').bind(braveKey(), Number(env.BRAVE_MONTHLY_CAP || 900)).run();
 async function timed(p, ms) { return Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error('timeout')), ms))]); }
-async function pnCheck(env, pn, cage, maker) {
+// A match must be about the same product from the same maker: the exact P/N, plus a maker brand word, plus a word
+// from the catalog item name, on the same page. Pages that print the item's NSN are NSN resellers and are skipped.
+const GENERIC = new Set('INC INCORPORATED LLC CORP CORPORATION CO COMPANY LTD LIMITED THE DBA DIV DIVISION OF USA US LP PLC GMBH GROUP INTERNATIONAL INDUSTRIES INDUSTRIAL MANUFACTURING MFG PRODUCTS SYSTEMS TECHNOLOGIES TECHNOLOGY ENTERPRISES HOLDINGS AMERICA AMERICAN NORTH SOUTH EAST WEST SUPPLY SUPPLIES SERVICES SALES DISTRIBUTION SAFETY SPECIALTY GLOBAL NATIONAL UNITED GENERAL ENGINEERING ENGINEERED A AND'.split(' '));
+function brandWords(maker) {
+  const parts = String(maker || '').toUpperCase().split(/\b(?:DBA|DIV|DIVISION|D\/B\/A)\b/), out = new Set();
+  for (const p of parts) { const w = p.replace(/[^A-Z0-9& ]/g, ' ').split(/\s+/).filter((x) => x.length >= 3 && !GENERIC.has(x)); for (const x of w.slice(0, 2)) out.add(x); }
+  return [...out];
+}
+function itemWords(item) {
+  return [...new Set(String(item || '').toUpperCase().replace(/[^A-Z ,]/g, ' ').split(/[\s,]+/).filter((x) => x.length >= 4 && !GENERIC.has(x)).map((x) => x.replace(/(IES)$/, 'Y').replace(/(ES|S)$/, '')))].filter((x) => x.length >= 3);
+}
+const hasWord = (text, words) => words.some((w) => new RegExp(`\\b${w.replace(/[^A-Z0-9]/g, '')}`, 'i').test(text));
+const isSpec = (pn, cage) => /^(MIL|MS|AN|NAS|A-A|AA|FED|SAE|ASTM|ANSI|DOD|QQ|JAN|NSN)[-\s]?\d/i.test(String(pn).trim()) || /^(81349|81348|80204|81343|81346|96906|88044)$/.test(cage);
+async function pnCheck(env, pn, cage, maker, item, nsn) {
+  if (isSpec(pn, cage)) return { d: now().slice(0, 10), l: [], spec: true, engines: { search: !!env.BRAVE_API_KEY, mouser: !!env.MOUSER_API_KEY }, looked: 0 };
+  const IW = itemWords(item), BW = brandWords(maker).filter((w) => !IW.some((i) => w.startsWith(i) || i.startsWith(w))), niin = /^\d{13}$/.test(nsn || '') ? nsn.slice(4) : '';
+  const niinRe = niin ? new RegExp(`${niin.slice(0, 2)}[-\\s]?${niin.slice(2, 5)}[-\\s]?${niin.slice(5)}`) : null;
+  const sameThing = (text) => (!BW.length || hasWord(text, BW)) && (!IW.length || hasWord(text, IW));
   const out = { d: now().slice(0, 10), l: [], engines: { search: !!env.BRAVE_API_KEY, mouser: !!env.MOUSER_API_KEY }, looked: 0 };
   const co = coShort(maker), k = pnNorm(pn), jobs = [];
   if (env.MOUSER_API_KEY) jobs.push((async () => {
@@ -254,9 +271,10 @@ async function pnCheck(env, pn, cage, maker) {
       try {
         const r = await timed(fetch(x.url, { headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36', Accept: 'text/html,*/*' }, redirect: 'follow' }), 7000);
         out.looked++;
-        if (r.ok) { const html = (await r.text()).slice(0, 1_500_000); if (pnOnPage(html, pn)) { how = 'page'; if (co && new RegExp(co.split(' ')[0], 'i').test(html)) note = `names ${co}`; } }
+        if (r.ok) { const html = (await r.text()).slice(0, 1_500_000); const text = html.replace(/<[^>]+>/g, ' ');
+          if (pnOnPage(html, pn) && sameThing(text) && !(niinRe && niinRe.test(text))) { how = 'page'; note = `exact P/N with ${BW[0] || 'maker'} and ${(IW[0] || 'item').toLowerCase()} on the page`; } }
       } catch {}
-      if (!how && snip) { how = 'listing'; note = 'P/N in the search listing; the site blocked a page check'; }
+      if (!how && snip && sameThing(`${x.title || ''} ${x.description || ''} ${(x.extra_snippets || []).join(' ')}`)) { how = 'listing'; note = 'P/N in the search listing; the site blocked a page check'; }
       if (how) out.l.push({ u: x.url, site: siteOf(x.url), how, price: '', note: note || (x.title || '').slice(0, 90) });
     }));
   })().catch((e) => { out.error = String(e.message || e); }));
@@ -286,11 +304,13 @@ export default {
       if (path === 'pncheck' && request.method === 'GET') {
         const pn = (url.searchParams.get('pn') || '').slice(0, 60), cage = (url.searchParams.get('cage') || '').toUpperCase().slice(0, 5), maker = (url.searchParams.get('maker') || '').slice(0, 120);
         if (pnNorm(pn).length < 3) return err(400, 'bad_request', 'Part number too short.');
-        const k = pnNorm(pn) + '|' + cage;
+        const k = 'v2:' + pnNorm(pn) + '|' + cage;   // v2: stricter matching (old v1 cache entries are ignored)
+        const item = (url.searchParams.get('item') || '').slice(0, 80), nsn = (url.searchParams.get('nsn') || '').replace(/\D/g, '').slice(0, 13);
         if (!url.searchParams.get('refresh')) { const row = await db.prepare('SELECT d, data FROM pn_src WHERE k = ?').bind(k).first(); if (row && (Date.now() - new Date(row.d)) / 864e5 < 30) return json({ ...JSON.parse(row.data), cached: true }); }
-        const res = await pnCheck(env, pn, cage, maker);
+        const res = await pnCheck(env, pn, cage, maker, item, nsn);
         const u = await db.prepare('SELECT n FROM usage WHERE k = ?').bind(braveKey()).first();
         res.used = u ? u.n : 0; res.cap = Number(env.BRAVE_MONTHLY_CAP || 900);
+        await db.prepare("DELETE FROM pn_src WHERE k NOT LIKE 'v2:%'").run();
         if ((res.engines.search || res.engines.mouser) && !res.limited) await db.prepare('INSERT INTO pn_src (k, d, data) VALUES (?,?,?) ON CONFLICT(k) DO UPDATE SET d = excluded.d, data = excluded.data').bind(k, res.d, JSON.stringify(res)).run();
         return json(res);
       }

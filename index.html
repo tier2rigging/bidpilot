@@ -1682,18 +1682,19 @@ async function pnDecorate(root){const S=(await loadSources()).s;if(!root.isConne
   root.querySelectorAll('.flPnS').forEach(a=>{if(a.onclick)return;const nsn=a.closest('[data-nsn]')?.dataset.nsn||'';a.onclick=e=>{e.preventDefault();nsnLookup('');flisPnDeep(a.dataset.p,a.dataset.c,nsn)}})}
 // Instant check: the Worker searches the web and opens the pages while you wait (worker/src/index.js pnCheck).
 const PNI={};
-async function pnInstant(out,pn,cage,name,from,sx,sq,refresh){
+async function pnInstant(out,pn,cage,name,from,sx,sq,refresh,item){
   const box=out.querySelector('.pnSrc');if(!box)return;const k=lkNorm(pn)+'|'+cage;
   box.insertAdjacentHTML('afterbegin','<p class="small pnLive">⚡ Checking the web for this exact P/N now…</p>');
-  let r=null;try{const x=await api('GET',`pncheck?pn=${encodeURIComponent(pn)}&cage=${encodeURIComponent(cage)}&maker=${encodeURIComponent(name||'')}${refresh?'&refresh=1':''}`);if(x.ok)r=x.json}catch{}
+  let r=null;try{const x=await api('GET',`pncheck?pn=${encodeURIComponent(pn)}&cage=${encodeURIComponent(cage)}&maker=${encodeURIComponent(name||'')}&item=${encodeURIComponent(item||'')}&nsn=${encodeURIComponent(from||'')}${refresh?'&refresh=1':''}`);if(x.ok)r=x.json}catch{}
   if(!box.isConnected)return;
   if(r&&r.limited&&!(r.l||[]).length){box.querySelector('.pnLive')?.remove();box.insertAdjacentHTML('afterbegin',`<p class="small">⚡ Instant checks are used up for this month (${r.used||0} of ${r.cap||900} free searches), so you won't be charged. This part goes to the hourly check instead.</p>`);if(!sx&&!sq&&(CFG.lkToken||CFG.token))pnQueue(box.querySelector('.pnChk'),pn,cage,from);return}
+  if(r&&r.spec){box.querySelector('.pnLive')?.remove();box.insertAdjacentHTML('afterbegin','<p class="small">This is a military or industry spec number, not a maker part number, so it is not searched. Use the maker part numbers listed with it.</p>');return}
   const on=r&&r.engines&&(r.engines.search||r.engines.mouser);
   if(on){PNI[k]=r;const seen=new Set(),L=[...(r.l||[]),...((sx&&sx.l)||[])].filter(s=>!seen.has(s.u)&&seen.add(s.u));
     if(L.length){box.innerHTML=pnSrcHtml({...(sx||{}),d:r.d,l:L},sq,pn,cage,from).replace('Pages that were opened','Pages that were checked')+`<div class="small" style="margin-top:4px">⚡ Instant check ${r.cached?'from '+esc(r.d):'just now'}${r.cap?` · ${r.used||0} of ${r.cap} free searches used this month`:''} · <a href="#" class="pnRe">check again</a></div>`;pnWire(out,pn,cage,from);pnDecorate(out)}
     else{box.innerHTML=`<p class="small">⚡ Instant check: no web page found that prints <b>${esc(pn)}</b>${r.looked?` (${r.looked} pages opened)`:''}. <a href="#" class="pnRe">check again</a></p>`+pnSrcHtml(sx,sq,pn,cage,from);pnWire(out,pn,cage,from);
       if(!sx&&!sq&&(CFG.lkToken||CFG.token))pnQueue(box.querySelector('.pnChk'),pn,cage,from)}   // nothing instantly: hand it to the deeper Claude check
-    box.querySelector('.pnRe')?.addEventListener('click',e=>{e.preventDefault();pnInstant(out,pn,cage,name,from,sx,sq,true)});return}
+    box.querySelector('.pnRe')?.addEventListener('click',e=>{e.preventDefault();pnInstant(out,pn,cage,name,from,sx,sq,true,item)});return}
   box.querySelector('.pnLive')?.remove();
   if(r&&r.engines)box.insertAdjacentHTML('afterbegin','<p class="small">⚡ Instant check is not switched on yet (needs a search key).</p>');
   if(!sx&&!sq&&(CFG.lkToken||CFG.token))pnQueue(box.querySelector('.pnChk'),pn,cage,from)}
@@ -1790,7 +1791,8 @@ async function flisPnDeep(pn,cage,from){
     out.innerHTML=h;flisWire(out);
     out.querySelector('.flBack')?.addEventListener('click',e=>flisShow(e.currentTarget.dataset.n));
     pnWire(out,pn,cage,from);pnDecorate(out);
-    if(SERVER)pnInstant(out,pn,cage,name,from,sx,sq);   // instant web check through the BidPilot API
+    const itemName=(items.find(it=>(it.f||'')+it.niin===from)||items[0]||{}).n||'';
+    if(SERVER)pnInstant(out,pn,cage,name,from,sx,sq,false,itemName);   // instant web check through the BidPilot API
     else if(!sx&&!sq&&(CFG.lkToken||CFG.token))pnQueue(out.querySelector('.pnChk'),pn,cage,from);   // no API: queue the Claude check
     out.querySelectorAll('.flCageR').forEach(a=>a.onclick=e=>{e.preventDefault();cageRfqs(a.dataset.c,a.dataset.n)});
     out.querySelectorAll('.flRfq').forEach(a=>a.onclick=e=>{e.preventDefault();const r=D.rows.find(x=>x[0]===a.dataset.s&&x[1]===a.dataset.n);if(r){closeModal();openDrawer(r)}});
