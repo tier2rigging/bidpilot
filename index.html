@@ -78,7 +78,7 @@ td.nom{white-space:normal;min-width:160px}
 .verdict{border-radius:8px;padding:8px 10px;margin-top:8px;font-size:13px}.v-go{background:var(--okb);color:var(--ok)}.v-chk{background:var(--warnb);color:var(--warn)}.v-no{background:var(--acc2);color:var(--acc)}
 .sumgrid{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:13px;margin-top:8px}.sumgrid div:nth-child(odd){color:var(--mute)}
 .tag a.cageLnk{color:inherit;text-decoration:underline}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#1f2937;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;max-width:min(560px,92vw);box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:.2s;z-index:9999}#toast.show{opacity:1;transform:translateX(-50%)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#1f2937;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;max-width:min(560px,92vw);box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:.2s;z-index:9999}#toast.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
 #modalBox.wide{width:min(820px,100%);max-height:90vh;overflow:auto}
 .cgRow{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);align-items:flex-start}.cgRow .nm{min-width:0}.cgRow .nm>*{display:block}.cgRow .nm .tag{margin-top:3px}.cgRow .act{display:flex;gap:4px;flex:none;align-items:center}.cgFav{font-size:18px;line-height:1;padding:5px 9px}.cgFav.on{background:#fff7d6;border-color:#e3b400}#pkFavT.on{background:#fff7d6;border-color:#e3b400;color:var(--ink)}#modalBox #mX{flex:none}
 @media (max-width:760px){.cgRow{flex-direction:column;gap:6px}.cgRow .act .btn{padding:5px 12px}}
@@ -153,6 +153,7 @@ td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
 #tb tr:nth-child(even) td,#pb tr:nth-child(even) td{background:var(--row)}
 tbody tr:hover td{background:var(--hov)!important}
 #tb tr.cur td,#pb tr.cur td{background:#fff1bf!important;color:var(--ink)!important}
+#pb tr.picked td{background:var(--acc2)}.btn.danger{background:var(--acc);color:#fff;border-color:var(--acc)}
 #tb tr.cur td:first-child,#pb tr.cur td:first-child{box-shadow:inset 4px 0 0 #c8102e!important}
 #tb td:nth-child(3){font-weight:600;color:var(--ink)}
 #tb td:nth-child(3) .small{font-weight:400}
@@ -375,7 +376,7 @@ tbody tr:hover td{background:var(--hov)!important}
     <div id="pipePane">
     <div class="vtabs" id="pvtabs"></div>
     <div class="row2" style="grid-template-columns:2fr 1fr 1fr 1fr;margin-bottom:8px"><input id="pQ" placeholder="Search solicitation, NSN, item, supplier…"><select id="pSt"><option value="">All statuses</option></select><select id="pCl"><option value="">Any close date</option><option value="0">Closing today</option><option value="3">Within 3 days</option><option value="7">Within 7 days</option><option value="open">Still open</option></select><select id="pQt"><option value="">Any quotes</option><option value="none">No quotes yet</option><option value="waiting">Requested, waiting</option><option value="got">Has a priced quote</option></select></div>
-    <div class="bar"><strong>Bid pipeline</strong><span><button class="btn p" id="bulkMail">Draft RFQ emails for selected</button> <button class="btn p" id="bqExport">Export DIBBS batch file</button> <button class="btn" id="pipeCsv">Export CSV</button></span></div>
+    <div class="bar"><strong>Bid pipeline</strong><span><button class="btn" id="pipeDel" title="Remove the ticked RFQs from your pipeline">🗑 Remove selected</button> <button class="btn p" id="bulkMail">Draft RFQ emails for selected</button> <button class="btn p" id="bqExport">Export DIBBS batch file</button> <button class="btn" id="pipeCsv">Export CSV</button></span></div>
     <div class="tw"><table>
       <thead><tr><th><input type="checkbox" id="selAll" style="width:auto"></th><th>Status</th><th>Return by</th><th>Solicitation</th><th>NSN</th><th>Item</th><th>Qty</th><th>Quotes</th><th>Vendor</th><th>Vendor $/ea</th><th>My bid $/ea</th><th>Margin</th></tr></thead>
       <tbody id="pb"></tbody>
@@ -1306,11 +1307,33 @@ function renderPipe(){
   const items=Object.values(pipe).filter(pipeFilt).sort((a,b)=>(a.row[8]||'').localeCompare(b.row[8]||''));
   $('#pb').innerHTML=items.map(p=>{const r=p.row,k=key(r),q=r[5]||1,bm=bidMath(p,q),m=p.cost!=null&&p.bid?bm.margin.toFixed(1)+'%':'';
     const qs=Object.values(p.quotes||{}),got=qs.filter(x=>x.price!=null).length;
-    return `<tr data-k="${k}"><td><input type="checkbox" class="sel" data-k="${k}" ${SEL.has(k)?'checked':''} style="width:auto"></td><td><span class="tag t-acc">${p.status}</span></td><td>${r[8]} <span class="small">${daysLeft(r[8])}d</span></td><td>${r[0]}</td><td>${fmtNsn(r[1])}</td><td class="nom">${esc(r[4])}</td><td>${r[5]??''}</td><td>${qs.length?`${got}/${qs.length}`:''}</td><td>${esc(p.vendor||'')}</td><td>${p.cost??''}</td><td>${p.bid??''}</td><td>${m}</td></tr>`}).join('')||'<tr><td colspan="12" class="small">Nothing tracked yet. Open an RFQ and set a status.</td></tr>';
-  markCur();
+    return `<tr data-k="${k}"${SEL.has(k)?' class="picked"':''}><td><input type="checkbox" class="sel" data-k="${k}" ${SEL.has(k)?'checked':''} style="width:auto"></td><td><span class="tag t-acc">${p.status}</span></td><td>${r[8]} <span class="small">${daysLeft(r[8])}d</span></td><td>${r[0]}</td><td>${fmtNsn(r[1])}</td><td class="nom">${esc(r[4])}</td><td>${r[5]??''}</td><td>${qs.length?`${got}/${qs.length}`:''}</td><td>${esc(p.vendor||'')}</td><td>${p.cost??''}</td><td>${p.bid??''}</td><td>${m}</td></tr>`}).join('')||'<tr><td colspan="12" class="small">Nothing tracked yet. Open an RFQ and set a status.</td></tr>';
+  markCur();pipeSelUi();
 }
-$('#pb').onclick=e=>{if(e.target.classList.contains('sel')){const k=e.target.dataset.k;e.target.checked?SEL.add(k):SEL.delete(k);return}const tr=e.target.closest('tr[data-k]');if(tr)openDrawer(pipe[tr.dataset.k].row)};
-$('#selAll').onclick=e=>{SEL.clear();if(e.target.checked)Object.keys(pipe).forEach(k=>SEL.add(k));renderPipe()};
+$('#pb').onclick=e=>{if(e.target.classList.contains('sel')){const k=e.target.dataset.k;e.target.checked?SEL.add(k):SEL.delete(k);e.target.closest('tr').classList.toggle('picked',e.target.checked);pipeSelUi();return}const tr=e.target.closest('tr[data-k]');if(tr)openDrawer(pipe[tr.dataset.k].row)};
+// The header box ticks only the rows the filters show, so "Remove selected" never touches hidden ones.
+$('#selAll').onclick=e=>{SEL.clear();if(e.target.checked)Object.values(pipe).filter(pipeFilt).forEach(p=>SEL.add(key(p.row)));renderPipe()};
+function pipeSelUi(){for(const k of[...SEL])if(!pipe[k])SEL.delete(k);
+  const shown=Object.values(pipe).filter(pipeFilt).map(p=>key(p.row)),n=shown.filter(k=>SEL.has(k)).length,a=$('#selAll');
+  a.checked=!!shown.length&&n===shown.length;a.indeterminate=n>0&&n<shown.length;
+  const b=$('#pipeDel');b.textContent=SEL.size?`🗑 Remove ${SEL.size}`:'🗑 Remove selected';b.classList.toggle('danger',SEL.size>0)}
+$('#pipeDel').onclick=()=>{
+  const ks=[...SEL].filter(k=>pipe[k]);
+  if(!ks.length){modal('<div class="bar"><strong>Remove from pipeline</strong><button class="btn" id="mX">✕</button></div><p class="small">Tick the RFQs you want to remove using the boxes on the left (the top box ticks every row shown), then click this again.</p>');$('#mX').onclick=closeModal;return}
+  const work=ks.filter(k=>{const p=pipe[k];return Object.keys(p.quotes||{}).length||p.bid||p.cost!=null||(p.notes||'').trim()||p.status!=='Watching'});
+  const list=ks.slice(0,8).map(k=>{const p=pipe[k],r=p.row;return `<li>${esc(fmtSol(r[0]))} · ${esc(r[4]||'')} <span class="tag">${esc(p.status)}</span></li>`}).join('')+(ks.length>8?`<li class="small">…and ${ks.length-8} more</li>`:'');
+  modal(`<div class="bar"><strong>Remove ${ks.length} RFQ${ks.length===1?'':'s'} from the pipeline?</strong><button class="btn" id="mX">✕</button></div>
+  <ul style="margin:6px 0 10px;padding-left:18px">${list}</ul>
+  ${work.length?`<p class="tag t-warn" style="display:block;white-space:normal">${work.length} of these ${work.length===1?'has':'have'} quotes, prices, notes or a status past Watching. That goes too.</p>`:''}
+  <p class="small">You can undo right after. Orders are not touched.</p>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="pdNo">Cancel</button><button class="btn p danger" id="pdYes">Remove ${ks.length}</button></div>`);
+  $('#mX').onclick=$('#pdNo').onclick=closeModal;
+  $('#pdYes').onclick=()=>{const gone={};for(const k of ks){gone[k]=pipe[k];delPipe(k);SEL.delete(k)}
+    closeModal();pipeCount();renderPipe();renderTable();
+    toast(`Removed ${ks.length} RFQ${ks.length===1?'':'s'} from the pipeline. <a href="#" id="tUndo" style="color:#fff;text-decoration:underline">Undo</a>`);
+    const u=$('#tUndo');if(u)u.onclick=e=>{e.preventDefault();const t=nowIso();for(const[k,p]of Object.entries(gone)){pipe[k]={...p,saved:t};delete CRM.deleted['p:'+k]}
+      crmSave();pipeCount();renderPipe();renderTable();toast(`Put back ${Object.keys(gone).length} RFQ${Object.keys(gone).length===1?'':'s'}.`)}}
+};
 
 // ---------- suppliers ----------
 let CAGE_OPEN=null;

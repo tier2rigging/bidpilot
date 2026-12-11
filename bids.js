@@ -239,12 +239,10 @@ function pkChecks(){
 }
 function pipeBulk(){
   const bar=$('#bulkMail');if(!bar||$('#bbPst'))return;
-  bar.parentElement.insertAdjacentHTML('afterbegin',`<select id="bbPst" style="width:auto;display:inline-block"><option value="">Set status for selected…</option>${STAT.map(s=>`<option>${s}</option>`).join('')}</select> <button class="btn" id="bbPdel">Remove selected</button> `);
+  bar.parentElement.insertAdjacentHTML('afterbegin',`<select id="bbPst" style="width:auto;display:inline-block"><option value="">Set status for selected…</option>${STAT.map(s=>`<option>${s}</option>`).join('')}</select> `);
   $('#bbPst').onchange=e=>{const v=e.target.value;e.target.value='';if(!v)return;const ks=[...SEL].filter(k=>pipe[k]);if(!ks.length)return toast('Tick some lines first (boxes on the left).');
     for(const k of ks){pipe[k].status=v;if(v==='Bid'){pipe[k].bidAt=today;if(pipe[k].bid!=null)pipe[k].bidUnit=pipe[k].bid}pipe[k].saved=nowIso()}crmSave();G.renderPipe();toast(`${ks.length} set to ${esc(v)}.`)};
-  $('#bbPdel').onclick=()=>{const ks=[...SEL].filter(k=>pipe[k]);if(!ks.length)return toast('Tick some lines first (boxes on the left).');
-    if(!confirm(`Remove ${ks.length} line${ks.length>1?'s':''} from your pipeline? Their quotes and notes go too.`))return;
-    for(const k of ks)delPipe(k);SEL.clear();if($('#selAll'))$('#selAll').checked=false;pipeCount();G.renderPipe();renderTable();toast(`Removed ${ks.length}.`)};
+  // "Remove selected" lives in index.html (#pipeDel): confirm list, Undo, visible-rows-only select all.
 }
 // Pipeline table: too-high and follow-up flags.
 function pipeFlags(){
