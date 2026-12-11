@@ -446,8 +446,8 @@ tbody tr:hover td{background:var(--hov)!important}
 <script src="data/ppi.js"></script>
 <script src="data/reqcodes.js"></script>
 <script src="rfqreader.js"></script>
-<script src="picks-core.js?v=20261210a"></script>
-<script src="bids.js?v=20261210a"></script>
+<script src="picks-core.js?v=20261211a"></script>
+<script src="bids.js?v=20261211a"></script>
 <script>
 const D = window.RFQ_DATA || {rows:[]}, FSC = window.FSC_NAMES || {}, AS_SUM=(window.AWARD_SUMMARY||{}).n||{};
 const AWC={}; window.AW_LOAD=(f,rows)=>{AWC[f]=rows};
@@ -2343,7 +2343,7 @@ $('#tabPipe').onclick=()=>{$('#pipeView').classList.remove('hidden');$('#findVie
 // vets each pick (approved makers and part numbers from the RFQ and the DLA catalog, last price paid)
 // and lines up a quote-request email to each source. Nothing is ever sent from here: each button opens
 // a draft in your mail program for you to review and send.
-const {PK_DEF,codesOf,pkCompile,inCodes,pkUpgrade}=window.BP_PICKS;
+const {PK_DEF,codesOf,pkCompile,inCodes}=window.BP_PICKS,pkUpgrade=window.BP_PICKS.pkUpgrade||(x=>x); // || : a cached older picks-core.js must not break Picks
 const pkR=()=>Object.assign({},PK_DEF,pkUpgrade(CFG.picks)||{});
 const fsgName=g=>{const n=Object.entries(FSC).filter(([c])=>c.startsWith(g));return n.length?`group ${g}xx (${n.length} FSCs, e.g. ${n.slice(0,2).map(([,v])=>v.toLowerCase().slice(0,26)).join('; ')})`:`group ${g}xx`};
 const codeName=c=>c.length===2?fsgName(c):(FSC[c]||'').toLowerCase();
