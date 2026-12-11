@@ -2274,8 +2274,8 @@ $('#tabPipe').onclick=()=>{$('#pipeView').classList.remove('hidden');$('#findVie
 // vets each pick (approved makers and part numbers from the RFQ and the DLA catalog, last price paid)
 // and lines up a quote-request email to each source. Nothing is ever sent from here: each button opens
 // a draft in your mail program for you to review and send.
-const {PK_DEF,codesOf,pkCompile,inCodes}=window.BP_PICKS;
-const pkR=()=>Object.assign({},PK_DEF,CFG.picks||{});
+const {PK_DEF,codesOf,pkCompile,inCodes,pkUpgrade}=window.BP_PICKS;
+const pkR=()=>Object.assign({},PK_DEF,pkUpgrade(CFG.picks)||{});
 const fsgName=g=>{const n=Object.entries(FSC).filter(([c])=>c.startsWith(g));return n.length?`group ${g}xx (${n.length} FSCs, e.g. ${n.slice(0,2).map(([,v])=>v.toLowerCase().slice(0,26)).join('; ')})`:`group ${g}xx`};
 const codeName=c=>c.length===2?fsgName(c):(FSC[c]||'').toLowerCase();
 const pickOf=window.BP_PICKS.makePickOf({lastAw,histRead,daysLeft,openAmsc,secOf,asWonLast,myHist:r=>window.BP_BIDS?BP_BIDS.myHist(r):null});
@@ -2312,7 +2312,7 @@ function pkRulesForm(){
   $('#pkSkip').oninput=upd;$('#pkKeep').oninput=upd;
   $('#pkSave').onclick=()=>{CFG.picks={fsc:$('#pkFsc').value.trim(),skip:$('#pkSkip').value.trim(),keep:$('#pkKeep').value.trim(),words:$('#pkWords').value.trim(),src:$('#pkSrc').value,
     sa:[...document.querySelectorAll('#pkSa input:checked')].map(i=>i.value),yrs:$('#pkYrs').value,type:$('#pkType').value,qmin:$('#pkQmin').value,qmax:$('#pkQmax').value,
-    minDays:+$('#pkDays').value||0,minScore:+$('#pkMin').value||0,pd:$('#pkPd').checked,noDwg:$('#pkDwg').checked,noSec:$('#pkSec').checked,noCsi:$('#pkCsi').checked};
+    v:PK_DEF.v,minDays:+$('#pkDays').value||0,minScore:+$('#pkMin').value||0,pd:$('#pkPd').checked,noDwg:$('#pkDwg').checked,noSec:$('#pkSec').checked,noCsi:$('#pkCsi').checked};
     pkSaveCfg();PK_N=25;renderPicks();toast('Pick rules saved.')};
   $('#pkDef').onclick=()=>{if(!confirm('Put every pick rule back to the defaults?'))return;CFG.picks=null;pkSaveCfg();pkRulesForm();renderPicks()};
 }

@@ -13,7 +13,7 @@
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { PK_DEF, pkCompile, makePickOf } = require('../picks-core.js');
+const { PK_DEF, pkCompile, makePickOf, pkUpgrade } = require('../picks-core.js');
 
 const NOTIFY = process.argv.includes('--notify'), DRY = process.argv.includes('--dry-run');
 const TOKEN = process.env.GITHUB_TOKEN, REPO = process.env.GITHUB_REPOSITORY || 'tier2rigging/bidpilot';
@@ -50,7 +50,7 @@ const pickOf = makePickOf({ lastAw, histRead, daysLeft, openAmsc, secOf, asWonLa
 
 let saved = {};
 try { saved = JSON.parse(fs.readFileSync('data/pick-rules.json', 'utf8')); } catch {}
-const R = pkCompile({ ...PK_DEF, ...saved });
+const R = pkCompile({ ...PK_DEF, ...pkUpgrade(saved) });
 
 const seen = new Set(), rows = [];
 for (const r of [...D.rows, ...PD.rows]) {

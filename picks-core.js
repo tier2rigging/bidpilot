@@ -1,8 +1,14 @@
 // BidPilot pick rules: shared by the Picks tab (index.html) and the morning picks job (ingest/picks.mjs),
 // so the website and the email always agree on what counts as a pick.
 (function(root){
-const PK_DEF={fsc:'',skip:'5305, 5306, 5307, 5310, 5315, 5320, 5325, 65, 15, 16, 17, 2840, 2915, 2925, 2935, 2945, 2995',keep:'1670, 5340',
+const PK_DEF={fsc:'',skip:'53, 65, 15, 16, 17, 2840, 2915, 2925, 2935, 2945, 2995',keep:'1670, 5330, 5331, 5340',v:2,
   src:'zpn',sa:['N','Y'],yrs:'1',pd:true,minDays:0,type:'',noDwg:true,noSec:true,noCsi:true,qmin:'',qmax:'',words:'AIRCRAFT, HELICOPTER, AIRFRAME',minScore:45};
+// Rules saved before v2 skipped only the fastener FSCs. v2 skips all of group 53 (nuts, bolts, hardware)
+// but still keeps gaskets (5330), O-rings (5331) and straps (5340). Upgrade old saved rules once.
+function pkUpgrade(S){if(!S||S.v>=2)return S;const o={...S,v:2},sk=codesOf(o.skip),kp=codesOf(o.keep);
+  if(o.skip!=null&&!sk.includes('53'))o.skip=(o.skip?o.skip+', ':'')+'53';
+  if(o.keep!=null)for(const c of ['5330','5331'])if(!kp.includes(c))o.keep=(o.keep?o.keep+', ':'')+c;
+  return o}
 const codesOf=t=>String(t||'').split(/[^0-9]+/).filter(c=>c.length===2||c.length===4);
 function pkCompile(R){return{...R,fscL:codesOf(R.fsc),skipL:codesOf(R.skip),keepL:codesOf(R.keep),wordsL:String(R.words||'').split(',').map(w=>w.trim().toUpperCase()).filter(Boolean),qmin:R.qmin===''?null:+R.qmin,qmax:R.qmax===''?null:+R.qmax}}
 const inCodes=(L,f)=>L.some(c=>c===f||(c.length===2&&f.startsWith(c)));
@@ -51,6 +57,6 @@ return function pickOf(r,R){
   return sc>=(+R.minScore||0)?{sc,why,pts}:null;
 }
 }
-const api={PK_DEF,codesOf,pkCompile,inCodes,makePickOf};
+const api={PK_DEF,codesOf,pkCompile,inCodes,makePickOf,pkUpgrade};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.BP_PICKS=api;
 })(typeof window!=='undefined'?window:globalThis);
