@@ -1540,12 +1540,12 @@ async function flisInto(el,nsn){
   try{
     const it=await flisItem(nsn);if(!el.isConnected)return;
     if(!it){el.innerHTML='<div class="small" style="margin-top:6px">📇 Not in the DLA public catalog.</div>';return}
-    const mm=flisMain(it),ps=it.p||[];
+    const mm=flisMain(it),ps=it.p||[];el.dataset.nsn=nsn;
     el.innerHTML=`<div class="flisSum"><b>📇 Catalog:</b> ${esc(it.n||'')}${mm?` · <b>${flisPrice(mm[4])}</b> ${esc(mm[3]||'')} · AAC ${esc(mm[1]||'–')}`:''}${it.x?` · <span class="tag t-warn">replaced by ${fmtNsn(it.f+it.x)}</span>`:''}
       <div class="small">${ps.length?`${it.pc||ps.length} part number${(it.pc||ps.length)===1?'':'s'}: `+ps.slice(0,4).map(p=>`<a href="#" class="flPnS" data-p="${esc(p[0])}" data-c="${esc(p[1])}" title="Deep search this part number"><b>${esc(p[0])}</b></a> (${esc(p[1])}${p[6]?' '+esc(p[6].slice(0,28)):''})`).join(', ')+((it.pc||ps.length)>4?' …':''):'No part numbers listed.'}</div>
       <button class="btn" id="flisMore" style="font-size:12px;padding:4px 8px;margin-top:4px">📇 Full catalog record</button></div>`;
     $('#flisMore').onclick=()=>nsnLookup(nsn);
-    el.querySelectorAll('.flPnS').forEach(a=>a.onclick=e=>{e.preventDefault();nsnLookup('');flisPnDeep(a.dataset.p,a.dataset.c,nsn)});
+    el.querySelectorAll('.flPnS').forEach(a=>a.onclick=e=>{e.preventDefault();nsnLookup('');flisPnDeep(a.dataset.p,a.dataset.c,nsn)});pnDecorate(el);
   }catch(e){if(el.isConnected)el.innerHTML=`<div class="small" style="margin-top:6px">📇 Catalog unavailable: ${esc(e.message)}</div>`}}
 
 // Full lookup window: NSN / NIIN, part number or CAGE.
@@ -1569,7 +1569,7 @@ async function flisShow(q){
       if(pr.rows.length&&(pr.exact||!cg)){html+=`<h3 style="margin:12px 0 6px;font-size:15px">${pr.exact?'Part number '+esc(q):'Part numbers starting with '+esc(k)}</h3>
         <table class="aw"><thead><tr><th>Part number</th><th>CAGE</th><th>NSN</th><th>Item</th></tr></thead><tbody>${pr.rows.slice(0,60).map(f=>`<tr><td><a href="#" class="flPn" data-p="${esc(f[1])}" data-c="${esc(f[2])}" data-f="" title="Deep search this part number">🔍 ${esc(f[1])}</a></td><td><a href="#" class="flCage" data-c="${esc(f[2])}">${esc(f[2])}</a></td><td><a href="#" class="flNiin" data-n="${f[3]}">${f[3]}</a></td><td class="flNm" data-n="${f[3]}"></td></tr>`).join('')}</tbody></table>`}
       if(!html)html=`<p>Nothing found for ${esc(q)}. Try the full NSN, the part number as printed, or a 5-character CAGE.</p>`}
-    out.innerHTML=html;flisWire(out);
+    out.innerHTML=html;flisWire(out);pnDecorate(out);
     // Fill in NSN + item name for part-number rows (one chunk each, cached).
     const cells=[...out.querySelectorAll('.flNm')].slice(0,25);
     await Promise.all(cells.map(async td=>{try{const it=await flisItem(td.dataset.n);if(!td.isConnected||!it)return;td.textContent=it.n||'';const a=td.parentNode.querySelector('.flNiin');if(a&&it.f)a.textContent=fmtNsn(it.f+it.niin)}catch{}}));
@@ -1617,6 +1617,17 @@ function pnSrcHtml(sx,sq,pn,cage,from){
   if(sq)return `<p class="small">⏳ Queued. The check opens pages for this P/N and lists only the ones that show it; results show here when it finishes.</p>`;
   if(sx)return `<p class="small">Checked ${esc(sx.d||'')}: no page found that lists this exact P/N. ${btn}</p>`;
   return `<p class="small">Not checked yet. ${btn}</p>`}
+// Best verified page for a P/N: the maker's own page first, then a listing with a price, skipping discontinued ones.
+function pnBest(x){const L=((x&&x.l)||[]).filter(s=>!/discontinu|unavailable|obsolete/i.test(s.note||''));
+  return L.find(s=>/\bmaker\b|manufacturer|\bOEM\b/i.test(s.note||''))||L.find(s=>s.price)||L[0]||null}
+// Part numbers with a verified page open that page directly; a small 🔍 next to them opens BidPilot's deep search.
+async function pnDecorate(root){const S=(await loadSources()).s;if(!root.isConnected)return;
+  root.querySelectorAll('.flPn,.flPnS').forEach(a=>{if(a.dataset.dec)return;a.dataset.dec=1;const b=pnBest(S[lkNorm(a.dataset.p)+'|'+String(a.dataset.c||'').toUpperCase()]);if(!b)return;
+    const d=document.createElement('a');d.href='#';d.className=a.className;for(const k of['p','c','f'])if(a.dataset[k]!=null)d.dataset[k]=a.dataset[k];d.dataset.dec=1;d.textContent='🔍';d.title='BidPilot deep search: all verified sources, other NSNs, DLA buys';
+    a.className='pnGo';a.href=b.u;a.target='_blank';a.rel='noopener';a.title=`Open the product page on ${b.site}${b.price?' ('+b.price+')':''}`;a.textContent=a.dataset.p+' ↗';a.onclick=null;
+    const v=document.createElement('span');v.className='tag t-ok';v.style.marginLeft='4px';v.textContent=b.site;v.title=b.note||'';a.after(' ',d,' ',v)});
+  if(root.id==='flOut'||root.closest?.('#flOut'))flisWire(root);
+  root.querySelectorAll('.flPnS').forEach(a=>{if(a.onclick)return;const nsn=a.closest('[data-nsn]')?.dataset.nsn||'';a.onclick=e=>{e.preventDefault();nsnLookup('');flisPnDeep(a.dataset.p,a.dataset.c,nsn)}})}
 function pnWire(out,pn,cage,from){out.querySelector('.pnChk')?.addEventListener('click',e=>pnQueue(e.currentTarget,pn,cage,from))}
 // After queuing, watch sources-data (GitHub API, not the 5-minute raw cache) until the check publishes this part.
 async function pnPoll(pn,cage,from,before){
@@ -1709,7 +1720,7 @@ async function flisPnDeep(pn,cage,from){
     h+='</div>';
     out.innerHTML=h;flisWire(out);
     out.querySelector('.flBack')?.addEventListener('click',e=>flisShow(e.currentTarget.dataset.n));
-    pnWire(out,pn,cage,from);
+    pnWire(out,pn,cage,from);pnDecorate(out);
     if(!sx&&!sq&&(CFG.lkToken||CFG.token))pnQueue(out.querySelector('.pnChk'),pn,cage,from);   // opening an unchecked part starts its check
     out.querySelectorAll('.flCageR').forEach(a=>a.onclick=e=>{e.preventDefault();cageRfqs(a.dataset.c,a.dataset.n)});
     out.querySelectorAll('.flRfq').forEach(a=>a.onclick=e=>{e.preventDefault();const r=D.rows.find(x=>x[0]===a.dataset.s&&x[1]===a.dataset.n);if(r){closeModal();openDrawer(r)}});
