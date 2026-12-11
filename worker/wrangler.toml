@@ -17,6 +17,7 @@ HOME_WORKSPACE_NAME = "Tier2 Rigging"
 CF_ACCOUNT_ID = "11cdc0918b9ff2df335c859f3d0b7c9d"
 POLICY_AUD = "AUTO"
 ACCESS_POLICY_ID = "AUTO"
+BRAVE_MONTHLY_CAP = "900"   # instant part checks stop at this many Brave searches a month (free credit is about 1,000)
 
 [[d1_databases]]
 binding = "DB"

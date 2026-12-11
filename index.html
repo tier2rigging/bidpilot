@@ -1687,9 +1687,10 @@ async function pnInstant(out,pn,cage,name,from,sx,sq,refresh){
   box.insertAdjacentHTML('afterbegin','<p class="small pnLive">⚡ Checking the web for this exact P/N now…</p>');
   let r=null;try{const x=await api('GET',`pncheck?pn=${encodeURIComponent(pn)}&cage=${encodeURIComponent(cage)}&maker=${encodeURIComponent(name||'')}${refresh?'&refresh=1':''}`);if(x.ok)r=x.json}catch{}
   if(!box.isConnected)return;
+  if(r&&r.limited&&!(r.l||[]).length){box.querySelector('.pnLive')?.remove();box.insertAdjacentHTML('afterbegin',`<p class="small">⚡ Instant checks are used up for this month (${r.used||0} of ${r.cap||900} free searches), so you won't be charged. This part goes to the hourly check instead.</p>`);if(!sx&&!sq&&(CFG.lkToken||CFG.token))pnQueue(box.querySelector('.pnChk'),pn,cage,from);return}
   const on=r&&r.engines&&(r.engines.search||r.engines.mouser);
   if(on){PNI[k]=r;const seen=new Set(),L=[...(r.l||[]),...((sx&&sx.l)||[])].filter(s=>!seen.has(s.u)&&seen.add(s.u));
-    if(L.length){box.innerHTML=pnSrcHtml({...(sx||{}),d:r.d,l:L},sq,pn,cage,from).replace('Pages that were opened','Pages that were checked')+`<div class="small" style="margin-top:4px">⚡ Instant check ${r.cached?'from '+esc(r.d):'just now'} · <a href="#" class="pnRe">check again</a></div>`;pnWire(out,pn,cage,from);pnDecorate(out)}
+    if(L.length){box.innerHTML=pnSrcHtml({...(sx||{}),d:r.d,l:L},sq,pn,cage,from).replace('Pages that were opened','Pages that were checked')+`<div class="small" style="margin-top:4px">⚡ Instant check ${r.cached?'from '+esc(r.d):'just now'}${r.cap?` · ${r.used||0} of ${r.cap} free searches used this month`:''} · <a href="#" class="pnRe">check again</a></div>`;pnWire(out,pn,cage,from);pnDecorate(out)}
     else{box.innerHTML=`<p class="small">⚡ Instant check: no web page found that prints <b>${esc(pn)}</b>${r.looked?` (${r.looked} pages opened)`:''}. <a href="#" class="pnRe">check again</a></p>`+pnSrcHtml(sx,sq,pn,cage,from);pnWire(out,pn,cage,from);
       if(!sx&&!sq&&(CFG.lkToken||CFG.token))pnQueue(box.querySelector('.pnChk'),pn,cage,from)}   // nothing instantly: hand it to the deeper Claude check
     box.querySelector('.pnRe')?.addEventListener('click',e=>{e.preventDefault();pnInstant(out,pn,cage,name,from,sx,sq,true)});return}

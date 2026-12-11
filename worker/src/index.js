@@ -22,6 +22,7 @@ async function ensureSchema(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS crm (workspace TEXT PRIMARY KEY, data TEXT NOT NULL, version INTEGER NOT NULL, updated TEXT NOT NULL, updated_by TEXT)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS settings (email TEXT PRIMARY KEY, data TEXT NOT NULL, updated TEXT NOT NULL)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS ws_settings (workspace TEXT PRIMARY KEY, data TEXT NOT NULL, updated TEXT NOT NULL, updated_by TEXT)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS usage (k TEXT PRIMARY KEY, n INTEGER NOT NULL)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS pn_src (k TEXT PRIMARY KEY, d TEXT NOT NULL, data TEXT NOT NULL)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS audit (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, actor TEXT NOT NULL, action TEXT NOT NULL, detail TEXT)`),
   ]);
@@ -214,6 +215,17 @@ function pnOnPage(html, pn) {
 const NSN_SITES = /(nsncenter|nsnlookup|iso-group|wbparts|nsn-now|govtenders|nationalstocknumber|govplanet|parttarget|nsndepot|aviationpartsinc|nsnsearch|dibbs|sam\.gov|govtribe|highergov|cage\.report|cagecode)/i;
 const siteOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
 const coShort = (n) => String(n || '').replace(/[,.]/g, ' ').replace(/\b(INC|INCORPORATED|LLC|CORP|CORPORATION|CO|COMPANY|LTD|LIMITED|THE|DBA|DIV|DIVISION|OF|USA|US|LP|PLC|GMBH)\b/gi, ' ').replace(/\s+/g, ' ').trim().split(' ').slice(0, 2).join(' ');
+// Hard monthly cap on Brave searches so the free $5 monthly credit (about 1,000 searches) is never exceeded.
+// Each search is counted in D1 before it is sent; at the cap, or if Brave answers 402/429, instant checks stop
+// for the rest of the month and parts go to the hourly Claude check instead. Change BRAVE_MONTHLY_CAP in wrangler.toml.
+const braveKey = () => 'brave:' + now().slice(0, 7);
+async function braveTake(env) {
+  const cap = Number(env.BRAVE_MONTHLY_CAP || 900), k = braveKey();
+  await env.DB.prepare('INSERT OR IGNORE INTO usage (k, n) VALUES (?, 0)').bind(k).run();
+  const r = await env.DB.prepare('UPDATE usage SET n = n + 1 WHERE k = ? AND n < ?').bind(k, cap).run();
+  return r.meta.changes > 0;
+}
+const braveStop = (env) => env.DB.prepare('INSERT INTO usage (k, n) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET n = excluded.n').bind(braveKey(), Number(env.BRAVE_MONTHLY_CAP || 900)).run();
 async function timed(p, ms) { return Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error('timeout')), ms))]); }
 async function pnCheck(env, pn, cage, maker) {
   const out = { d: now().slice(0, 10), l: [], engines: { search: !!env.BRAVE_API_KEY, mouser: !!env.MOUSER_API_KEY }, looked: 0 };
@@ -230,7 +242,9 @@ async function pnCheck(env, pn, cage, maker) {
     const qs = [`"${pn}"${co ? ` "${co}"` : ''}`, `"${pn}"`], seen = new Set(), cands = [];
     for (const q of qs) {
       if (cands.length >= 8) break;
+      if (!(await braveTake(env))) { out.limited = true; break; }
       const r = await timed(fetch(`https://api.search.brave.com/res/v1/web/search?count=15&q=${encodeURIComponent(q)}`, { headers: { Accept: 'application/json', 'X-Subscription-Token': env.BRAVE_API_KEY } }), 8000);
+      if (r.status === 402 || r.status === 429) { await braveStop(env); out.limited = true; break; }
       const j = await r.json();
       for (const x of (j.web && j.web.results) || []) { const s = siteOf(x.url); if (!s || NSN_SITES.test(s) || seen.has(x.url)) continue; seen.add(x.url); cands.push(x); if (cands.length >= 8) break; }
     }
@@ -275,7 +289,9 @@ export default {
         const k = pnNorm(pn) + '|' + cage;
         if (!url.searchParams.get('refresh')) { const row = await db.prepare('SELECT d, data FROM pn_src WHERE k = ?').bind(k).first(); if (row && (Date.now() - new Date(row.d)) / 864e5 < 30) return json({ ...JSON.parse(row.data), cached: true }); }
         const res = await pnCheck(env, pn, cage, maker);
-        if (res.engines.search || res.engines.mouser) await db.prepare('INSERT INTO pn_src (k, d, data) VALUES (?,?,?) ON CONFLICT(k) DO UPDATE SET d = excluded.d, data = excluded.data').bind(k, res.d, JSON.stringify(res)).run();
+        const u = await db.prepare('SELECT n FROM usage WHERE k = ?').bind(braveKey()).first();
+        res.used = u ? u.n : 0; res.cap = Number(env.BRAVE_MONTHLY_CAP || 900);
+        if ((res.engines.search || res.engines.mouser) && !res.limited) await db.prepare('INSERT INTO pn_src (k, d, data) VALUES (?,?,?) ON CONFLICT(k) DO UPDATE SET d = excluded.d, data = excluded.data').bind(k, res.d, JSON.stringify(res)).run();
         return json(res);
       }
 
