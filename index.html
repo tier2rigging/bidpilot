@@ -1672,7 +1672,9 @@ function pnSrcHtml(sx,sq,pn,cage,from){
   return `<p class="small">Not checked yet. ${btn}</p>`}
 // When the "maker" is itself a catalog house, its part number IS its catalog number: link straight to the product.
 const PN_DIRECT=[[/MCMASTER/i,'39428','mcmaster.com',pn=>`https://www.mcmaster.com/${encodeURIComponent(pn)}/`],[/\bGRAINGER\b/i,'','grainger.com',pn=>`https://www.grainger.com/product/${encodeURIComponent(pn)}`]];
-function pnDirect(pn,cage,name){const d=PN_DIRECT.find(([re,c])=>(c&&c===String(cage||'').toUpperCase())||re.test(name||''));
+function pnDirect(pn,cage,name){let d=PN_DIRECT.find(([re,c])=>(c&&c===String(cage||'').toUpperCase())||re.test(name||''));
+  // McMaster catalog numbers (e.g. 6251K225, 65145K67) are often cataloged under the real maker's CAGE.
+  if(!d&&/^\d{4,5}[A-Z]\d{1,4}$/.test(String(pn).trim().toUpperCase())){const m=PN_DIRECT[0];return{u:m[3](String(pn).trim()),site:m[2],how:'direct',price:'',note:'This part number is in McMaster-Carr catalog-number format, so this should be its product page (check it matches)'}}
   return d?{u:d[3](String(pn).trim()),site:d[2],how:'direct',price:'',note:`The maker is ${d[2]}: its part number is its catalog number, so this is the product page`}:null}
 // Best verified page for a P/N: the maker's own page first, then a listing with a price, skipping discontinued ones.
 function pnBest(x){const L=((x&&x.l)||[]).filter(s=>!/discontinu|unavailable|obsolete/i.test(s.note||''));
@@ -1698,7 +1700,7 @@ async function pnInstant(out,pn,cage,name,from,sx,sq,refresh,item){
   if(on){PNI[k]=r;const seen=new Set(),L=[...(r.l||[]),...((sx&&sx.l)||[])].filter(s=>!seen.has(s.u)&&seen.add(s.u));
     const dr=pnDirect(pn,cage,name);if(dr&&!L.some(s=>s.how==='direct'))L.unshift(dr);
     if(L.length){box.innerHTML=pnSrcHtml({...(sx||{}),d:r.d,l:L},sq,pn,cage,from).replace('Pages that were opened','Pages that were checked')+`<div class="small" style="margin-top:4px">⚡ Instant check ${r.cached?'from '+esc(r.d):'just now'}${r.cap?` · ${r.used||0} of ${r.cap} free searches used this month`:''} · <a href="#" class="pnRe">check again</a></div>`;pnWire(out,pn,cage,from);pnDecorate(out)}
-    else{box.innerHTML=`<p class="small">⚡ Instant check: no web page found that prints <b>${esc(pn)}</b>${r.looked?` (${r.looked} pages opened)`:''}. <a href="#" class="pnRe">check again</a></p>`+pnSrcHtml(sx,sq,pn,cage,from);pnWire(out,pn,cage,from);
+    else{box.innerHTML=`<p class="small">⚡ No online seller found for <b>${esc(pn)}</b>${r.looked?` (${r.looked} pages opened)`:''}. Many OEM and military parts are not sold online: use <b>✉ Request a quote</b> above to ask the maker. <a href="#" class="pnRe">check again</a></p>`+pnSrcHtml(sx,sq,pn,cage,from);pnWire(out,pn,cage,from);
       if(!sx&&!sq&&(CFG.lkToken||CFG.token))pnQueue(box.querySelector('.pnChk'),pn,cage,from)}   // nothing instantly: hand it to the deeper Claude check
     box.querySelector('.pnRe')?.addEventListener('click',e=>{e.preventDefault();pnInstant(out,pn,cage,name,from,sx,sq,true,item)});return}
   box.querySelector('.pnLive')?.remove();
@@ -1754,6 +1756,8 @@ async function flisPnDeep(pn,cage,from){
     const crs=(cidx&&cidx[cage])||[],crO=crs.filter(e=>e[10]==='O').length;
     const sim=stem?(await flisPrefix(stem,40,k)):[];
     sim.sort((a,b)=>(b[2]===cage)-(a[2]===cage));
+    const qEmail=(sup&&sup.email)||ct.e||'';
+    const qMail=qEmail?`mailto:${encodeURIComponent(qEmail)}?subject=${encodeURIComponent(`Quote request: P/N ${pn}${from?' (NSN '+fmtNsn(from)+')':''}`)}&body=${encodeURIComponent(`Hello,\n\nPlease quote price, lead time and minimum order for:\n\nPart number: ${pn}\nManufacturer: ${name}${cage?' (CAGE '+cage+')':''}\n${from?'NSN: '+fmtNsn(from)+'\n':''}Quantity: \n\nWe need the exact manufacturer part with traceability (certificate of conformance or invoice showing the manufacturer).\n\nThank you,\n`)}`:'';
     const contact=[sup&&sup.email?`<a href="mailto:${esc(sup.email)}">${esc(sup.email)}</a> <span class="tag t-ok">your supplier</span>`:ct.e?`<a href="mailto:${esc(ct.e)}">${esc(ct.e)}</a>`:'',(sup&&sup.phone)||ct.p?esc((sup&&sup.phone)||ct.p):'',web?`<a target="_blank" rel="noopener" href="${esc(/^https?:/.test(web)?web:'https://'+web)}">${esc(pnHost(web))}</a>`:''].filter(Boolean).join(' · ');
     const [SRC]=await Promise.all([loadSources()]);const sx=SRC.s[lkNorm(pn)+'|'+cage],sq=(SRC.q||[]).some(x=>lkNorm(x.pn)===lkNorm(pn)&&x.cage===cage);
     let h=`<div class="flisBox">
@@ -1761,6 +1765,7 @@ async function flisPnDeep(pn,cage,from){
       <h3 style="margin:0;font-size:17px">🔍 P/N ${esc(pn)}</h3>
       <div class="small">${cage?`Maker CAGE <b>${esc(cage)}</b>${name?' · '+esc(name):''}${co?' · '+esc([co.city,co.state,co.ctry].filter(Boolean).join(', ')):''}${co&&co.st&&co.st!=='A'?` · <span class="tag t-warn">CAGE status ${esc(co.st)}</span>`:''}`:''}</div>
       ${contact?`<div class="small" style="margin-top:2px">${contact}</div>`:''}
+      ${qMail?`<a class="btn" href="${esc(qMail)}" style="font-size:12px;padding:4px 8px;margin-top:6px;display:inline-block">✉ Request a quote from ${esc(coShort(name)||'the maker')}</a>`:''}
       <div class="flTiles">
         <div class="flT"><div class="small">NSNs with this P/N</div><b>${rows.length?new Set(rows.map(f=>f[3])).size:0}</b></div>
         <div class="flT"><div class="small">Sources cataloged</div><b>${srcs.length}</b></div>
