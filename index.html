@@ -1662,7 +1662,7 @@ function pnLinks(pn,cage,name,fsc,web){
   if(cage)L.push([`CAGE ${cage} record`,cageUrl(cage),'cage.dla.mil: address, status, parent company']);
   return L.map(([t,h,ti])=>`<a class="btn" target="_blank" rel="noopener" href="${esc(h)}"${ti?` title="${esc(ti)}"`:''} style="font-size:12px;padding:4px 8px">${esc(t)} ↗</a>`).join('')}
 // Verified part sources: pages a weekday Claude check opened and saw the exact P/N on (ingest/SOURCES.md, sources-data branch).
-let SRC_P=null;const PN_NAME={};
+let SRC_P=null;const PN_NAME={},PN_OTHERS={};
 function loadSources(force){if(!SRC_P||force)SRC_P=fetch((CFG.sourcesBase||'https://raw.githubusercontent.com/tier2rigging/bidpilot/sources-data/')+'sources.json?t='+(force?Date.now():(D.updated||'').slice(0,13)),{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({})).then(j=>({s:j.s||{},q:j.q||[]}));return SRC_P}
 function pnSrcHtml(sx,sq,pn,cage,from){
   const dr=pnDirect(pn,cage,PN_NAME[pn+'|'+cage]);if(dr&&!((sx&&sx.l)||[]).some(s=>s.how==='direct'))sx={...(sx||{}),l:[dr,...((sx&&sx.l)||[])]};
@@ -1695,7 +1695,7 @@ const PNI={};
 async function pnInstant(out,pn,cage,name,from,sx,sq,refresh,item){
   const box=out.querySelector('.pnSrc');if(!box)return;const k=lkNorm(pn)+'|'+cage;
   box.insertAdjacentHTML('afterbegin','<p class="small pnLive">⚡ Checking the web for this exact P/N now…</p>');
-  let r=null;try{const x=await api('GET',`pncheck?pn=${encodeURIComponent(pn)}&cage=${encodeURIComponent(cage)}&maker=${encodeURIComponent(name||'')}&item=${encodeURIComponent(item||'')}&nsn=${encodeURIComponent(from||'')}${refresh?'&refresh=1':''}`);if(x.ok)r=x.json}catch{}
+  let r=null;try{const x=await api('GET',`pncheck?pn=${encodeURIComponent(pn)}&cage=${encodeURIComponent(cage)}&maker=${encodeURIComponent(name||'')}&item=${encodeURIComponent(item||'')}&nsn=${encodeURIComponent(from||'')}&others=${encodeURIComponent((PN_OTHERS[pn+'|'+cage]||[]).join('|'))}${refresh?'&refresh=1':''}`);if(x.ok)r=x.json}catch{}
   if(!box.isConnected)return;
   if(r&&r.limited&&!(r.l||[]).length){box.querySelector('.pnLive')?.remove();box.insertAdjacentHTML('afterbegin',`<p class="small">⚡ Instant checks are used up for this month (${r.used||0} of ${r.cap||900} free searches), so you won't be charged. This part goes to the hourly check instead.</p>`);if(!sx&&!sq&&(CFG.lkToken||CFG.token))pnQueue(box.querySelector('.pnChk'),pn,cage,from);return}
   if(r&&r.spec){box.querySelector('.pnLive')?.remove();box.insertAdjacentHTML('afterbegin','<p class="small">This is a military or industry spec number, not a maker part number, so it is not searched. Use the maker part numbers listed with it.</p>');return}
@@ -1805,6 +1805,7 @@ async function flisPnDeep(pn,cage,from){
     out.innerHTML=h;flisWire(out);
     out.querySelector('.flBack')?.addEventListener('click',e=>flisShow(e.currentTarget.dataset.n));
     pnWire(out,pn,cage,from);pnDecorate(out);
+    PN_OTHERS[pn+'|'+cage]=srcs.filter(s=>s.cage!==cage&&[...s.pns].some(p=>lkNorm(p)===lkNorm(pn))).map(s=>s.name||'').filter(Boolean).slice(0,6);
     const itemName=(items.find(it=>(it.f||'')+it.niin===from)||items[0]||{}).n||'';
     if(SERVER)pnInstant(out,pn,cage,name,from,sx,sq,false,itemName);   // instant web check through the BidPilot API
     else if(!sx&&!sq&&(CFG.lkToken||CFG.token))pnQueue(out.querySelector('.pnChk'),pn,cage,from);   // no API: queue the Claude check

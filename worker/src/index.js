@@ -229,7 +229,7 @@ const braveStop = (env) => env.DB.prepare('INSERT INTO usage (k, n) VALUES (?, ?
 async function timed(p, ms) { return Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error('timeout')), ms))]); }
 // A match must be about the same product from the same maker: the exact P/N, plus a maker brand word, plus a word
 // from the catalog item name, on the same page. Pages that print the item's NSN are NSN resellers and are skipped.
-const GENERIC = new Set('INC INCORPORATED LLC CORP CORPORATION CO COMPANY LTD LIMITED THE DBA DIV DIVISION OF USA US LP PLC GMBH GROUP INTERNATIONAL INDUSTRIES INDUSTRIAL MANUFACTURING MFG PRODUCTS SYSTEMS TECHNOLOGIES TECHNOLOGY ENTERPRISES HOLDINGS AMERICA AMERICAN NORTH SOUTH EAST WEST SUPPLY SUPPLIES SERVICES SALES DISTRIBUTION SAFETY SPECIALTY GLOBAL NATIONAL UNITED GENERAL ENGINEERING ENGINEERED A AND POWER MOTORS MOTOR DEFENSE ELECTRIC ELECTRICAL ELECTRONICS PLASTICS COMPONENTS AUTOMOTIVE SERVICE CHAIN JET MARINE THERMAL'.split(' '));
+const GENERIC = new Set('INC INCORPORATED LLC CORP CORPORATION CO COMPANY LTD LIMITED THE DBA DIV DIVISION OF USA US LP PLC GMBH GROUP INTERNATIONAL INDUSTRIES INDUSTRIAL MANUFACTURING MFG PRODUCTS SYSTEMS TECHNOLOGIES TECHNOLOGY ENTERPRISES HOLDINGS AMERICA AMERICAN NORTH SOUTH EAST WEST SUPPLY SUPPLIES SERVICES SALES DISTRIBUTION SAFETY SPECIALTY GLOBAL NATIONAL UNITED GENERAL ENGINEERING ENGINEERED A AND TRADING POWER MOTORS MOTOR DEFENSE ELECTRIC ELECTRICAL ELECTRONICS PLASTICS COMPONENTS AUTOMOTIVE SERVICE CHAIN JET MARINE THERMAL'.split(' '));
 function brandWords(maker) {
   const parts = String(maker || '').toUpperCase().split(/\b(?:DBA|DIV|DIVISION|D\/B\/A)\b/), out = new Set();
   for (const p of parts) { const w = p.replace(/[^A-Z0-9& ]/g, ' ').split(/\s+/).filter((x) => x.length >= 3 && !GENERIC.has(x)); for (const x of w.slice(0, 2)) out.add(x); }
@@ -241,9 +241,9 @@ function itemWords(item) {
 }
 const hasWord = (text, words) => words.filter((w) => new RegExp(`\\b${w.replace(/[^A-Z0-9]/g, '')}`, 'i').test(text));
 const isSpec = (pn, cage) => /^(MIL|MS|AN|NAS|A-A|AA|FED|SAE|ASTM|ANSI|DOD|QQ|JAN|NSN)[-\s]?\d/i.test(String(pn).trim()) || /^(81349|81348|80204|81343|81346|96906|88044)$/.test(cage);
-async function pnCheck(env, pn, cage, maker, item, nsn) {
+async function pnCheck(env, pn, cage, maker, item, nsn, others) {
   if (isSpec(pn, cage)) return { d: now().slice(0, 10), l: [], spec: true, engines: { search: !!env.BRAVE_API_KEY, mouser: !!env.MOUSER_API_KEY }, looked: 0 };
-  const IW = itemWords(item), BW = brandWords(maker).filter((w) => !IW.some((i) => w.startsWith(i) || i.startsWith(w))), niin = /^\d{13}$/.test(nsn || '') ? nsn.slice(4) : '';
+  const IW = itemWords(item), BW = [...new Set([maker, ...String(others || '').split('|')].flatMap(brandWords))].filter((w) => !IW.some((i) => w.startsWith(i) || i.startsWith(w))), niin = /^\d{13}$/.test(nsn || '') ? nsn.slice(4) : '';
   const niinRe = niin ? new RegExp(`${niin.slice(0, 2)}[-\\s]?${niin.slice(2, 5)}[-\\s]?${niin.slice(5)}`) : null;
   // Tested on 20 real parts (Dec 2026): requiring the maker brand in the page title or the site's domain beat
   // "brand anywhere + item word": cross-reference and wrong-product pages mention the maker only in passing.
@@ -260,7 +260,9 @@ async function pnCheck(env, pn, cage, maker, item, nsn) {
   })().catch(() => {}));
   if (env.BRAVE_API_KEY) jobs.push((async () => {
     const qpn = String(pn).trim().replace(/\s*([-\/])\s*/g, '$1');   // "FTH-5A-RT -C" is printed "FTH-5A-RT-C"
-    const qs = [`"${qpn}"${co ? ` "${co}"` : ''}`, `"${qpn}"`], seen = new Set(), cands = [];
+    // Sellers often print the P/N with a different separator (NG318B-10 vs NG318B/10): search that spelling too.
+    const alt = /[-\/]/.test(qpn) ? qpn.replace(/[-\/](?=[^-\/]*$)/, (m) => (m === '-' ? '/' : '-')) : '';
+    const qs = [`"${qpn}"${co ? ` "${co}"` : ''}`, `"${qpn}"`, ...(alt ? [`"${alt}"`] : [])], seen = new Set(), cands = [];
     for (const q of qs) {
       if (cands.length >= 12) break;
       if (!(await braveTake(env))) { out.limited = true; break; }
@@ -310,13 +312,14 @@ export default {
       if (path === 'pncheck' && request.method === 'GET') {
         const pn = (url.searchParams.get('pn') || '').slice(0, 60), cage = (url.searchParams.get('cage') || '').toUpperCase().slice(0, 5), maker = (url.searchParams.get('maker') || '').slice(0, 120);
         if (pnNorm(pn).length < 3) return err(400, 'bad_request', 'Part number too short.');
-        const k = 'v3:' + pnNorm(pn) + '|' + cage;   // v2: stricter matching (old v1 cache entries are ignored)
+        const k = 'v4:' + pnNorm(pn) + '|' + cage;   // v2: stricter matching (old v1 cache entries are ignored)
         const item = (url.searchParams.get('item') || '').slice(0, 80), nsn = (url.searchParams.get('nsn') || '').replace(/\D/g, '').slice(0, 13);
         if (!url.searchParams.get('refresh')) { const row = await db.prepare('SELECT d, data FROM pn_src WHERE k = ?').bind(k).first(); if (row && (Date.now() - new Date(row.d)) / 864e5 < 30) return json({ ...JSON.parse(row.data), cached: true }); }
-        const res = await pnCheck(env, pn, cage, maker, item, nsn);
+        const others = (url.searchParams.get('others') || '').slice(0, 400);   // other makers cataloged with the same P/N
+        const res = await pnCheck(env, pn, cage, maker, item, nsn, others);
         const u = await db.prepare('SELECT n FROM usage WHERE k = ?').bind(braveKey()).first();
         res.used = u ? u.n : 0; res.cap = Number(env.BRAVE_MONTHLY_CAP || 900);
-        await db.prepare("DELETE FROM pn_src WHERE k NOT LIKE 'v3:%'").run();
+        await db.prepare("DELETE FROM pn_src WHERE k NOT LIKE 'v4:%'").run();
         if ((res.engines.search || res.engines.mouser) && !res.limited) await db.prepare('INSERT INTO pn_src (k, d, data) VALUES (?,?,?) ON CONFLICT(k) DO UPDATE SET d = excluded.d, data = excluded.data').bind(k, res.d, JSON.stringify(res)).run();
         return json(res);
       }
