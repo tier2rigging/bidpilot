@@ -1700,7 +1700,7 @@ async function pnInstant(out,pn,cage,name,from,sx,sq,refresh,item){
   if(on){PNI[k]=r;const seen=new Set(),L=[...(r.l||[]),...((sx&&sx.l)||[])].filter(s=>!seen.has(s.u)&&seen.add(s.u));
     const dr=pnDirect(pn,cage,name);if(dr&&!L.some(s=>s.how==='direct'))L.unshift(dr);
     if(L.length){box.innerHTML=pnSrcHtml({...(sx||{}),d:r.d,l:L},sq,pn,cage,from).replace('Pages that were opened','Pages that were checked')+`<div class="small" style="margin-top:4px">⚡ Instant check ${r.cached?'from '+esc(r.d):'just now'}${r.cap?` · ${r.used||0} of ${r.cap} free searches used this month`:''} · <a href="#" class="pnRe">check again</a></div>`;pnWire(out,pn,cage,from);pnDecorate(out)}
-    else{box.innerHTML=`<p class="small">⚡ No online seller found for <b>${esc(pn)}</b>${r.looked?` (${r.looked} pages opened)`:''}. Many OEM and military parts are not sold online: use <b>✉ Request a quote</b> above to ask the maker. <a href="#" class="pnRe">check again</a></p>`+pnSrcHtml(sx,sq,pn,cage,from);pnWire(out,pn,cage,from);
+    else{box.innerHTML=`<p class="small">⚡ No online seller found for <b>${esc(pn)}</b>${r.looked?` (${r.looked} pages opened)`:''}. Many OEM and military parts are not sold online${out.querySelector('.pnQuote')?': use <b>✉ Request a quote</b> above to ask the maker':', so ask the maker for a quote (no email on file yet: add one in Suppliers)'}. <a href="#" class="pnRe">check again</a></p>`+pnSrcHtml(sx,sq,pn,cage,from);pnWire(out,pn,cage,from);
       if(!sx&&!sq&&(CFG.lkToken||CFG.token))pnQueue(box.querySelector('.pnChk'),pn,cage,from)}   // nothing instantly: hand it to the deeper Claude check
     box.querySelector('.pnRe')?.addEventListener('click',e=>{e.preventDefault();pnInstant(out,pn,cage,name,from,sx,sq,true,item)});return}
   box.querySelector('.pnLive')?.remove();
@@ -1765,7 +1765,7 @@ async function flisPnDeep(pn,cage,from){
       <h3 style="margin:0;font-size:17px">🔍 P/N ${esc(pn)}</h3>
       <div class="small">${cage?`Maker CAGE <b>${esc(cage)}</b>${name?' · '+esc(name):''}${co?' · '+esc([co.city,co.state,co.ctry].filter(Boolean).join(', ')):''}${co&&co.st&&co.st!=='A'?` · <span class="tag t-warn">CAGE status ${esc(co.st)}</span>`:''}`:''}</div>
       ${contact?`<div class="small" style="margin-top:2px">${contact}</div>`:''}
-      ${qMail?`<a class="btn" href="${esc(qMail)}" style="font-size:12px;padding:4px 8px;margin-top:6px;display:inline-block">✉ Request a quote from ${esc(coShort(name)||'the maker')}</a>`:''}
+      ${qMail?`<a class="btn pnQuote" href="${esc(qMail)}" style="font-size:12px;padding:4px 8px;margin-top:6px;display:inline-block">✉ Request a quote from ${esc(coShort(name)||'the maker')}</a>`:''}
       <div class="flTiles">
         <div class="flT"><div class="small">NSNs with this P/N</div><b>${rows.length?new Set(rows.map(f=>f[3])).size:0}</b></div>
         <div class="flT"><div class="small">Sources cataloged</div><b>${srcs.length}</b></div>
