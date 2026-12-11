@@ -446,7 +446,7 @@ tbody tr:hover td{background:var(--hov)!important}
 <script src="data/ppi.js"></script>
 <script src="data/reqcodes.js"></script>
 <script src="rfqreader.js"></script>
-<script src="picks-core.js?v=20261211a"></script>
+<script src="picks-core.js?v=20261211b"></script>
 <script src="bids.js?v=20261211a"></script>
 <script>
 const D = window.RFQ_DATA || {rows:[]}, FSC = window.FSC_NAMES || {}, AS_SUM=(window.AWARD_SUMMARY||{}).n||{};
@@ -2350,7 +2350,9 @@ const {PK_DEF,codesOf,pkCompile,inCodes}=window.BP_PICKS,pkUpgrade=window.BP_PIC
 const pkR=()=>Object.assign({},PK_DEF,pkUpgrade(CFG.picks)||{});
 const fsgName=g=>{const n=Object.entries(FSC).filter(([c])=>c.startsWith(g));return n.length?`group ${g}xx (${n.length} FSCs, e.g. ${n.slice(0,2).map(([,v])=>v.toLowerCase().slice(0,26)).join('; ')})`:`group ${g}xx`};
 const codeName=c=>c.length===2?fsgName(c):(FSC[c]||'').toLowerCase();
-const pickOf=window.BP_PICKS.makePickOf({lastAw,histRead,daysLeft,openAmsc,secOf,asWonLast,myHist:r=>window.BP_BIDS?BP_BIDS.myHist(r):null});
+// Maker-direct lines come from the daily job (data/picks.json "direct"): approved makers that won this NSN from DLA themselves.
+const pkDirectLast=r=>{const d=(typeof PK_DIRECT!=='undefined'&&PK_DIRECT[key(r)]);return d?d.reduce((m,x)=>(x[2]||'')>m?x[2]:m,''):null};
+const pickOf=window.BP_PICKS.makePickOf({lastAw,histRead,daysLeft,openAmsc,secOf,asWonLast,directLast:pkDirectLast,myHist:r=>window.BP_BIDS?BP_BIDS.myHist(r):null});
 let PK=[],PK_N=25;
 const pkFav=r=>!!((CRM.picks||{})[key(r)]||{}).fav;
 const pkClosed=r=>!r[17]&&!D.rows.some(x=>x[0]===r[0]&&x[1]===r[1])&&daysLeft(r[8])!=null&&daysLeft(r[8])<0?1:0;
@@ -2372,6 +2374,7 @@ function pkRulesForm(){
   <label>Items</label>${sel('pkSrc',[['zpn','COTS, or non-COTS with an approved part to buy'],['z','COTS only (AMSC Z)']],R.src)}
   <label>Set-asides I can bid</label><div class="sachk" id="pkSa">${Object.entries(SA).map(([c,n])=>`<label><input type="checkbox" value="${c}"${R.sa.includes(c)?' checked':''}> ${n}</label>`).join('')}</div>
   <label>Not bought by DLA in</label>${sel('pkYrs',[['never','Never bought'],['1','1+ years, or never'],['2','2+ years, or never'],['3','3+ years, or never'],['0','Any (ignore history)']],R.yrs)}
+  <label>Maker sells to DLA direct</label>${sel('pkDir',[['any','Hide (an approved maker won this NSN itself)'],['5','Hide only if it won it in the last 5 years'],['','Show them']],R.noDirect===true?'any':R.noDirect||'')}
   <label>RFQ type</label>${sel('pkType',[['','Any'],['fast','Fast or auto-evaluation only']],R.type)}
   <div class="row2"><div><label>Qty min</label><input id="pkQmin" type="number" min="0" value="${esc(R.qmin)}"></div><div><label>Qty max</label><input id="pkQmax" type="number" min="0" value="${esc(R.qmax)}"></div></div>
   <div class="row2"><div><label>Min days left</label><input id="pkDays" type="number" min="0" value="${esc(R.minDays)}"></div><div><label>Min score</label><input id="pkMin" type="number" min="0" value="${esc(R.minScore)}"></div></div>
@@ -2384,7 +2387,7 @@ function pkRulesForm(){
   $('#pkSkip').oninput=upd;$('#pkKeep').oninput=upd;
   $('#pkSave').onclick=()=>{CFG.picks={fsc:$('#pkFsc').value.trim(),skip:$('#pkSkip').value.trim(),keep:$('#pkKeep').value.trim(),words:$('#pkWords').value.trim(),src:$('#pkSrc').value,
     sa:[...document.querySelectorAll('#pkSa input:checked')].map(i=>i.value),yrs:$('#pkYrs').value,type:$('#pkType').value,qmin:$('#pkQmin').value,qmax:$('#pkQmax').value,
-    v:PK_DEF.v,minDays:+$('#pkDays').value||0,minScore:+$('#pkMin').value||0,pd:$('#pkPd').checked,noDwg:$('#pkDwg').checked,noSec:$('#pkSec').checked,noCsi:$('#pkCsi').checked};
+    v:PK_DEF.v,noDirect:$('#pkDir').value,minDays:+$('#pkDays').value||0,minScore:+$('#pkMin').value||0,pd:$('#pkPd').checked,noDwg:$('#pkDwg').checked,noSec:$('#pkSec').checked,noCsi:$('#pkCsi').checked};
     pkSaveCfg();PK_N=25;renderPicks();toast('Pick rules saved.')};
   $('#pkDef').onclick=()=>{if(!confirm('Put every pick rule back to the defaults?'))return;CFG.picks=null;pkSaveCfg();pkRulesForm();renderPicks()};
 }

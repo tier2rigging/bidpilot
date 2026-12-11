@@ -1,11 +1,12 @@
 // BidPilot pick rules: shared by the Picks tab (index.html) and the morning picks job (ingest/picks.mjs),
 // so the website and the email always agree on what counts as a pick.
 (function(root){
-const PK_DEF={fsc:'',skip:'53, 65, 15, 16, 17, 2840, 2915, 2925, 2935, 2945, 2995',keep:'1670, 5330, 5331, 5340',v:2,
+const PK_DEF={fsc:'',skip:'53, 65, 15, 16, 17, 2840, 2915, 2925, 2935, 2945, 2995',keep:'1670, 5330, 5331, 5340',v:3,noDirect:'any',
   src:'zpn',sa:['N','Y'],yrs:'1',pd:true,minDays:0,type:'',noDwg:true,noSec:true,noCsi:true,qmin:'',qmax:'',words:'AIRCRAFT, HELICOPTER, AIRFRAME',minScore:45};
 // Rules saved before v2 skipped only the fastener FSCs. v2 skips all of group 53 (nuts, bolts, hardware)
 // but still keeps gaskets (5330), O-rings (5331) and straps (5340). Upgrade old saved rules once.
-function pkUpgrade(S){if(!S||S.v>=2)return S;const o={...S,v:2},sk=codesOf(o.skip),kp=codesOf(o.keep);
+// v3 adds "hide RFQs where an approved maker sells to DLA direct" (on by default, Tier 2026-12-11).
+function pkUpgrade(S){if(!S||S.v>=3)return S;const o={...S,v:3};o.noDirect='any';if((S.v||0)>=2)return o;const sk=codesOf(o.skip),kp=codesOf(o.keep);
   if(o.skip!=null&&!sk.includes('53'))o.skip=(o.skip?o.skip+', ':'')+'53';
   if(o.keep!=null)for(const c of ['5330','5331'])if(!kp.includes(c))o.keep=(o.keep?o.keep+', ':'')+c;
   return o}
@@ -13,7 +14,8 @@ const codesOf=t=>String(t||'').split(/[^0-9]+/).filter(c=>c.length===2||c.length
 function pkCompile(R){return{...R,fscL:codesOf(R.fsc),skipL:codesOf(R.skip),keepL:codesOf(R.keep),wordsL:String(R.words||'').split(',').map(w=>w.trim().toUpperCase()).filter(Boolean),qmin:R.qmin===''?null:+R.qmin,qmax:R.qmax===''?null:+R.qmax}}
 const inCodes=(L,f)=>L.some(c=>c===f||(c.length===2&&f.startsWith(c)));
 // ctx gives the data helpers: lastAw, histRead, daysLeft, openAmsc, secOf, asWonLast; optional myHist (your won/lost record)
-function makePickOf(ctx){const{lastAw,histRead,daysLeft,openAmsc,secOf,asWonLast}=ctx,myHist=ctx.myHist||(()=>null);
+// and directLast (date an approved-source maker on the RFQ last won this NSN from DLA itself, so it sells direct; null if never)
+function makePickOf(ctx){const{lastAw,histRead,daysLeft,openAmsc,secOf,asWonLast}=ctx,myHist=ctx.myHist||(()=>null),directLast=ctx.directLast||(()=>null);
 return function pickOf(r,R){
   const f=r[3]||'',keep=inCodes(R.keepL,f);
   if(R.fscL.length&&!keep&&!inCodes(R.fscL,f))return null;
@@ -30,6 +32,8 @@ return function pickOf(r,R){
   if(R.type==='fast'&&!['F','P'].includes(r[11]))return null;
   if(R.noDwg&&r[18]==='D')return null;
   if(R.noSec&&secOf(r).some(c=>c==='RD004'||c==='RQ032'))return null;
+  // noDirect: '' = show them, 'any' = hide if the maker ever won this NSN, '5' = hide if it won it in the last 5 years
+  if(R.noDirect){const dl=directLast(r);if(dl!=null&&(R.noDirect==='any'||(dl&&-daysLeft(dl)/365<+R.noDirect)))return null}
   if(R.qmin!=null&&(r[5]||0)<R.qmin)return null;
   if(R.qmax!=null&&(r[5]||0)>R.qmax)return null;
   const la=lastAw(r),age=la?-daysLeft(la.date)/365:null;

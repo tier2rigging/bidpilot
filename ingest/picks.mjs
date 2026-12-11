@@ -46,19 +46,6 @@ const histRead = (r) => !!(HS[r[1]] || AS[r[1]]);
 const openAmsc = (a) => !a || a === 'G' || a === 'Z';
 const secOf = (r) => { const v = REQC[r[0]]; return (v ? v.split(',') : []).filter((c) => SEC.has(c)); };
 const asWonLast = (r) => { const x = lastAw(r); return !!(x && (r[15] || []).some((a) => a[0] === x.cage)); };
-const pickOf = makePickOf({ lastAw, histRead, daysLeft, openAmsc, secOf, asWonLast });
-
-let saved = {};
-try { saved = JSON.parse(fs.readFileSync('data/pick-rules.json', 'utf8')); } catch {}
-const R = pkCompile({ ...PK_DEF, ...pkUpgrade(saved) });
-
-const seen = new Set(), rows = [];
-for (const r of [...D.rows, ...PD.rows]) {
-  const k = key(r); if (seen.has(k)) continue; seen.add(k);
-  const x = pickOf(r, R); if (!x) continue;
-  const la = lastAw(r);
-  rows.push([k, x.sc, r[1], r[4], r[3], r[5], r[6], r[8], r[17] || '', [...new Set((r[15] || []).map((a) => a[0]))], la && la.unit > 0 ? la.unit : null, x.why]);
-}
 // Makers that sell to DLA themselves: an approved-source CAGE that has won this NSN before
 // (RFQ procurement history + collected DIBBS awards). Live bids aren't public, so wins are what we can see.
 const HC = new Map(), AC = new Map();
@@ -72,9 +59,27 @@ function directWins(nsn, cages) {
   for (const a of winFile('awards', f, 'AW_LOAD(')) if (a[8] === nsn) { const id = a[0] + '|' + a[1]; if (seenC.has(id)) continue; seenC.add(id); add(String(a[4]).toUpperCase(), a[6], a[15]); }
   return [...w.values()];
 }
+// Checked for every line that could be a pick (open sourcing + approved makers), so the website can hide them too
+// even when its saved rules differ from this job's.
 const direct = {};
-for (const r of rows) { const d = directWins(r[2], r[9]); if (d.length) direct[r[0]] = d; }
+{ const seenD = new Set();
+  for (const r of [...D.rows, ...PD.rows]) { const k = key(r); if (seenD.has(k)) continue; seenD.add(k);
+    if (!openAmsc(r[10]) || !(r[15] || []).length) continue;
+    const d = directWins(r[1], [...new Set(r[15].map((a) => String(a[0]).toUpperCase()))]); if (d.length) direct[k] = d; } }
+const directLast = (r) => { const d = direct[key(r)]; return d ? d.reduce((m, x) => ((x[2] || '') > m ? x[2] : m), '') : null; };
+const pickOf = makePickOf({ lastAw, histRead, daysLeft, openAmsc, secOf, asWonLast, directLast });
 
+let saved = {};
+try { saved = JSON.parse(fs.readFileSync('data/pick-rules.json', 'utf8')); } catch {}
+const R = pkCompile({ ...PK_DEF, ...pkUpgrade(saved) });
+
+const seen = new Set(), rows = [], byKey = new Map();
+for (const r of [...D.rows, ...PD.rows]) {
+  const k = key(r); if (seen.has(k)) continue; seen.add(k); byKey.set(k, r);
+  const x = pickOf(r, R); if (!x) continue;
+  const la = lastAw(r);
+  rows.push([k, x.sc, r[1], r[4], r[3], r[5], r[6], r[8], r[17] || '', [...new Set((r[15] || []).map((a) => a[0]))], la && la.unit > 0 ? la.unit : null, x.why]);
+}
 rows.sort((a, b) => b[1] - a[1] || String(a[7]).localeCompare(String(b[7])));
 
 let prev = null; try { prev = JSON.parse(fs.readFileSync(OUT, 'utf8')); } catch {}
@@ -83,8 +88,12 @@ const hist = (prev && prev.firstSeen) || {};
 for (const r of rows) if (!hist[r[0]]) hist[r[0]] = today;
 for (const [k, d] of Object.entries(hist)) if (daysLeft(d) < -30) delete hist[k];
 const fresh = rows.filter((r) => hist[r[0]] === today);
-fs.writeFileSync(OUT, JSON.stringify({ updated: new Date().toISOString(), day: today, n: rows.length, newToday: fresh.length, rows, direct, firstSeen: hist }) + '\n');
-console.log(`Picks: ${rows.length} (${fresh.length} new today, ${Object.keys(direct).length} where an approved maker won it before). Rules: ${saved && Object.keys(saved).length ? 'data/pick-rules.json' : 'defaults'}.`);
+// How many would-be picks were left out because an approved maker sells direct (same rules with that one switched off).
+let nDirectHidden = 0;
+if (R.noDirect) { const R0 = { ...R, noDirect: '' }, inRows = new Set(rows.map((x) => x[0]));
+  for (const k of Object.keys(direct)) { if (inRows.has(k)) continue; const r = byKey.get(k); if (r && pickOf(r, R0)) nDirectHidden++; } }
+fs.writeFileSync(OUT, JSON.stringify({ updated: new Date().toISOString(), day: today, n: rows.length, newToday: fresh.length, directHidden: nDirectHidden, rows, direct, firstSeen: hist }) + '\n');
+console.log(`Picks: ${rows.length} (${fresh.length} new today, ${Object.keys(direct).length} open lines where an approved maker sells direct; ${nDirectHidden} picks hidden for that). Rules: ${saved && Object.keys(saved).length ? 'data/pick-rules.json' : 'defaults'}.`);
 
 async function gh(method, path, body) {
   const res = await fetch(`https://api.github.com/repos/${REPO}${path}`, {
@@ -100,7 +109,7 @@ async function notify() {
   const title = `🎯 Picks for ${day}: ${fresh.length} new, ${rows.length} total`;
   const top = (fresh.length ? fresh : rows).slice(0, 25);
   const body = [
-    `**${fresh.length} new pick${fresh.length === 1 ? '' : 's'} today** out of ${rows.length} RFQ lines that match your pick rules.`, '',
+    `**${fresh.length} new pick${fresh.length === 1 ? '' : 's'} today** out of ${rows.length} RFQ lines that match your pick rules.${nDirectHidden ? ` ${nDirectHidden} more were left out because an approved maker sells that NSN to DLA itself (switch this off in the Picks tab under ⚙ My rules).` : ''}`, '',
     `Open [BidPilot → 🎯 Picks](${SITE}/#picks) to review each one: the quote-request emails to the approved makers are drafted there, ready for you to check and send.`, '',
     `| Score | Item | NSN | Qty | Return by | Last paid | Makers |`, `|---|---|---|---|---|---|---|`,
     ...top.map((r) => `| ${r[1]} | ${String(r[3]).replace(/\|/g, '/')} | ${fmtNsn(r[2])} | ${r[5] ?? ''} ${r[6] || ''} | ${r[8] ? `past due, Open ${r[8]}` : r[7]} | ${usd(r[10])} | ${r[9].slice(0, 3).join(', ')}${r[9].length > 3 ? ' …' : ''} |`),
