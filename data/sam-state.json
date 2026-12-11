@@ -1,11 +1,8 @@
 {
- "day": "2026-12-10",
- "dayCalls": 9,
- "cursor": {
-  "from": "2026-11-26",
-  "to": "2026-12-09",
-  "offset": 9
- },
- "lastRun": "2026-12-10T07:48:32.618Z",
- "calls": 1
+ "day": "2026-12-11",
+ "dayCalls": 2,
+ "cursor": null,
+ "lastRun": "2026-12-11T07:12:59.984Z",
+ "calls": 2,
+ "doneThrough": "2026-12-09"
 }
