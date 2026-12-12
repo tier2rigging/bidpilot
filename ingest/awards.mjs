@@ -111,6 +111,14 @@ export function parseLines(text) {
     const due = m[5] && MON[m[6]] ? `${m[7]}-${MON[m[6]]}-${m[5]}` : docDue;
     if (qty && unit && Math.abs(qty * unit - tot) <= Math.max(0.05, tot * 0.001)) out.push({ qty, ui: m[2], unit, total: tot, due });
   }
+  // Newer purchase orders (e.g. SPE4A727V0007) list lines in a CLIN table:
+  // "0001   7018379933   0001   EA   17.000   30.00000   USD   510.00"
+  if (!out.length) for (const line of text.split(/\r?\n/)) {
+    const m = line.match(/^\s*\d{4}[A-Z]{0,2}\s+\S+\s+\d{4}\s+([A-Z]{2})\s+([\d,]+(?:\.\d+)?)\s+([\d,]+\.\d+)\s+USD\s+([\d,]+\.\d{2})\b/);
+    if (!m) continue;
+    const qty = money(m[2]), unit = money(m[3]), tot = money(m[4]);
+    if (qty && unit && Math.abs(qty * unit - tot) <= Math.max(0.05, tot * 0.001)) out.push({ qty, ui: m[1], unit, total: tot, due: docDue });
+  }
   return out;
 }
 
@@ -238,8 +246,10 @@ async function main() {
   // Then awards for NSNs on open RFQs (the ones whose prices you'll actually use), newest first.
   let openNsn = new Set();
   try { const t = fs.readFileSync('data/rfqs.js', 'utf8'); openNsn = new Set(JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)).rows.map((r) => r[1])); } catch {}
+  // V-type purchase orders use a CLIN table the parser didn't read before: retry those once (-3 = retried, still no price).
+  const CLIN_RETRY = (r) => /^SP\w{5}V/.test(r[0] || '');
   const rank = (r) => (isMine(r) ? 2 : openNsn.has(r[8]) ? 1 : 0);
-  const todo = [...map.values()].filter((r) => r[12] && (r[15] == null || r[15] === -1 || (isMine(r) && r[16] == null)))
+  const todo = [...map.values()].filter((r) => r[12] && (r[15] == null || r[15] === -1 || (r[15] === -2 && CLIN_RETRY(r)) || (isMine(r) && r[16] == null)))
     .sort((a, b) => (rank(b) - rank(a)) || (b[6] || '').localeCompare(a[6] || ''));
   log(`PDF queue: ${todo.filter((r) => rank(r) === 2).length} yours, ${todo.filter((r) => rank(r) === 1).length} for open-RFQ NSNs, ${todo.filter((r) => rank(r) === 0).length} other`);
   for (const r of hasPdftotext ? todo : []) {
@@ -248,7 +258,7 @@ async function main() {
     try {
       const lines = parseLines(pdfText(await get(r[12], true)));
       const hit = lines.find((l) => r[5] == null || Math.abs(l.total - r[5]) < 0.05) || lines[0];
-      if (hit) { r[13] = hit.qty; r[14] = hit.ui; r[15] = hit.unit; } else r[15] = -2; // -2 = read, no price line found (-1 = old parser miss, retried once)
+      if (hit) { r[13] = hit.qty; r[14] = hit.ui; r[15] = hit.unit; } else r[15] = r[15] === -2 ? -3 : -2; // -3 = CLIN retry found nothing; -2 = read, no price line found (-1 = old parser miss, retried once)
       r[16] = (hit && hit.due) || ''; // '' = read, no delivery date found
     } catch (e) { log('pdf failed', r[1] || r[0], e.message); }
     if (n % 100 === 0) { saveAll(map); log(`${n} PDFs read`); }
