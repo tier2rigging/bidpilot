@@ -15,7 +15,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { get } from './fetch.mjs';
 import { parseHistory } from './history.mjs';
-import { parseAwardPage } from './awards.mjs';
+import { parseAwardPage, parseLines } from './awards.mjs';
 
 const DIBBS = 'https://www.dibbs.bsm.dla.mil';
 const FILES = 'https://dibbs2.bsm.dla.mil';
@@ -117,7 +117,22 @@ async function awardsFor(nsn) {
     `${DIBBS}/Awards/AwdRecs.aspx?Category=nsn&TypeSrch=cq&Value=${nsn.slice(0, 4)}-${nsn.slice(4, 6)}-${nsn.slice(6, 9)}-${nsn.slice(9)}`,
   ];
   for (const u of tries) {
-    try { const p = parseAwardPage(await get(u)); const r = p.rows.filter((x) => !x.nsn || x.nsn === nsn); if (r.length) return r.slice(0, 25); } catch {}
+    try {
+      const p = parseAwardPage(await get(u)); const r = p.rows.filter((x) => !x.nsn || x.nsn === nsn).slice(0, 25);
+      if (!r.length) continue;
+      // Quantity and unit price live only in the award PDF: read the newest ones (same parser as the daily awards job).
+      for (const a of r.slice(0, 12)) {
+        a.contract = String(a.contract || '').replace(/\s*(&raquo;|»).*$/, '').trim();
+        if (!a.pdf) continue;
+        try {
+          const lines = parseLines(pdfText(await get(a.pdf, true)));
+          const hit = lines.find((l) => a.total == null || Math.abs(l.total - a.total) < 0.05) || lines[0];
+          if (hit) { a.qty = hit.qty; a.ui = hit.ui; a.unit = hit.unit; } else a.unit = null; // null = read, no price line
+        } catch (e) { log('award pdf failed', a.contract, e.message); }
+      }
+      for (const a of r) { a.contract = String(a.contract || '').replace(/\s*(&raquo;|»).*$/, '').trim(); if (a.unit === undefined) a.unit = null; }
+      return r;
+    } catch {}
   }
   return [];
 }

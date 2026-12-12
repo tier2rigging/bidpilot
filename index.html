@@ -88,6 +88,8 @@ td.nom{white-space:normal;min-width:160px}
 .flTiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;margin:10px 0}.flT{border:1px solid var(--line);border-radius:8px;padding:6px 8px}.flT b{font-size:15px}
 .flPn{white-space:nowrap}
 #flOut table.aw td,#flOut table.aw th{padding:4px 6px;font-size:13px}#flOut h4{font-size:14px}
+.flAwW{overflow-x:auto}.flAwPh{display:none}.flAwNm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:640px){.flAwT .flAwTot{display:none}.flAwPh{display:block}.flAwNm{-webkit-line-clamp:1;max-width:38vw}#flOut table.flAwT td,#flOut table.flAwT th{padding:4px 4px;font-size:12px}.flAwT td:first-child{white-space:normal!important}#modalBox #flOut .flAwNm{max-width:34vw}}
 #modalBox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;width:min(560px,100%)}
 .sync{font-size:12px;padding:3px 8px;border-radius:10px;background:var(--bg);border:1px solid var(--line);cursor:pointer}
 .sync.ok{color:var(--ok);background:var(--okb)}.sync.err{color:var(--acc);background:var(--acc2)}
@@ -1622,6 +1624,7 @@ async function flisShow(q){
         <table class="aw"><thead><tr><th>Part number</th><th>CAGE</th><th>NSN</th><th>Item</th></tr></thead><tbody>${pr.rows.slice(0,60).map(f=>`<tr><td><a href="#" class="flPn" data-p="${esc(f[1])}" data-c="${esc(f[2])}" data-f="" title="Deep search this part number">🔍 ${esc(f[1])}</a></td><td><a href="#" class="flCage" data-c="${esc(f[2])}">${esc(f[2])}</a></td><td><a href="#" class="flNiin" data-n="${f[3]}">${f[3]}</a></td><td class="flNm" data-n="${f[3]}"></td></tr>`).join('')}</tbody></table>`}
       if(!html)html=`<p>Nothing found for ${esc(q)}. Try the full NSN, the part number as printed, or a 5-character CAGE.</p>`}
     out.innerHTML=html;flisWire(out);pnDecorate(out);
+    const awEl=out.querySelector('#flAw');if(awEl)flisAwards(awEl.dataset.n,awEl);
     // Fill in NSN + item name for part-number rows (one chunk each, cached).
     const cells=[...out.querySelectorAll('.flNm')].slice(0,25);
     await Promise.all(cells.map(async td=>{try{const it=await flisItem(td.dataset.n);if(!td.isConnected||!it)return;td.textContent=it.n||'';const a=td.parentNode.querySelector('.flNiin');if(a&&it.f)a.textContent=fmtNsn(it.f+it.niin)}catch{}}));
@@ -1809,6 +1812,82 @@ async function flisPnDeep(pn,cage,from){
     out.querySelectorAll('.flRfq').forEach(a=>a.onclick=e=>{e.preventDefault();const r=D.rows.find(x=>x[0]===a.dataset.s&&x[1]===a.dataset.n);if(r){closeModal();openDrawer(r)}});
     out.scrollIntoView?.({block:'start'});
   }catch(e){out.innerHTML=`<p class="small">Deep search failed: ${esc(e.message)}</p>`}}
+// ---------- Past DLA awards for any NSN in the catalog lookup ----------
+// Merges the daily DIBBS award collection (data/awards), procurement history printed in RFQ PDFs (data/hist)
+// and a saved on-demand DIBBS lookup (data/lookup/<nsn>.json). With nothing on file, pulls the NSN from DIBBS once.
+const FLAW_TRIED=new Set(),FLAW_NAME={};
+const flawBase=c=>String(c||'').replace(/\s*(&raquo;|»).*$/,'').trim().replace(/P\d{5}$/,'');
+async function flisAwardRows(nsn){
+  const f=nsn.slice(0,4),[aw,hi,lk]=await Promise.all([loadAwards(f),loadHist(f),lkFetch(nsn).catch(()=>null)]);
+  const B=new Map();
+  const add=b=>{if(!b.d)return;const k=b.k||b.d+b.c;const o=B.get(k);if(!o){B.set(k,b);return}
+    for(const x in b)if(o[x]==null||o[x]===''||(x==='u'&&!(o.u>0)))o[x]=b[x];if(b.d<o.d)o.d=b.d};
+  for(const a of aw)if(a[8]===nsn)add({d:a[6],c:a[4],q:a[13],ui:a[14],u:a[15]>0?a[15]:null,t:a[5],k:flawBase(a[1]||a[0]),ct:a[1]||a[0],url:a[12],mod:a[3],x:a[5]===0,src:'DIBBS award'});
+  const hist=[...((hi[nsn])||[]),...((lk&&lk.history)||[])];
+  for(const x of hist)add({d:x[4],c:x[0],q:x[2],u:+x[3]>0?+x[3]:null,t:+x[3]>0&&x[2]?+x[3]*x[2]:null,k:flawBase(x[1]),ct:x[1],sur:x[5]==='Y',src:'RFQ history'});
+  for(const a of (lk&&lk.awards)||[]){const ct=flawBase(a.order||a.contract);add({d:a.awardDate,c:a.cage,q:a.qty,ui:a.ui,u:a.unit>0?a.unit:null,t:a.total,k:ct,ct:String(a.order||a.contract||'').replace(/\s*(&raquo;|»).*$/,''),url:a.pdf,mod:a.modDate,x:a.total===0,src:'DIBBS award'})}
+  const C=(lk&&lk.contracts)||{};
+  for(const b of B.values()){const c=C[b.k];if(c){if(c.recipient)FLAW_NAME[b.c]=FLAW_NAME[b.c]||c.recipient;if(!b.url)b.us=c.url;const fl=modFlag(c);if(fl==='cancelled'||fl==='settled')b.x=true}}
+  return{rows:[...B.values()].sort((a,b)=>b.d.localeCompare(a.d)),lk}}
+async function flisAwards(nsn,el,all){
+  if(!el||!el.isConnected)return;
+  let R;try{R=await flisAwardRows(nsn)}catch(e){el.innerHTML=`<h4 style="margin:12px 0 4px">Past DLA awards</h4><p class="small">Couldn't load award history: ${esc(e.message)}</p>`;return}
+  if(!el.isConnected)return;
+  const{rows,lk}=R,T=CFG.lkToken||CFG.token,stale=lk&&((lk.awards||[]).some(a=>a.pdf&&a.unit===undefined)||Date.now()-new Date(lk.at)>60*864e5),mine=new Set((MY.cages||[]).map(c=>String(c).toUpperCase()));
+  const money=v=>'$'+(+v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+  const pulled=lk&&lk.at?`DIBBS checked ${esc(new Date(lk.at).toLocaleDateString())}`:'';
+  const pullBtn=T?`<button class="btn flAwPull" style="font-size:12px;padding:4px 8px">↻ ${lk?'Check DIBBS again':'Pull award history from DIBBS'}</button>`:'';
+  let h=`<h4 style="margin:12px 0 4px">Past DLA awards${rows.length?` (${rows.length})`:''}</h4>`;
+  if(!rows.length){
+    const auto=T&&!lk&&!FLAW_TRIED.has(nsn);
+    h+=`<p class="small">${lk?`No awards found on DIBBS for this NSN (${pulled}). DIBBS keeps a few years of awards, so it may not have been bought recently.`:auto?'Nothing on file yet. <span class="flAwSt">Pulling this NSN\'s award history from DIBBS…</span>':T?'Nothing on file yet for this NSN.':'Nothing on file yet for this NSN. Add a DIBBS lookup token in ⚙ Settings to pull any NSN\'s award history here, or use the DIBBS awards button below.'}</p>
+      ${auto||!pullBtn?'':`<div style="display:flex;gap:6px;flex-wrap:wrap">${pullBtn}</div>`}`;
+    el.innerHTML=h;flawWire(el,nsn);if(auto){FLAW_TRIED.add(nsn);flawPull(el,nsn)}return}
+  const re=T&&stale&&!FLAW_TRIED.has(nsn);if(re)FLAW_TRIED.add(nsn);
+  const priced=rows.find(b=>b.u>0&&!b.x);
+  if(priced){const A=ppiAdj(priced.u,priced.d,nsn.slice(0,4)),wins={};for(const b of rows)wins[b.c]=(wins[b.c]||0)+1;
+    const top=Object.entries(wins).sort((a,b)=>b[1]-a[1])[0];
+    h+=`<div class="small" style="margin-bottom:6px">Last priced award <b>${money(priced.u)}/ea</b> on ${esc(priced.d)} (CAGE ${esc(priced.c)}${priced.q?', qty '+esc(priced.q):''})${A&&Math.abs(A.v-priced.u)>=0.005?`, about <b>${money(A.v)}/ea</b> in today's dollars${A.src==='ppi'&&A.name?' ('+esc(A.name)+' index)':' (+3%/yr)'}`:''}.${top&&top[1]>1?` CAGE ${esc(top[0])} won ${top[1]} of ${rows.length}.`:''}</div>`}
+  const show=all?rows:rows.slice(0,15);
+  h+=`<div class="flAwW"><table class="aw flAwT"><thead><tr><th>Date</th><th>Awardee</th><th>Qty</th><th>$/ea</th><th class="flAwTot">Total</th><th class="flAwTot">Contract</th></tr></thead><tbody>${show.map(b=>{const nm=FLAW_NAME[b.c]||'';
+    return `<tr${mine.has(String(b.c).toUpperCase())?' style="font-weight:600"':''}><td style="white-space:nowrap">${esc(b.d)}<div class="small flAwPh">${b.url||b.us?`<a target="_blank" rel="noopener" href="${esc(b.url||b.us)}">${esc(modBase(b.ct)||b.ct)}</a>`:esc(modBase(b.ct)||b.ct)}</div></td>
+    <td><a href="#" class="flCage" data-c="${esc(b.c)}">${esc(b.c)}</a>${mine.has(String(b.c).toUpperCase())?' <span class="tag t-ok">you</span>':''}<div class="small flAwNm" data-c="${esc(b.c)}">${esc(nm)}</div></td>
+    <td>${b.q!=null&&b.q!==''?esc(b.q)+(b.ui?' '+esc(b.ui):''):'<span class="small">–</span>'}</td>
+    <td>${b.u>0?money(b.u):'<span class="small">–</span>'}${!(b.u>0)&&b.t>0&&!b.x?`<div class="small flAwPh">${money(b.t)} total</div>`:''}</td>
+    <td class="flAwTot">${b.x?'<span class="tag t-warn">cancelled</span>':b.t>0?money(b.t):'<span class="small">–</span>'}</td>
+    <td class="flAwTot">${b.url?`<a target="_blank" rel="noopener" href="${esc(b.url)}" title="Open the award PDF">${esc(b.ct)}</a>`:b.us?`<a target="_blank" rel="noopener" href="${esc(b.us)}" title="Open on USAspending">${esc(b.ct)}</a>`:modA(b.ct)}${b.mod?` <span class="tag t-warn" title="Last mod posted ${esc(b.mod)}">MOD</span>`:''}${b.sur?' <span class="tag t-warn">surplus</span>':''}</td></tr>`}).join('')}</tbody></table></div>`;
+  h+=`<div class="small" style="margin-top:4px">From BidPilot's daily DIBBS award collection, RFQ procurement history${lk?' and a DIBBS pull ('+pulled+')':''}. Click a CAGE for the company record.</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${rows.length>show.length?`<button class="btn flAwAll" style="font-size:12px;padding:4px 8px">Show all ${rows.length}</button>`:''}${pullBtn}</div>`;
+  el.innerHTML=h;flawWire(el,nsn);if(re){el.querySelector('.flAwPull')?.setAttribute('disabled','');flawPull(el,nsn)}
+  // Company names from the FLIS CAGE file (one cached chunk each).
+  const cs=[...new Set(show.map(b=>b.c))].filter(c=>c&&!FLAW_NAME[c]).slice(0,15);
+  await Promise.all(cs.map(async c=>{try{const g=await flisCage(c);if(g&&g.name)FLAW_NAME[c]=g.name}catch{}}));
+  el.querySelectorAll('.flAwNm').forEach(d=>{if(!d.textContent&&FLAW_NAME[d.dataset.c])d.textContent=FLAW_NAME[d.dataset.c]});
+}
+function flawWire(el,nsn){
+  el.querySelectorAll('.flCage').forEach(a=>a.onclick=e=>{e.preventDefault();flisShow(a.dataset.c)});
+  el.querySelector('.flAwAll')?.addEventListener('click',()=>flisAwards(nsn,el,true));
+  el.querySelector('.flAwPull')?.addEventListener('click',e=>{e.currentTarget.disabled=true;flawPull(el,nsn)});
+}
+// Runs the Lookup workflow for one NSN (DIBBS awards + PDFs + RFQ history) and redraws the section when it lands.
+async function flawPull(el,nsn){
+  const T=CFG.lkToken||CFG.token;if(!T)return;
+  let st=el.querySelector('.flAwSt');if(!st){el.insertAdjacentHTML('beforeend','<p class="small flAwSt"></p>');st=el.querySelector('.flAwSt')}
+  const say=t=>{if(st&&st.isConnected)st.textContent=t};
+  try{
+    const since=new Date(Date.now()-90e3).toISOString();
+    const d=await fetch(`https://api.github.com/repos/${LK_REPO}/actions/workflows/lookup.yml/dispatches`,{method:'POST',headers:{Authorization:'Bearer '+T,Accept:'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify({ref:'main',inputs:{q:nsn}})});
+    if(d.status!==204)throw new Error(d.status===401?'GitHub token expired or invalid (⚙ Settings)':d.status===403||d.status===404?'your GitHub token needs Actions: Read and write on tier2rigging/bidpilot':'GitHub '+d.status);
+    const t0=Date.now();
+    while(Date.now()-t0<7*60e3){
+      if(!el.isConnected)return;
+      say(`Pulling award history from DIBBS… ${Math.round((Date.now()-t0)/1000)}s (usually 1–2 minutes). You can keep browsing.`);
+      await new Promise(r=>setTimeout(r,8000));
+      const r=await lkFetch(nsn).catch(()=>null);
+      if(r&&(r.at||'')>since){if(el.isConnected)flisAwards(nsn,el);return}
+    }
+    say('Still running on GitHub. Look this NSN up again in a minute.');
+  }catch(e){say('DIBBS pull failed: '+(e.message||e))}}
 function flisItemHtml(it,H){
   const nsn=(it.f||'')+it.niin,fn=fmtNsn(nsn),mm=flisMain(it),code=(c,v)=>v?`<span${flisTip(H,c,v)}>${esc(v)}</span>`:'–';
   const tile=(l,v)=>`<div class="flT"><div class="small">${l}</div><b>${v}</b></div>`;
@@ -1825,6 +1904,7 @@ function flisItemHtml(it,H){
   <h4 style="margin:12px 0 4px">Codes</h4><div class="small">Criticality ${code('CRIT',it.cr)} · HMIC ${code('HMIC',it.hm)} · PMIC ${code('PMIC',it.pm)} · ESD/EMI ${code('ESD',it.esd)} · ADP ${code('ADP',it.adp)} · ENAC ${code('ENAC',it.enac)} · Schedule B ${esc(it.sb||'–')}${it.lsos?' · Last known SOS '+esc(it.lsos):''}</div>
   ${(it.ph||[]).length?`<h4 style="margin:12px 0 4px">Phrases</h4><div class="small">${it.ph.map(p=>`${esc(FLIS_MOE[p[0]]||p[0])}: ${esc(p[2]||'')}`).join('<br>')}</div>`:''}
   ${(it.was||[]).length?`<div class="small" style="margin-top:8px">Formerly: ${it.was.map(n=>`<a href="#" class="flNiin" data-n="${n}">${n}</a>`).join(', ')}</div>`:''}
+  <div id="flAw" data-n="${nsn}"><h4 style="margin:12px 0 4px">Past DLA awards</h4><p class="small">Loading award history…</p></div>
   <div class="links" style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap">
     <button class="btn flFind" data-q="${nsn}">Search BidPilot RFQs</button>
     <a class="btn" target="_blank" rel="noopener" href="${DIBBS}/RFQ/RFQNsn.aspx?value=${nsn}&category=nsn&Scope=all">DIBBS RFQs</a>
