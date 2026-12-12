@@ -125,7 +125,8 @@ async function awardsFor(nsn) {
         a.contract = String(a.contract || '').replace(/\s*(&raquo;|»).*$/, '').trim();
         if (!a.pdf) continue;
         try {
-          const lines = parseLines(pdfText(await get(a.pdf, true)));
+          const txt0 = pdfText(await get(a.pdf, true)); const lines = parseLines(txt0);
+          if (process.env.LK_DEBUG && !lines.length) log('no price line in', a.contract, '\n' + txt0.split(/\n/).filter((l) => /\$|\bEA\b|QUANTITY|UNIT|PRICE|AMOUNT/i.test(l)).slice(0, 40).join('\n'));
           const hit = lines.find((l) => a.total == null || Math.abs(l.total - a.total) < 0.05) || lines[0];
           if (hit) { a.qty = hit.qty; a.ui = hit.ui; a.unit = hit.unit; } else a.unit = null; // null = read, no price line
         } catch (e) { log('award pdf failed', a.contract, e.message); }
