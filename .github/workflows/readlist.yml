@@ -4,7 +4,7 @@ on:
     branches: [claude/project-thread-3xcipm]
     paths: [ingest/readlist.txt]
 permissions:
-  contents: read
+  contents: write
 jobs:
   read:
     runs-on: ubuntu-latest
@@ -14,7 +14,8 @@ jobs:
         with:
           node-version: 20
       - run: node ingest/readlist.mjs "$(cat ingest/readlist.txt)"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: readlist
-          path: readlist.json
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          mkdir -p tmp && mv readlist.json tmp/readlist.json
+          git add tmp/readlist.json && git commit -m "readlist output" && git push
