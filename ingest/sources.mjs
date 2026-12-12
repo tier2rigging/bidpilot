@@ -9,6 +9,7 @@
 //   node ingest/sources.mjs add    <sources.json> <pn> <cage> <url> <page|seen> [price|-] [note]
 //   node ingest/sources.mjs done   <sources.json> <pn> <cage>  # mark the part checked (also when nothing was found)
 //   node ingest/sources.mjs queue  <sources.json> <pn> <cage> [nsn]   # used by the "Check this part" button (pnq.yml)
+//   node ingest/sources.mjs merge  <sources.json> <latest.json>  # before publishing: keep parts queued while this run worked
 //
 // sources.json: { updated, s: { "PNKEY|CAGE": { pn, cage, n: maker, nsn, d: date checked, l: [ { u, site, how, d, price, note } ] } },
 //                 q: [ { pn, cage, nsn, at } ] }
@@ -90,12 +91,21 @@ if (cmd === 'todo') {
   const [pn, cage] = rest; if (!pn || !cage) throw new Error('usage: done <sources.json> <pn> <cage>');
   const j = load(), k = keyOf(pn, cage), C = cage.toUpperCase();
   const x = j.s[k] || (j.s[k] = { pn, cage: C, n: await cageName(C).catch(() => ''), l: [] });
-  x.d = today; j.q = j.q.filter((q) => keyOf(q.pn, q.cage) !== k); save(j); console.log('done', pn, C, x.l.length, 'sources');
+  x.d = today; x.at = new Date().toISOString(); j.q = j.q.filter((q) => keyOf(q.pn, q.cage) !== k); save(j); console.log('done', pn, C, x.l.length, 'sources');
 } else if (cmd === 'queue') {
   const [pn, cage, nsn] = rest; if (!pn || !/^[A-Z0-9]{5}$/i.test(cage || '')) throw new Error('usage: queue <sources.json> <pn> <cage> [nsn]');
   const j = load(), k = keyOf(pn, cage);
   if (!j.q.some((q) => keyOf(q.pn, q.cage) === k)) j.q.push({ pn: String(pn).slice(0, 60), cage: cage.toUpperCase(), nsn: /^\d{13}$/.test(nsn || '') ? nsn : '', at: new Date().toISOString() });
   save(j); console.log('queued', pn, cage, j.q.length, 'in queue');
+} else if (cmd === 'merge') {
+  // A queued part stays queued unless this run finished it after it was queued. Compare full timestamps (x.at);
+  // older entries only have an Eastern date (x.d), so compare that with the queue time's Eastern date.
+  const j = load(); let a = { q: [] }; try { a = JSON.parse(fs.readFileSync(rest[0], 'utf8')); } catch {}
+  const etDay = (iso) => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+  const has = new Set(j.q.map((q) => keyOf(q.pn, q.cage))); let n = 0;
+  for (const q of a.q || []) { const k = keyOf(q.pn, q.cage), x = j.s[k]; if (has.has(k)) continue;
+    const doneAfter = x && (x.at ? x.at >= q.at : x.d && x.d >= etDay(q.at)); if (!doneAfter) { j.q.push(q); has.add(k); n++; } }
+  save(j); console.log('merged', n, 'newly queued parts');
 } else if (cmd) {
   console.log('usage: node ingest/sources.mjs todo|verify|add|done|queue …');
 }

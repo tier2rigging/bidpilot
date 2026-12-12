@@ -28,10 +28,10 @@ Steps
 7. Publish to the `sources-data` branch only (never main):
    ```
    git fetch --depth 1 origin sources-data && git show FETCH_HEAD:sources.json > /tmp/latest.json || true
-   node -e 'const fs=require("fs");let a,b;try{a=JSON.parse(fs.readFileSync("/tmp/latest.json"))}catch{a={q:[]}};b=JSON.parse(fs.readFileSync("/tmp/sources.json"));const k=q=>q.pn.toUpperCase().replace(/[^A-Z0-9]/g,"")+"|"+q.cage;const has=new Set(b.q.map(k));for(const q of a.q||[]){const x=b.s[k(q)];if(!has.has(k(q))&&!(x&&x.d&&x.d>=q.at.slice(0,10)))b.q.push(q)}fs.writeFileSync("/tmp/sources.json",JSON.stringify(b,null,1)+"\n")'
+   node ingest/sources.mjs merge /tmp/sources.json /tmp/latest.json
    git checkout --orphan sources-data-tmp && git rm -rq --cached . && cp /tmp/sources.json sources.json
    git add sources.json && git commit -qm "Part sources $(date -u +%F)"
    git push -f origin HEAD:sources-data
    ```
-   (The node line keeps any parts Tier queued while you were working.)
+   (The merge line keeps any parts Tier queued while you were working, and does not re-queue parts this run finished.)
 8. Report in one short line: parts checked, parts with at least one verified source.
