@@ -190,7 +190,7 @@ async function main() {
   fs.writeFileSync(path.join(DIR, `${q}.json`), JSON.stringify(out));
   const files = fs.readdirSync(DIR).filter((f) => f.endsWith('.json')).map((f) => [f, fs.statSync(path.join(DIR, f)).mtimeMs]).sort((a, b) => b[1] - a[1]);
   for (const [f] of files.slice(KEEP)) fs.rmSync(path.join(DIR, f));
-  log(`wrote ${q}.json: nsn ${out.nsn || '?'}, ${out.sols.length} solicitations, ${out.history.length} history rows, ${out.awards.length} awards, ${out.errors.length} errors`);
+  log(`wrote ${q}.json: nsn ${out.nsn || '?'}, ${out.sols.length} solicitations, ${out.history.length} history rows, ${out.awards.length} awards (${out.awards.filter((a) => a.unit > 0).map((a) => `${a.qty} ${a.ui} @ $${a.unit}`).join(", ") || "no prices read"}), ${out.errors.length} errors`);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) main().catch((e) => {
