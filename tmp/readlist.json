@@ -1,0 +1,2853 @@
+{
+ "SPE1C127Q0224": {
+  "h": {
+   "solicitation": "SPE1C1-27-Q-0224",
+   "issued": "2026-12-02",
+   "returnBy": "2026-12-09",
+   "buyerEmail": "HANNA.CARROLL@DLA.MIL",
+   "issuedBy": "DLA TROOP SUPPORT",
+   "setAside": "SMALL BUSINESS SET-ASIDE"
+  },
+  "i": [],
+  "c": [
+   "252.225-7001",
+   "252.225-7012",
+   "252.246-7007",
+   "252.232-7006",
+   "52.247-34"
+  ],
+  "s": [
+   "MIL-STD-129 shipping and storage marking",
+   "MIL-STD-2073 military packaging"
+  ],
+  "n": [
+   "First Destination Transportation (FDT): quote FOB Origin; DLA arranges and pays freight.",
+   "Incorporates the DLA Master Solicitation for Automated Simplified Acquisitions (Revision 105, May 20, 2026)."
+  ],
+  "lines": 1595
+ },
+ "SPE7L427U0244": {
+  "h": {
+   "solicitation": "SPE7L4-27-U-0244",
+   "issued": "2026-11-25",
+   "returnBy": "2026-12-09",
+   "buyer": "HEATHER KESSLER",
+   "buyerCode": "PLCL65S",
+   "buyerPhone": "(614) 693-3130",
+   "buyerEmail": "HEATHER.KESSLER@DLA.MIL",
+   "issuedBy": "DLA WEAPONS SUPPORT",
+   "setAside": "SMALL BUSINESS SET-ASIDE"
+  },
+  "i": [
+   {
+    "reqCodes": [
+     [
+      "RP001",
+      "DLA PACKAGING REQUIREMENTS FOR PROCUREMENT"
+     ],
+     [
+      "RQ011",
+      "REMOVAL OF GOVERNMENT IDENTIFICATION FROM NON-ACCEPTED SUPPLIES"
+     ]
+    ],
+    "approved": [
+     [
+      "WIX CORP",
+      "79396",
+      "46545"
+     ],
+     [
+      "GENUINE PARTS COMPANY",
+      "0HYJ6",
+      "6545"
+     ],
+     [
+      "ARVINMERITOR INC",
+      "64829",
+      "AF-3518"
+     ],
+     [
+      "HONEYWELL INTERNATIONAL INC DBA",
+      "73370",
+      "CA5021SY"
+     ],
+     [
+      "DONALDSON COMPANY, INC.",
+      "18265",
+      "P13-4354"
+     ],
+     [
+      "DEERE & COMPANY",
+      "75755",
+      "T52224"
+     ]
+    ],
+    "nsn": "2940011102370",
+    "pr": "1000248492",
+    "description": "FILTER ELEMENT,INTAKE AIR CLEANER",
+    "clin": "0001",
+    "unit": "EA",
+    "qty": 51,
+    "deliveryDays": "62",
+    "fob": "ORIGIN",
+    "qtyVariance": "PLUS 0% MINUS 0%",
+    "inspection": "DESTINATION",
+    "acceptance": "DESTINATION",
+    "pkgStd": "ASTM D3951 (commercial packaging)",
+    "marking": "Mark and label all packaging and packing in accordance with MIL-STD-129.",
+    "commercialPkg": true,
+    "palletization": "PALLETIZATION SHALL BE IN ACCORDANCE WITH RP001: DLA PACKAGING REQUIREMENTS FOR PROCUREMENT"
+   }
+  ],
+  "c": [
+   "252.225-7001",
+   "252.225-7012",
+   "52.223-3",
+   "252.223-7001",
+   "252.232-7006"
+  ],
+  "s": [
+   "MIL-STD-129 shipping and storage marking",
+   "ASTM D3951 commercial packaging"
+  ],
+  "n": [
+   "First Destination Transportation (FDT): quote FOB Origin; DLA arranges and pays freight.",
+   "Incorporates the DLA Master Solicitation for Automated Simplified Acquisitions (Revision 106, NOVEMBER 3, 2026).",
+   "Technical data (drawings/specs) is on cFolders: https://pcf1x.bsm.dla.mil/cfolders"
+  ],
+  "lines": 967
+ },
+ "SPE7L727T0773": {
+  "h": {
+   "solicitation": "SPE7L7-27-T-0773",
+   "issued": "2026-11-23",
+   "returnBy": "2026-12-03",
+   "buyer": "MARIA BLANEY",
+   "buyerCode": "PLCL62H",
+   "buyerPhone": "614-693-0074",
+   "buyerEmail": "MARIA.BLANEY@DLA.MIL",
+   "issuedBy": "DLA WEAPONS SUPPORT",
+   "setAside": "SMALL BUSINESS SET-ASIDE"
+  },
+  "i": [
+   {
+    "reqCodes": [
+     [
+      "RP001",
+      "DLA PACKAGING REQUIREMENTS FOR PROCUREMENT"
+     ],
+     [
+      "RQ011",
+      "REMOVAL OF GOVERNMENT IDENTIFICATION FROM NON-ACCEPTED SUPPLIES"
+     ],
+     [
+      "RQ017",
+      "PHYSICAL IDENTIFICATION/BARE ITEM MARKING"
+     ],
+     [
+      "RD003",
+      "COVERED DEFENSE INFORMATION POTENTIALLY APPLIES"
+     ]
+    ],
+    "approved": [
+     [
+      "THE NOCO COMPANY",
+      "54095",
+      "GENPRO10X3"
+     ]
+    ],
+    "parcelTo": [
+     "W25G1U",
+     "W1A8 DLA DISTRIBUTION",
+     "DDSP NEW CUMBERLAND FACILITY",
+     "2083 NORMANDY DRIVE DOOR 113 TO 134",
+     "NEW CUMBERLAND PA 17070-5002",
+     "US"
+    ],
+    "freightTo": [
+     "W25G1U",
+     "W1A8 DLA DISTRIBUTION",
+     "DDSP NEW CUMBERLAND FACILITY",
+     "2083 NORMANDY DRIVE DOOR 113 TO 134",
+     "NEW CUMBERLAND PA 17070-5002",
+     "US"
+    ],
+    "transport": [
+     "FOR TRANSPORTATION SEE DLAD DLAD PROC NOTE C19. FOR FIRST DESTINATION TRANSPORTATION SEE DLAD PROC NOTE"
+    ],
+    "nsn": "6130016987981",
+    "pr": "7019242495",
+    "description": "CHARGER,BATTERY",
+    "sampling": "THE SAMPLING METHOD SHALL BE IN ACCORDANCE WITH MIL-STD-1916 OR ASQ H1331, TABLE 1 OR A COMPARABLE ZERO BASED SAMPLING PLAN UNLESS OTHERWISE SPECIFIED BY THE CONTRACT. IF THE APPLICABLE DRAWING, SPECIFICATION, STANDARD, OR QUALITY ASSURANCE PROVISION (QAP) SPECIFIES CRITICAL, MAJOR AND/OR MINOR ATTRIBUTES, THEY SHALL BE ASSIGNED VERIFICAITON LEVELS OF VII, IV AND II OR AQLS OF 0.1, 1.0 AND 4.0 RES",
+    "clin": "0001",
+    "unit": "EA",
+    "qty": 10,
+    "deliveryDays": "275",
+    "fob": "ORIGIN",
+    "qtyVariance": "PLUS 0% MINUS 0%",
+    "inspection": "DESTINATION",
+    "acceptance": "DESTINATION",
+    "pkgStd": "ASTM D3951 (commercial packaging)",
+    "marking": "Mark and label all packaging and packing in accordance with MIL-STD-129.",
+    "commercialPkg": true,
+    "palletization": "PALLETIZATION SHALL BE IN ACCORDANCE WITH RP001: DLA PACKAGING REQUIREMENTS FOR PROCUREMENT",
+    "requiredDelivery": "09/05/2027"
+   }
+  ],
+  "c": [
+   "252.225-7001",
+   "252.225-7012",
+   "52.223-3",
+   "252.223-7001",
+   "252.232-7006"
+  ],
+  "s": [
+   "MIL-STD-129 shipping and storage marking",
+   "ASTM D3951 commercial packaging",
+   "MIL-STD-1916 sampling inspection"
+  ],
+  "n": [
+   "First Destination Transportation (FDT): quote FOB Origin; DLA arranges and pays freight.",
+   "Incorporates the DLA Master Solicitation for Automated Simplified Acquisitions (Revision 106, NOVEMBER 3, 2026).",
+   "Technical data (drawings/specs) is on cFolders: https://pcf1x.bsm.dla.mil/cfolders"
+  ],
+  "lines": 876
+ },
+ "SPE7L727T0784": {
+  "h": {
+   "solicitation": "SPE7L7-27-T-0784",
+   "issued": "2026-11-23",
+   "returnBy": "2026-12-03",
+   "buyer": "James Wolfingbarger",
+   "buyerCode": "PLCL45C",
+   "buyerPhone": "614-980-5023",
+   "buyerEmail": "James.Wolfingbarger@dla.mil",
+   "issuedBy": "DLA WEAPONS SUPPORT",
+   "setAside": "SMALL BUSINESS SET-ASIDE"
+  },
+  "i": [
+   {
+    "reqCodes": [
+     [
+      "RP001",
+      "DLA PACKAGING REQUIREMENTS FOR PROCUREMENT"
+     ],
+     [
+      "RQ011",
+      "REMOVAL OF GOVERNMENT IDENTIFICATION FROM NON-ACCEPTED SUPPLIES"
+     ],
+     [
+      "RD003",
+      "COVERED DEFENSE INFORMATION POTENTIALLY APPLIES"
+     ],
+     [
+      "RQ017",
+      "PHYSICAL IDENTIFICATION/BARE ITEM MARKING"
+     ],
+     [
+      "RS045",
+      "Shelf-life requirement RS001 for a TYPE I (CODE Z) item with a"
+     ]
+    ],
+    "approved": [
+     [
+      "OPTISCAN LTD",
+      "1B9W1",
+      "D-2XD60"
+     ]
+    ],
+    "packaging": [
+     [
+      "QUP",
+      "001"
+     ],
+     [
+      "PRES MTHD",
+      "10"
+     ],
+     [
+      "CLNG/DRY",
+      "1"
+     ],
+     [
+      "PRESV MAT",
+      "00"
+     ],
+     [
+      "WRAP MAT",
+      "JA"
+     ],
+     [
+      "CUSH/DUNN MAT",
+      "NA"
+     ],
+     [
+      "CUSH/DUNN THKNESS",
+      "C"
+     ],
+     [
+      "UNIT CONT",
+      "D3"
+     ],
+     [
+      "OPI",
+      "O"
+     ],
+     [
+      "INTRMDTE CONT",
+      "E5"
+     ],
+     [
+      "INTRMDTE CONT QTY",
+      "AAA"
+     ],
+     [
+      "PACK CODE",
+      "U"
+     ]
+    ],
+    "shipTo": [
+     "WX3JJY",
+     "0209 CS BN CO A DISTRIBUTI",
+     "MULTI CLASS SSA AWCF SSF",
+     "168 SASAOKA STREET BLDG 365",
+     "WHEELER ARMY AIRFIELD HI 96854",
+     "US"
+    ],
+    "freightTo": [
+     "W91PYD",
+     "0025 AV BN 03 CO D AVIATION M",
+     "MULTI CLASS SSA AWCF SSF",
+     "BLDG 365 WRIGHT AVE",
+     "WHEELER ARMY AIRFIELD HI 96854-5000",
+     "US"
+    ],
+    "markFor": [
+     "W91PYD",
+     "0025 AV BN 03 CO D AVIATION M",
+     "MULTI CLASS SSA AWCF SSF",
+     "BLDG 365 WRIGHT AVE",
+     "WHEELER ARMY AIRFIELD HI 96854-5000",
+     "US"
+    ],
+    "transport": [
+     "FOR TRANSPORTATION SEE DLAD DLAD PROC NOTE C19. FOR FIRST DESTINATION TRANSPORTATION SEE DLAD PROC NOTE"
+    ],
+    "nsn": "6650014668429",
+    "pr": "7019160727",
+    "description": "BORESCOPE KIT",
+    "shelfLife": "shelf life of 240 months (non-extendable) applies to this item.",
+    "sampling": "THE SAMPLING METHOD SHALL BE IN ACCORDANCE WITH MIL-STD-1916 OR ASQ H1331, TABLE 1 OR A COMPARABLE ZERO BASED SAMPLING PLAN UNLESS OTHERWISE SPECIFIED BY THE CONTRACT. IF THE APPLICABLE DRAWING, SPECIFICATION, STANDARD, OR QUALITY ASSURANCE PROVISION (QAP) SPECIFIES CRITICAL, MAJOR AND/OR MINOR ATTRIBUTES, THEY SHALL BE ASSIGNED VERIFICAITON LEVELS OF VII, IV AND II OR AQLS OF 0.1, 1.0 AND 4.0 RES",
+    "clin": "0001",
+    "unit": "KT",
+    "qty": 1,
+    "deliveryDays": "20",
+    "fob": "ORIGIN",
+    "qtyVariance": "PLUS 0% MINUS 0%",
+    "inspection": "DESTINATION",
+    "acceptance": "DESTINATION",
+    "pkgStd": "MIL-STD-2073-1E",
+    "marking": "MARKING SHALL BE IN ACCORDANCE WITH MIL-STD-129.",
+    "specialMarking": "00 -00 No special marking",
+    "palletization": "PALLETIZATION SHALL BE IN ACCORDANCE WITH RP001: DLA PACKAGING REQUIREMENTS FOR PROCUREMENT",
+    "tcn": "W91PYD63120001",
+    "rdd": "PROJ: TP 2",
+    "requiredDelivery": "11/13/2026"
+   }
+  ],
+  "c": [
+   "252.225-7001",
+   "252.225-7012",
+   "52.223-3",
+   "252.223-7001",
+   "252.232-7006"
+  ],
+  "s": [
+   "MIL-STD-129 shipping and storage marking",
+   "MIL-STD-2073 military packaging",
+   "MIL-STD-1916 sampling inspection"
+  ],
+  "n": [
+   "First Destination Transportation (FDT): quote FOB Origin; DLA arranges and pays freight.",
+   "Incorporates the DLA Master Solicitation for Automated Simplified Acquisitions (Revision 106, NOVEMBER 3, 2026).",
+   "Technical data (drawings/specs) is on cFolders: https://pcf1x.bsm.dla.mil/cfolders"
+  ],
+  "lines": 879
+ },
+ "SPE8E627T0798": {
+  "h": {
+   "solicitation": "SPE8E6-27-T-0798",
+   "issued": "2026-11-27",
+   "returnBy": "2026-12-07",
+   "buyer": "John Lieb",
+   "buyerCode": "PAA1267",
+   "buyerPhone": "445-737-6385",
+   "buyerEmail": "john.lieb@dla.mil",
+   "issuedBy": "DLA TROOP SUPPORT",
+   "setAside": "SMALL BUSINESS SET-ASIDE"
+  },
+  "i": [
+   {
+    "reqCodes": [
+     [
+      "RP001",
+      "DLA PACKAGING REQUIREMENTS FOR PROCUREMENT"
+     ],
+     [
+      "RQ011",
+      "REMOVAL OF GOVERNMENT IDENTIFICATION FROM NON-ACCEPTED SUPPLIES"
+     ],
+     [
+      "RD003",
+      "COVERED DEFENSE INFORMATION POTENTIALLY APPLIES"
+     ]
+    ],
+    "approved": [
+     [
+      "PIGEON MOUNTAIN INDUSTRIES INC",
+      "60973",
+      "143500"
+     ]
+    ],
+    "shipTo": [
+     "W5021P",
+     "W0C9 SROTC MARSHALL UNIV",
+     "DEPT OF MILITARY SCIENCE",
+     "216 GULLICKSON HALL",
+     "HUNTINGTON WV 25755-2370",
+     "US"
+    ],
+    "freightTo": [
+     "W5021P",
+     "W0C9 SROTC MARSHALL UNIV",
+     "DEPT OF MILITARY SCIENCE",
+     "216 GULLICKSON HALL",
+     "HUNTINGTON WV 25755-2370",
+     "US"
+    ],
+    "markFor": [
+     "W5021P",
+     "W0C9 SROTC MARSHALL UNIV",
+     "DEPT OF MILITARY SCIENCE",
+     "216 GULLICKSON HALL",
+     "HUNTINGTON WV 25755-2370",
+     "US"
+    ],
+    "transport": [
+     "SHIP BY TRACEABLE MEANS. DO NOT USE PARCEL POST."
+    ],
+    "nsn": "4240011336686",
+    "pr": "7019285628",
+    "description": "ROPE WASHER",
+    "clin": "0001",
+    "unit": "EA",
+    "qty": 1,
+    "deliveryDays": "20",
+    "fob": "ORIGIN",
+    "qtyVariance": "PLUS 0% MINUS 0%",
+    "inspection": "DESTINATION",
+    "acceptance": "DESTINATION",
+    "pkgStd": "ASTM D3951 (commercial packaging)",
+    "marking": "Mark and label all packaging and packing in accordance with MIL-STD-129.",
+    "commercialPkg": true,
+    "palletization": "PALLETIZATION SHALL BE IN ACCORDANCE WITH RP001: DLA PACKAGING REQUIREMENTS FOR PROCUREMENT",
+    "tcn": "W5021P61260003",
+    "rdd": "PROJ: TP 3",
+    "requiredDelivery": "05/13/2026"
+   }
+  ],
+  "c": [
+   "252.225-7001",
+   "252.225-7012",
+   "52.223-3",
+   "252.223-7001",
+   "252.232-7006"
+  ],
+  "s": [
+   "MIL-STD-129 shipping and storage marking",
+   "ASTM D3951 commercial packaging"
+  ],
+  "n": [
+   "First Destination Transportation (FDT): quote FOB Origin; DLA arranges and pays freight.",
+   "Incorporates the DLA Master Solicitation for Automated Simplified Acquisitions (Revision 106, NOVEMBER 3, 2026).",
+   "Technical data (drawings/specs) is on cFolders: https://pcf1x.bsm.dla.mil/cfolders"
+  ],
+  "lines": 856
+ },
+ "SPE8E827T0817": {
+  "h": {
+   "solicitation": "SPE8E8-27-T-0817",
+   "issued": "2026-11-27",
+   "returnBy": "2026-12-07",
+   "buyer": "Alexis Selby",
+   "buyerCode": "PEPCABZ",
+   "buyerPhone": "DSN312-444-8487",
+   "buyerEmail": "alexis.selby@dla.mil",
+   "issuedBy": "DLA TROOP SUPPORT",
+   "setAside": "SMALL BUSINESS SET-ASIDE"
+  },
+  "i": [
+   {
+    "reqCodes": [
+     [
+      "RP001",
+      "DLA PACKAGING REQUIREMENTS FOR PROCUREMENT"
+     ],
+     [
+      "RQ011",
+      "REMOVAL OF GOVERNMENT IDENTIFICATION FROM NON-ACCEPTED SUPPLIES"
+     ],
+     [
+      "RD003",
+      "COVERED DEFENSE INFORMATION POTENTIALLY APPLIES"
+     ]
+    ],
+    "approved": [
+     [
+      "IMECO INC",
+      "0V369",
+      "31KFD39MA006521"
+     ]
+    ],
+    "parcelTo": [
+     "SW3218",
+     "DLA DISTRIBUTION SAN DIEGO",
+     "3581 CUMMINGS ROAD BLDG 3581",
+     "SAN DIEGO CA 92136-3581",
+     "US"
+    ],
+    "freightTo": [
+     "SW3218",
+     "DLA DISTRIBUTION SAN DIEGO",
+     "3581 CUMMINGS ROAD BLDG 3581",
+     "SAN DIEGO CA 92136-3581",
+     "US"
+    ],
+    "transport": [
+     "FOR TRANSPORTATION SEE DLAD DLAD PROC NOTE C19. FOR FIRST DESTINATION TRANSPORTATION SEE DLAD PROC NOTE"
+    ],
+    "nsn": "4130015735054",
+    "pr": "7019296827",
+    "description": "FILTER ELEMENT KIT",
+    "clin": "0001",
+    "unit": "KT",
+    "qty": 13,
+    "deliveryDays": "167",
+    "fob": "ORIGIN",
+    "qtyVariance": "PLUS 0% MINUS 0%",
+    "inspection": "DESTINATION",
+    "acceptance": "DESTINATION",
+    "pkgStd": "ASTM D3951 (commercial packaging)",
+    "marking": "Mark and label all packaging and packing in accordance with MIL-STD-129.",
+    "commercialPkg": true,
+    "palletization": "PALLETIZATION SHALL BE IN ACCORDANCE WITH RP001: DLA PACKAGING REQUIREMENTS FOR PROCUREMENT",
+    "requiredDelivery": "04/26/2027"
+   }
+  ],
+  "c": [
+   "252.225-7001",
+   "252.225-7012",
+   "52.223-3",
+   "252.223-7001",
+   "252.232-7006"
+  ],
+  "s": [
+   "MIL-STD-129 shipping and storage marking",
+   "ASTM D3951 commercial packaging"
+  ],
+  "n": [
+   "First Destination Transportation (FDT): quote FOB Origin; DLA arranges and pays freight.",
+   "Incorporates the DLA Master Solicitation for Automated Simplified Acquisitions (Revision 106, NOVEMBER 3, 2026).",
+   "Technical data (drawings/specs) is on cFolders: https://pcf1x.bsm.dla.mil/cfolders"
+  ],
+  "lines": 853
+ },
+ "SPE7L427T1440": {
+  "h": {
+   "solicitation": "SPE7L4-27-T-1440",
+   "issued": "2026-11-25",
+   "returnBy": "2026-12-07",
+   "buyer": "ANNA-RACHELLE BETTS",
+   "buyerCode": "PLCL69F",
+   "buyerPhone": "614-692-3770",
+   "buyerEmail": "dla.flda1prs@dla.mil",
+   "issuedBy": "DLA WEAPONS SUPPORT",
+   "setAside": "SMALL BUSINESS SET-ASIDE"
+  },
+  "i": [
+   {
+    "reqCodes": [
+     [
+      "RP001",
+      "DLA PACKAGING REQUIREMENTS FOR PROCUREMENT"
+     ],
+     [
+      "RQ011",
+      "REMOVAL OF GOVERNMENT IDENTIFICATION FROM NON-ACCEPTED SUPPLIES"
+     ]
+    ],
+    "approved": [
+     [
+      "GENERAL DYNAMICS LAND SYSTEMS - CANADA",
+      "56161",
+      "10515051"
+     ],
+     [
+      "SPX CORPORATION DBA",
+      "1Q548",
+      "BT-3372-US"
+     ]
+    ],
+    "parcelTo": [
+     "W25G1U",
+     "W1A8 DLA DISTRIBUTION",
+     "DDSP NEW CUMBERLAND FACILITY",
+     "2083 NORMANDY DRIVE DOOR 113 TO 134",
+     "NEW CUMBERLAND PA 17070-5002",
+     "US"
+    ],
+    "freightTo": [
+     "W25G1U",
+     "W1A8 DLA DISTRIBUTION",
+     "DDSP NEW CUMBERLAND FACILITY",
+     "2083 NORMANDY DRIVE DOOR 113 TO 134",
+     "NEW CUMBERLAND PA 17070-5002",
+     "US"
+    ],
+    "transport": [
+     "FOR TRANSPORTATION SEE DLAD DLAD PROC NOTE C19. FOR FIRST DESTINATION TRANSPORTATION SEE DLAD PROC NOTE"
+    ],
+    "nsn": "4910011961270",
+    "pr": "7019242398",
+    "description": "GAGE,BELT,TENSION",
+    "drawings": [
+     {
+      "doc": "REFERENCE DRAWING NR 56161 10515051",
+      "rev": "B DTD"
+     }
+    ],
+    "standard": "REFERENCE DRAWING NR 56161 10515051",
+    "drawing": "REFERENCE DRAWING NR 56161 10515051 (rev B DTD)",
+    "clin": "0001",
+    "unit": "EA",
+    "qty": 5,
+    "deliveryDays": "210",
+    "fob": "ORIGIN",
+    "qtyVariance": "PLUS 0% MINUS 0%",
+    "inspection": "DESTINATION",
+    "acceptance": "DESTINATION",
+    "pkgStd": "ASTM D3951 (commercial packaging)",
+    "marking": "Mark and label all packaging and packing in accordance with MIL-STD-129.",
+    "commercialPkg": true,
+    "palletization": "PALLETIZATION SHALL BE IN ACCORDANCE WITH RP001: DLA PACKAGING REQUIREMENTS FOR PROCUREMENT",
+    "requiredDelivery": "07/06/2027"
+   }
+  ],
+  "c": [
+   "252.225-7001",
+   "252.225-7012",
+   "52.223-3",
+   "252.223-7001",
+   "252.232-7006"
+  ],
+  "s": [
+   "MIL-STD-129 shipping and storage marking",
+   "ASTM D3951 commercial packaging"
+  ],
+  "n": [
+   "First Destination Transportation (FDT): quote FOB Origin; DLA arranges and pays freight.",
+   "Incorporates the DLA Master Solicitation for Automated Simplified Acquisitions (Revision 106, NOVEMBER 3, 2026).",
+   "Technical data (drawings/specs) is on cFolders: https://pcf1x.bsm.dla.mil/cfolders"
+  ],
+  "lines": 867
+ },
+ "SPE7M327T1537": {
+  "h": {
+   "solicitation": "SPE7M3-27-T-1537",
+   "issued": "2026-11-23",
+   "returnBy": "2026-12-03",
+   "buyer": "William Cain",
+   "buyerCode": "PMCMDB1",
+   "buyerPhone": "614-692-5347",
+   "buyerEmail": "William.Cain2@dla.mil",
+   "issuedBy": "DLA WEAPONS SUPPORT",
+   "setAside": "SMALL BUSINESS SET-ASIDE"
+  },
+  "i": [
+   {
+    "reqCodes": [
+     [
+      "RP001",
+      "DLA PACKAGING REQUIREMENTS FOR PROCUREMENT"
+     ],
+     [
+      "RQ011",
+      "REMOVAL OF GOVERNMENT IDENTIFICATION FROM NON-ACCEPTED SUPPLIES"
+     ]
+    ],
+    "approved": [
+     [
+      "JCB INC.",
+      "0JKF0",
+      "332/C4248"
+     ]
+    ],
+    "parcelTo": [
+     "W25G1U",
+     "W1A8 DLA DISTRIBUTION",
+     "DDSP NEW CUMBERLAND FACILITY",
+     "2083 NORMANDY DRIVE DOOR 113 TO 134",
+     "NEW CUMBERLAND PA 17070-5002",
+     "US"
+    ],
+    "freightTo": [
+     "W25G1U",
+     "W1A8 DLA DISTRIBUTION",
+     "DDSP NEW CUMBERLAND FACILITY",
+     "2083 NORMANDY DRIVE DOOR 113 TO 134",
+     "NEW CUMBERLAND PA 17070-5002",
+     "US"
+    ],
+    "transport": [
+     "FOR TRANSPORTATION SEE DLAD DLAD PROC NOTE C19. FOR FIRST DESTINATION TRANSPORTATION SEE DLAD PROC NOTE"
+    ],
+    "nsn": "4730016119208",
+    "pr": "7019242893",
+    "description": "CLAMP,HOSE",
+    "shelfLife": "THIS MATERIAL DOES NOT HAVE A SHELF LIFE REQUIREMENT",
+    "clin": "0001",
+    "unit": "EA",
+    "qty": 47,
+    "deliveryDays": "200",
+    "fob": "ORIGIN",
+    "qtyVariance": "PLUS 0% MINUS 0%",
+    "inspection": "DESTINATION",
+    "acceptance": "DESTINATION",
+    "pkgStd": "ASTM D3951 (commercial packaging)",
+    "marking": "Mark and label all packaging and packing in accordance with MIL-STD-129.",
+    "commercialPkg": true,
+    "palletization": "PALLETIZATION SHALL BE IN ACCORDANCE WITH RP001: DLA PACKAGING REQUIREMENTS FOR PROCUREMENT",
+    "requiredDelivery": "06/22/2027"
+   }
+  ],
+  "c": [
+   "252.225-7001",
+   "252.225-7012",
+   "52.223-3",
+   "252.223-7001",
+   "252.232-7006"
+  ],
+  "s": [
+   "MIL-STD-129 shipping and storage marking",
+   "ASTM D3951 commercial packaging"
+  ],
+  "n": [
+   "First Destination Transportation (FDT): quote FOB Origin; DLA arranges and pays freight.",
+   "Incorporates the DLA Master Solicitation for Automated Simplified Acquisitions (Revision 106, NOVEMBER 3, 2026).",
+   "Technical data (drawings/specs) is on cFolders: https://pcf1x.bsm.dla.mil/cfolders"
+  ],
+  "lines": 859
+ },
+ "SPE8E627T0666": {
+  "h": {
+   "solicitation": "SPE8E6-27-T-0666",
+   "issued": "2026-11-17",
+   "returnBy": "2026-11-27",
+   "buyer": "John Lieb",
+   "buyerCode": "PAA1267",
+   "buyerPhone": "445-737-6385",
+   "buyerEmail": "john.lieb@dla.mil",
+   "issuedBy": "DLA TROOP SUPPORT",
+   "setAside": "SMALL BUSINESS SET-ASIDE"
+  },
+  "i": [
+   {
+    "reqCodes": [
+     [
+      "RP001",
+      "DLA PACKAGING REQUIREMENTS FOR PROCUREMENT"
+     ],
+     [
+      "RQ011",
+      "REMOVAL OF GOVERNMENT IDENTIFICATION FROM NON-ACCEPTED SUPPLIES"
+     ],
+     [
+      "RD003",
+      "COVERED DEFENSE INFORMATION POTENTIALLY APPLIES"
+     ]
+    ],
+    "approved": [
+     [
+      "AMEREX CORPORATION",
+      "54905",
+      "B385TS"
+     ]
+    ],
+    "parcelTo": [
+     "W25G1U",
+     "W1A8 DLA DISTRIBUTION",
+     "DDSP NEW CUMBERLAND FACILITY",
+     "2083 NORMANDY DRIVE DOOR 113 TO 134",
+     "NEW CUMBERLAND PA 17070-5002",
+     "US"
+    ],
+    "freightTo": [
+     "W25G1U",
+     "W1A8 DLA DISTRIBUTION",
+     "DDSP NEW CUMBERLAND FACILITY",
+     "2083 NORMANDY DRIVE DOOR 113 TO 134",
+     "NEW CUMBERLAND PA 17070-5002",
+     "US"
+    ],
+    "transport": [
+     "FOR TRANSPORTATION SEE DLAD DLAD PROC NOTE C19. FOR FIRST DESTINATION TRANSPORTATION SEE DLAD PROC NOTE"
+    ],
+    "nsn": "4210015193210",
+    "pr": "7019096400",
+    "description": "EXTINGUISHER,FIRE",
+    "clin": "0001",
+    "unit": "EA",
+    "qty": 100,
+    "deliveryDays": "162",
+    "fob": "ORIGIN",
+    "qtyVariance": "PLUS 0% MINUS 0%",
+    "inspection": "DESTINATION",
+    "acceptance": "DESTINATION",
+    "pkgStd": "ASTM D3951 (commercial packaging)",
+    "marking": "Mark and label all packaging and packing in accordance with MIL-STD-129.",
+    "commercialPkg": true,
+    "palletization": "PALLETIZATION SHALL BE IN ACCORDANCE WITH RP001: DLA PACKAGING REQUIREMENTS FOR PROCUREMENT",
+    "requiredDelivery": "03/04/2027"
+   }
+  ],
+  "c": [
+   "252.225-7001",
+   "252.225-7012",
+   "52.223-3",
+   "252.223-7001",
+   "252.232-7006"
+  ],
+  "s": [
+   "MIL-STD-129 shipping and storage marking",
+   "ASTM D3951 commercial packaging"
+  ],
+  "n": [
+   "First Destination Transportation (FDT): quote FOB Origin; DLA arranges and pays freight.",
+   "Incorporates the DLA Master Solicitation for Automated Simplified Acquisitions (Revision 106, NOVEMBER 3, 2026).",
+   "Technical data (drawings/specs) is on cFolders: https://pcf1x.bsm.dla.mil/cfolders"
+  ],
+  "lines": 844
+ },
+ "SPE8E627T0682": {
+  "h": {
+   "solicitation": "SPE8E6-27-T-0682",
+   "issued": "2026-11-18",
+   "returnBy": "2026-11-30",
+   "buyer": "John Lieb",
+   "buyerCode": "PAA1267",
+   "buyerPhone": "445-737-6385",
+   "buyerEmail": "john.lieb@dla.mil",
+   "issuedBy": "DLA TROOP SUPPORT",
+   "setAside": "SMALL BUSINESS SET-ASIDE"
+  },
+  "i": [
+   {
+    "reqCodes": [
+     [
+      "RP001",
+      "DLA PACKAGING REQUIREMENTS FOR PROCUREMENT"
+     ],
+     [
+      "RQ011",
+      "REMOVAL OF GOVERNMENT IDENTIFICATION FROM NON-ACCEPTED SUPPLIES"
+     ],
+     [
+      "RD003",
+      "COVERED DEFENSE INFORMATION POTENTIALLY APPLIES"
+     ],
+     [
+      "RC001",
+      "DOCUMENTATION REQUIREMENTS FOR SOURCE APPROVAL REQUEST (SAR)"
+     ]
+    ],
+    "approved": [
+     [
+      "SEA PEARLS INC",
+      "0J7B6",
+      "L6"
+     ]
+    ],
+    "shipTo": [
+     "W26RK4",
+     "W6YN USALRCTR JB LANGLEY",
+     "BLDG 1610 PATCH RD AWCF SSF",
+     "FORT EUSTIS VA 23604-5577",
+     "US"
+    ],
+    "freightTo": [
+     "W26RK4",
+     "W6YN USALRCTR JB LANGLEY",
+     "BLDG 1610 PATCH RD AWCF SSF",
+     "FORT EUSTIS VA 23604-5577",
+     "US"
+    ],
+    "markFor": [
+     "W26RK4",
+     "W6YN USALRCTR JB LANGLEY",
+     "BLDG 1610 PATCH RD AWCF SSF",
+     "FORT EUSTIS VA 23604-5577",
+     "US"
+    ],
+    "transport": [
+     "SHIP BY TRACEABLE MEANS. DO NOT USE PARCEL POST."
+    ],
+    "nsn": "4220016698358",
+    "pr": "7019183954",
+    "description": "WEIGHT,DIVERS",
+    "shelfLife": "THIS MATERIAL DOES NOT HAVE A SHELF LIFE REQUIREMENT",
+    "drawings": [
+     {
+      "doc": "REFERENCE",
+      "rev": "DTD"
+     }
+    ],
+    "standard": "REFERENCE",
+    "drawing": "REFERENCE (rev DTD)",
+    "clin": "0001",
+    "unit": "EA",
+    "qty": 5,
+    "deliveryDays": "20",
+    "fob": "ORIGIN",
+    "qtyVariance": "PLUS 0% MINUS 0%",
+    "inspection": "DESTINATION",
+    "acceptance": "DESTINATION",
+    "pkgStd": "ASTM D3951 (commercial packaging)",
+    "marking": "Mark and label all packaging and packing in accordance with MIL-STD-129.",
+    "commercialPkg": true,
+    "palletization": "PALLETIZATION SHALL BE IN ACCORDANCE WITH RP001: DLA PACKAGING REQUIREMENTS FOR PROCUREMENT",
+    "tcn": "W26RK462670267",
+    "rdd": "282",
+    "requiredDelivery": "11/16/2026"
+   }
+  ],
+  "c": [
+   "252.225-7001",
+   "252.225-7012",
+   "52.223-3",
+   "252.223-7001",
+   "252.232-7006"
+  ],
+  "s": [
+   "MIL-STD-129 shipping and storage marking",
+   "ASTM D3951 commercial packaging"
+  ],
+  "n": [
+   "First Destination Transportation (FDT): quote FOB Origin; DLA arranges and pays freight.",
+   "Incorporates the DLA Master Solicitation for Automated Simplified Acquisitions (Revision 106, NOVEMBER 3, 2026).",
+   "Technical data (drawings/specs) is on cFolders: https://pcf1x.bsm.dla.mil/cfolders"
+  ],
+  "lines": 856
+ },
+ "SPE8E727T0525": {
+  "h": {
+   "solicitation": "SPE8E7-27-T-0525",
+   "issued": "2026-11-17",
+   "returnBy": "2026-11-27",
+   "buyer": "Kelly Mitchell",
+   "buyerCode": "PEPCAAZ",
+   "buyerPhone": "4457377988",
+   "buyerEmail": "kelly.mitchell@dla.mil",
+   "issuedBy": "DLA TROOP SUPPORT",
+   "setAside": "SMALL BUSINESS SET-ASIDE"
+  },
+  "i": [
+   {
+    "reqCodes": [
+     [
+      "RP001",
+      "DLA PACKAGING REQUIREMENTS FOR PROCUREMENT"
+     ],
+     [
+      "RQ011",
+      "REMOVAL OF GOVERNMENT IDENTIFICATION FROM NON-ACCEPTED SUPPLIES"
+     ]
+    ],
+    "approved": [
+     [
+      "TRUCK-LITE CO., LLC",
+      "13548",
+      "2701A"
+     ]
+    ],
+    "shipTo": [
+     "W45QRE",
+     "W6YR USALRCTR FT HOOD",
+     "BUILDING 89013 QUARTERMASTER LANE",
+     "FORT HOOD TX 76544",
+     "US"
+    ],
+    "freightTo": [
+     "W58HQC",
+     "W1S8 166TH AV FMT TNG SPT C",
+     "BLDG 91039",
+     "NEW SERVICE DRIVE",
+     "FORT HOOD TX 76544",
+     "US"
+    ],
+    "markFor": [
+     "W58HQC",
+     "W1S8 166TH AV FMT TNG SPT C",
+     "BLDG 91039",
+     "NEW SERVICE DRIVE",
+     "FORT HOOD TX 76544",
+     "US"
+    ],
+    "transport": [
+     "RDD 555 SHIPMENT. SHIP BY FASTEST TRACEABLE MEANS. DO NOT USE PARCEL POST."
+    ],
+    "nsn": "6220008452789",
+    "pr": "7019160697",
+    "description": "LIGHT,PARKING",
+    "clin": "0001",
+    "unit": "EA",
+    "qty": 2,
+    "deliveryDays": "10",
+    "fob": "ORIGIN",
+    "qtyVariance": "PLUS 0% MINUS 0%",
+    "inspection": "DESTINATION",
+    "acceptance": "DESTINATION",
+    "pkgStd": "ASTM D3951 (commercial packaging)",
+    "marking": "Mark and label all packaging and packing in accordance with MIL-STD-129.",
+    "commercialPkg": true,
+    "palletization": "PALLETIZATION SHALL BE IN ACCORDANCE WITH RP001: DLA PACKAGING REQUIREMENTS FOR PROCUREMENT",
+    "tcn": "W58HQC63070010",
+    "rdd": "555",
+    "requiredDelivery": "11/13/2026"
+   }
+  ],
+  "c": [
+   "252.225-7001",
+   "252.225-7012",
+   "52.223-3",
+   "252.223-7001",
+   "252.232-7006"
+  ],
+  "s": [
+   "MIL-STD-129 shipping and storage marking",
+   "ASTM D3951 commercial packaging"
+  ],
+  "n": [
+   "First Destination Transportation (FDT): quote FOB Origin; DLA arranges and pays freight.",
+   "Incorporates the DLA Master Solicitation for Automated Simplified Acquisitions (Revision 106, NOVEMBER 3, 2026).",
+   "Technical data (drawings/specs) is on cFolders: https://pcf1x.bsm.dla.mil/cfolders"
+  ],
+  "lines": 855
+ },
+ "SPE4A527T3416": {
+  "h": {
+   "solicitation": "SPE4A5-27-T-3416",
+   "issued": "2026-11-18",
+   "returnBy": "2026-11-25",
+   "buyer": "Kierra Young",
+   "buyerCode": "DKY0022",
+   "buyerPhone": "804-613-8984",
+   "buyerEmail": "Kierra.Young@dla.mil",
+   "issuedBy": "DLA WEAPONS SUPPORT",
+   "setAside": "SMALL BUSINESS SET-ASIDE"
+  },
+  "i": [
+   {
+    "reqCodes": [
+     [
+      "RP001",
+      "DLA PACKAGING REQUIREMENTS FOR PROCUREMENT"
+     ],
+     [
+      "RQ011",
+      "REMOVAL OF GOVERNMENT IDENTIFICATION FROM NON-ACCEPTED SUPPLIES"
+     ],
+     [
+      "RQ009",
+      "INSPECTION AND ACCEPTANCE AT ORIGIN"
+     ]
+    ],
+    "approved": [
+     [
+      "NATIONAL OCEANIC AND ATMOSPHERIC",
+      "0Z9D0",
+      "J390-SP001"
+     ],
+     [
+      "NATIONAL WEATHER SERVICE DBA",
+      "82187",
+      "J390-SPOO1"
+     ]
+    ],
+    "packaging": [
+     [
+      "QUP",
+      "001"
+     ],
+     [
+      "PRES MTHD",
+      "10"
+     ],
+     [
+      "CLNG/DRY",
+      "1"
+     ],
+     [
+      "PRESV MAT",
+      "00"
+     ],
+     [
+      "WRAP MAT",
+      "00"
+     ],
+     [
+      "CUSH/DUNN MAT",
+      "NA"
+     ],
+     [
+      "CUSH/DUNN THKNESS",
+      "C"
+     ],
+     [
+      "UNIT CONT",
+      "E5"
+     ],
+     [
+      "OPI",
+      "M"
+     ],
+     [
+      "INTRMDTE CONT",
+      "E5"
+     ],
+     [
+      "INTRMDTE CONT QTY",
+      "AAA"
+     ],
+     [
+      "PACK CODE",
+      "U"
+     ]
+    ],
+    "parcelTo": [
+     "SW3210",
+     "DLA DISTRIBUTION DEPOT HILL",
+     "7537 WARDLEIGH RD",
+     "HILL AFB UT 84056-5734",
+     "US"
+    ],
+    "freightTo": [
+     "SW3210",
+     "DLA DISTRIBUTION DEPOT HILL",
+     "DDHU CML 385-519-8103",
+     "7537 WARDLEIGH RD BLDG 849W",
+     "HILL AFB UT 84056-5734",
+     "US"
+    ],
+    "transport": [
+     "FOR TRANSPORTATION SEE DLAD DLAD PROC NOTE C19. FOR FIRST DESTINATION TRANSPORTATION SEE DLAD PROC NOTE"
+    ],
+    "nsn": "6660013693187",
+    "pr": "7009611294",
+    "description": "PARACHUTE,METEOROLOGY",
+    "iuid": "Item Unique Identification is not required by request of the Service customer. DFARS 252.211-7003(c)(1)(i) applies.",
+    "shelfLife": "THIS MATERIAL DOES NOT HAVE A SHELF LIFE REQUIREMENT",
+    "clin": "0001",
+    "unit": "EA",
+    "qty": 3906,
+    "deliveryDays": "85",
+    "fob": "ORIGIN",
+    "qtyVariance": "PLUS 0% MINUS 0%",
+    "inspection": "ORIGIN",
+    "acceptance": "ORIGIN",
+    "pkgStd": "MIL-STD-2073-1E",
+    "marking": "MARKING SHALL BE IN ACCORDANCE WITH MIL-STD-129.",
+    "specialMarking": "00 -00 No special marking",
+    "palletization": "PALLETIZATION SHALL BE IN ACCORDANCE WITH RP001: DLA PACKAGING REQUIREMENTS FOR PROCUREMENT",
+    "requiredDelivery": "09/27/2025"
+   }
+  ],
+  "c": [
+   "252.211-7003",
+   "252.225-7001",
+   "252.225-7012",
+   "52.223-3",
+   "252.223-7001",
+   "252.232-7006"
+  ],
+  "s": [
+   "MIL-STD-129 shipping and storage marking",
+   "MIL-STD-2073 military packaging"
+  ],
+  "n": [
+   "First Destination Transportation (FDT): quote FOB Origin; DLA arranges and pays freight.",
+   "Incorporates the DLA Master Solicitation for Automated Simplified Acquisitions (Revision 106, NOVEMBER 3, 2026).",
+   "Technical data (drawings/specs) is on cFolders: https://pcf1x.bsm.dla.mil/cfolders"
+  ],
+  "lines": 874
+ },
+ "SPE8E826T3309": {
+  "h": {
+   "solicitation": "SPE8E8-26-T-3309",
+   "issued": "2026-04-30",
+   "returnBy": "2026-05-11",
+   "buyer": "Alexis Selby",
+   "buyerCode": "PEPCABZ",
+   "buyerPhone": "DSN312-444-8487",
+   "buyerEmail": "alexis.selby@dla.mil",
+   "issuedBy": "DLA TROOP SUPPORT",
+   "setAside": "SMALL BUSINESS SET-ASIDE"
+  },
+  "i": [
+   {
+    "reqCodes": [
+     [
+      "RP001",
+      "DLA PACKAGING REQUIREMENTS FOR PROCUREMENT"
+     ],
+     [
+      "RQ011",
+      "REMOVAL OF GOVERNMENT IDENTIFICATION FROM NON-ACCEPTED SUPPLIES"
+     ],
+     [
+      "RD003",
+      "COVERED DEFENSE INFORMATION POTENTIALLY APPLIES"
+     ]
+    ],
+    "approved": [
+     [
+      "WARTSILA DYNAMIC POSITIONING, INC.",
+      "0N962",
+      "450-0000-1054-00"
+     ]
+    ],
+    "parcelTo": [
+     "W25G1U",
+     "W1A8 DLA DISTRIBUTION",
+     "DDSP NEW CUMBERLAND FACILITY",
+     "2083 NORMANDY DRIVE DOOR 113 TO 134",
+     "NEW CUMBERLAND PA 17070-5002",
+     "US"
+    ],
+    "freightTo": [
+     "W25G1U",
+     "W1A8 DLA DISTRIBUTION",
+     "DDSP NEW CUMBERLAND FACILITY",
+     "2083 NORMANDY DRIVE DOOR 113 TO 134",
+     "NEW CUMBERLAND PA 17070-5002",
+     "US"
+    ],
+    "transport": [
+     "FOR TRANSPORTATION SEE DLAD DLAD PROC NOTE C19. FOR FIRST DESTINATION TRANSPORTATION SEE DLAD PROC NOTE"
+    ],
+    "nsn": "6350015308850",
+    "pr": "7016565126",
+    "description": "HORN,SIGNAL",
+    "clin": "0001",
+    "unit": "EA",
+    "qty": 8,
+    "deliveryDays": "167",
+    "fob": "ORIGIN",
+    "qtyVariance": "PLUS 0% MINUS 0%",
+    "inspection": "DESTINATION",
+    "acceptance": "DESTINATION",
+    "pkgStd": "ASTM D3951 (commercial packaging)",
+    "marking": "Mark and label all packaging and packing in accordance with MIL-STD-129.",
+    "commercialPkg": true,
+    "palletization": "PALLETIZATION SHALL BE IN ACCORDANCE WITH RP001: DLA PACKAGING REQUIREMENTS FOR PROCUREMENT",
+    "requiredDelivery": "02/03/2027"
+   }
+  ],
+  "c": [
+   "252.225-7001",
+   "252.225-7012",
+   "52.223-3",
+   "252.223-7001",
+   "252.232-7006"
+  ],
+  "s": [
+   "MIL-STD-129 shipping and storage marking",
+   "ASTM D3951 commercial packaging"
+  ],
+  "n": [
+   "First Destination Transportation (FDT): quote FOB Origin; DLA arranges and pays freight.",
+   "Incorporates the DLA Master Solicitation for Automated Simplified Acquisitions (Revision 104, FEBRUARY 24, 2026).",
+   "Technical data (drawings/specs) is on cFolders: https://pcf1x.bsm.dla.mil/cfolders"
+  ],
+  "lines": 1125
+ },
+ "SPE8E527T0403": {
+  "h": {
+   "solicitation": "SPE8E5-27-T-0403",
+   "issued": "2026-11-02",
+   "returnBy": "2026-11-12",
+   "buyer": "Ira Hedgepeth",
+   "buyerCode": "DIH0005",
+   "buyerPhone": "445-737-8335",
+   "buyerEmail": "Ira.Hedgepeth@dla.mil",
+   "issuedBy": "DLA TROOP SUPPORT",
+   "setAside": "SMALL BUSINESS SET-ASIDE"
+  },
+  "i": [
+   {
+    "reqCodes": [
+     [
+      "RP001",
+      "DLA PACKAGING REQUIREMENTS FOR PROCUREMENT"
+     ],
+     [
+      "RQ011",
+      "REMOVAL OF GOVERNMENT IDENTIFICATION FROM NON-ACCEPTED SUPPLIES"
+     ]
+    ],
+    "approved": [
+     [
+      "THERMAL DYNAMICS CORP",
+      "17514",
+      "1-5000-2"
+     ],
+     [
+      "THE ESAB GROUP INC",
+      "3URA4",
+      "1-5830-2"
+     ],
+     [
+      "MILLER ELECTRIC MFG. LLC",
+      "3BH04",
+      "903777024"
+     ]
+    ],
+    "packaging": [
+     [
+      "QUP",
+      "001"
+     ],
+     [
+      "PRES MTHD",
+      "10"
+     ],
+     [
+      "CLNG/DRY",
+      "1"
+     ],
+     [
+      "PRESV MAT",
+      "00"
+     ],
+     [
+      "WRAP MAT",
+      "00"
+     ],
+     [
+      "CUSH/DUNN MAT",
+      "00"
+     ],
+     [
+      "CUSH/DUNN THKNESS",
+      "C"
+     ],
+     [
+      "UNIT CONT",
+      "00"
+     ],
+     [
+      "OPI",
+      "O"
+     ],
+     [
+      "PACK CODE",
+      "U"
+     ]
+    ],
+    "parcelTo": [
+     "W25G1U",
+     "W1A8 DLA DISTRIBUTION",
+     "DDSP NEW CUMBERLAND FACILITY",
+     "2083 NORMANDY DRIVE DOOR 113 TO 134",
+     "NEW CUMBERLAND PA 17070-5002",
+     "US"
+    ],
+    "freightTo": [
+     "W25G1U",
+     "W1A8 DLA DISTRIBUTION",
+     "DDSP NEW CUMBERLAND FACILITY",
+     "2083 NORMANDY DRIVE DOOR 113 TO 134",
+     "NEW CUMBERLAND PA 17070-5002",
+     "US"
+    ],
+    "transport": [
+     "FOR TRANSPORTATION SEE DLAD DLAD PROC NOTE C19. FOR FIRST DESTINATION TRANSPORTATION SEE DLAD PROC NOTE"
+    ],
+    "nsn": "3433013899940",
+    "pr": "7016178874",
+    "description": "PLASMA CUTTER,PORTA",
+    "drawings": [
+     {
+      "doc": "REFERENCE QAP 13873 CDRL-SHIPMANUL-16188",
+      "rev": "DTD 08/05/2016"
+     }
+    ],
+    "standard": "REFERENCE QAP 13873 CDRL-SHIPMANUL-16188",
+    "drawing": "REFERENCE QAP 13873 CDRL-SHIPMANUL-16188 (rev DTD 08/05/2016)",
+    "clin": "0001",
+    "unit": "EA",
+    "qty": 22,
+    "deliveryDays": "92",
+    "fob": "ORIGIN",
+    "qtyVariance": "PLUS 0% MINUS 0%",
+    "inspection": "DESTINATION",
+    "acceptance": "DESTINATION",
+    "pkgStd": "MIL-STD-2073-1E",
+    "marking": "MARKING SHALL BE IN ACCORDANCE WITH MIL-STD-129.",
+    "specialMarking": "00 -00 No special marking",
+    "palletization": "PALLETIZATION SHALL BE IN ACCORDANCE WITH RP001: DLA PACKAGING REQUIREMENTS FOR PROCUREMENT",
+    "requiredDelivery": "10/16/2026"
+   }
+  ],
+  "c": [
+   "252.225-7001",
+   "252.225-7012",
+   "52.223-3",
+   "252.223-7001",
+   "252.232-7006"
+  ],
+  "s": [
+   "MIL-STD-129 shipping and storage marking",
+   "MIL-STD-2073 military packaging"
+  ],
+  "n": [
+   "First Destination Transportation (FDT): quote FOB Origin; DLA arranges and pays freight.",
+   "Incorporates the DLA Master Solicitation for Automated Simplified Acquisitions (Revision 105, MAY 20, 2026).",
+   "Technical data (drawings/specs) is on cFolders: https://pcf1x.bsm.dla.mil/cfolders"
+  ],
+  "lines": 890
+ },
+ "SPE8E727T0316": {
+  "h": {
+   "solicitation": "SPE8E7-27-T-0316",
+   "issued": "2026-10-29",
+   "returnBy": "2026-11-09",
+   "buyer": "Kelly Mitchell",
+   "buyerCode": "PEPCAAZ",
+   "buyerPhone": "4457377988",
+   "buyerEmail": "kelly.mitchell@dla.mil",
+   "issuedBy": "DLA TROOP SUPPORT",
+   "setAside": "SMALL BUSINESS SET-ASIDE"
+  },
+  "i": [
+   {
+    "reqCodes": [
+     [
+      "RP001",
+      "DLA PACKAGING REQUIREMENTS FOR PROCUREMENT"
+     ],
+     [
+      "RQ011",
+      "REMOVAL OF GOVERNMENT IDENTIFICATION FROM NON-ACCEPTED SUPPLIES"
+     ],
+     [
+      "RD003",
+      "COVERED DEFENSE INFORMATION POTENTIALLY APPLIES"
+     ],
+     [
+      "IP025",
+      "PACKAGING, MARKING, AND SHIPPING OF HAZARDOUS MATERIALS"
+     ]
+    ],
+    "approved": [
+     [
+      "MAG INSTRUMENT, INC.",
+      "06134",
+      "166-000-160"
+     ],
+     [
+      "MAG INSTRUMENT, INC.",
+      "06134",
+      "XL200-S3036"
+     ]
+    ],
+    "packaging": [
+     [
+      "QUP",
+      "001"
+     ],
+     [
+      "PRES MTHD",
+      "10"
+     ],
+     [
+      "CLNG/DRY",
+      "1"
+     ],
+     [
+      "PRESV MAT",
+      "00"
+     ],
+     [
+      "WRAP MAT",
+      "00"
+     ],
+     [
+      "CUSH/DUNN MAT",
+      "00"
+     ],
+     [
+      "CUSH/DUNN THKNESS",
+      "0"
+     ],
+     [
+      "UNIT CONT",
+      "10"
+     ],
+     [
+      "OPI",
+      "O"
+     ],
+     [
+      "INTRMDTE CONT",
+      "D3"
+     ],
+     [
+      "INTRMDTE CONT QTY",
+      "AAA"
+     ],
+     [
+      "PACK CODE",
+      "U"
+     ]
+    ],
+    "parcelTo": [
+     "W62G2T",
+     "W1A8 DLA DIST SAN JOAQUIN",
+     "25600 S CHRISMAN RD",
+     "REC WHSE 57",
+     "TRACY CA 95304-5000",
+     "US"
+    ],
+    "freightTo": [
+     "W62G2T",
+     "W1A8 DLA DIST SAN JOAQUIN",
+     "25600 S CHRISMAN ROAD",
+     "25600 S CHRISMAN RD REC WHSE 57",
+     "TRACY CA 95304-5000",
+     "US"
+    ],
+    "transport": [
+     "FOR TRANSPORTATION SEE DLAD DLAD PROC NOTE C19. FOR FIRST DESTINATION TRANSPORTATION SEE DLAD PROC NOTE"
+    ],
+    "nsn": "6230016511998",
+    "pr": "7018912878",
+    "description": "FLASHLIGHT",
+    "clin": "0001",
+    "unit": "EA",
+    "qty": 220,
+    "deliveryDays": "53",
+    "fob": "ORIGIN",
+    "qtyVariance": "PLUS 0% MINUS 0%",
+    "inspection": "DESTINATION",
+    "acceptance": "DESTINATION",
+    "pkgStd": "MIL-STD-2073-1E",
+    "marking": "MARKING SHALL BE IN ACCORDANCE WITH MIL-STD-129.",
+    "specialMarking": "00 -00 No special marking",
+    "palletization": "PALLETIZATION SHALL BE IN ACCORDANCE WITH RP001: DLA PACKAGING REQUIREMENTS FOR PROCUREMENT",
+    "requiredDelivery": "02/24/2027"
+   }
+  ],
+  "c": [
+   "252.225-7001",
+   "252.225-7012",
+   "52.223-3",
+   "252.223-7001",
+   "252.232-7006"
+  ],
+  "s": [
+   "MIL-STD-129 shipping and storage marking",
+   "MIL-STD-2073 military packaging"
+  ],
+  "n": [
+   "First Destination Transportation (FDT): quote FOB Origin; DLA arranges and pays freight.",
+   "Incorporates the DLA Master Solicitation for Automated Simplified Acquisitions (Revision 105, MAY 20, 2026).",
+   "Technical data (drawings/specs) is on cFolders: https://pcf1x.bsm.dla.mil/cfolders"
+  ],
+  "lines": 860
+ },
+ "SPE8E727T0320": {
+  "h": {
+   "solicitation": "SPE8E7-27-T-0320",
+   "issued": "2026-10-29",
+   "returnBy": "2026-11-09",
+   "buyer": "Kelly Mitchell",
+   "buyerCode": "PEPCAAZ",
+   "buyerPhone": "4457377988",
+   "buyerEmail": "kelly.mitchell@dla.mil",
+   "issuedBy": "DLA TROOP SUPPORT",
+   "setAside": "SMALL BUSINESS SET-ASIDE"
+  },
+  "i": [
+   {
+    "reqCodes": [
+     [
+      "RP001",
+      "DLA PACKAGING REQUIREMENTS FOR PROCUREMENT"
+     ],
+     [
+      "RD003",
+      "COVERED DEFENSE INFORMATION POTENTIALLY APPLIES"
+     ],
+     [
+      "RQ011",
+      "REMOVAL OF GOVERNMENT IDENTIFICATION FROM NON-ACCEPTED SUPPLIES"
+     ]
+    ],
+    "approved": [
+     [
+      "STREAMLIGHT INC",
+      "56654",
+      "90513"
+     ]
+    ],
+    "parcelTo": [
+     "W62G2T",
+     "W1A8 DLA DIST SAN JOAQUIN",
+     "25600 S CHRISMAN RD",
+     "REC WHSE 57",
+     "TRACY CA 95304-5000",
+     "US"
+    ],
+    "freightTo": [
+     "W62G2T",
+     "W1A8 DLA DIST SAN JOAQUIN",
+     "25600 S CHRISMAN ROAD",
+     "25600 S CHRISMAN RD REC WHSE 57",
+     "TRACY CA 95304-5000",
+     "US"
+    ],
+    "transport": [
+     "FOR TRANSPORTATION SEE DLAD DLAD PROC NOTE C19. FOR FIRST DESTINATION TRANSPORTATION SEE DLAD PROC NOTE"
+    ],
+    "nsn": "6230016180929",
+    "pr": "7018911986",
+    "description": "FLASHLIGHT",
+    "clin": "0001",
+    "unit": "EA",
+    "qty": 80,
+    "deliveryDays": "43",
+    "fob": "ORIGIN",
+    "qtyVariance": "PLUS 0% MINUS 0%",
+    "inspection": "DESTINATION",
+    "acceptance": "DESTINATION",
+    "pkgStd": "ASTM D3951 (commercial packaging)",
+    "marking": "Mark and label all packaging and packing in accordance with MIL-STD-129.",
+    "commercialPkg": true,
+    "palletization": "PALLETIZATION SHALL BE IN ACCORDANCE WITH RP001: DLA PACKAGING REQUIREMENTS FOR PROCUREMENT",
+    "requiredDelivery": "02/25/2027"
+   }
+  ],
+  "c": [
+   "252.225-7001",
+   "252.225-7012",
+   "52.223-3",
+   "252.223-7001",
+   "252.232-7006"
+  ],
+  "s": [
+   "MIL-STD-129 shipping and storage marking",
+   "ASTM D3951 commercial packaging"
+  ],
+  "n": [
+   "First Destination Transportation (FDT): quote FOB Origin; DLA arranges and pays freight.",
+   "Incorporates the DLA Master Solicitation for Automated Simplified Acquisitions (Revision 105, MAY 20, 2026).",
+   "Technical data (drawings/specs) is on cFolders: https://pcf1x.bsm.dla.mil/cfolders"
+  ],
+  "lines": 868
+ },
+ "SPE7L327T1593": {
+  "h": {
+   "solicitation": "SPE7L3-27-T-1593",
+   "issued": "2026-10-30",
+   "returnBy": "2026-11-09",
+   "buyer": "KATELYN YOUNG",
+   "buyerCode": "PLCL67L",
+   "buyerPhone": "614-738-1186",
+   "buyerEmail": "KATELYN.YOUNG@DLA.MIL",
+   "issuedBy": "DLA WEAPONS SUPPORT",
+   "setAside": "SMALL BUSINESS SET-ASIDE"
+  },
+  "i": [
+   {
+    "reqCodes": [
+     [
+      "RD003",
+      "COVERED DEFENSE INFORMATION POTENTIALLY APPLIES"
+     ],
+     [
+      "RP001",
+      "DLA PACKAGING REQUIREMENTS FOR PROCUREMENT"
+     ],
+     [
+      "RQ011",
+      "REMOVAL OF GOVERNMENT IDENTIFICATION FROM NON-ACCEPTED SUPPLIES"
+     ],
+     [
+      "RQ018",
+      "CONTRACTOR RETENTION OF SUPPLY CHAIN TRACEABILITY DOCUMENTATION"
+     ]
+    ],
+    "approved": [
+     [
+      "VICTORINOX SWISS ARMY, INC.",
+      "1NL21",
+      "0.8461.MWUS"
+     ],
+     [
+      "WINDROSE GROUP LLC, THE",
+      "7KFS1",
+      "0.8461.MWUS"
+     ]
+    ],
+    "parcelTo": [
+     "W25G1U",
+     "W1A8 DLA DISTRIBUTION",
+     "DDSP NEW CUMBERLAND FACILITY",
+     "2083 NORMANDY DRIVE DOOR 113 TO 134",
+     "NEW CUMBERLAND PA 17070-5002",
+     "US"
+    ],
+    "freightTo": [
+     "W25G1U",
+     "W1A8 DLA DISTRIBUTION",
+     "DDSP NEW CUMBERLAND FACILITY",
+     "2083 NORMANDY DRIVE DOOR 113 TO 134",
+     "NEW CUMBERLAND PA 17070-5002",
+     "US"
+    ],
+    "transport": [
+     "FOR TRANSPORTATION SEE DLAD DLAD PROC NOTE C19. FOR FIRST DESTINATION TRANSPORTATION SEE DLAD PROC NOTE"
+    ],
+    "nsn": "1095016531166",
+    "pr": "7018663968",
+    "description": "KNIFE,COMBAT",
+    "iuid": "Item Unique Identification is not required by request of the Service customer. DFARS 252.211-7003(c)(1)(i) applies.",
+    "shelfLife": "THIS MATERIAL DOES NOT HAVE A SHELF LIFE REQUIREMENT",
+    "clin": "0001",
+    "unit": "EA",
+    "qty": 30,
+    "deliveryDays": "112",
+    "fob": "ORIGIN",
+    "qtyVariance": "PLUS 0% MINUS 0%",
+    "inspection": "DESTINATION",
+    "acceptance": "DESTINATION",
+    "pkgStd": "ASTM D3951 (commercial packaging)",
+    "marking": "Mark and label all packaging and packing in accordance with MIL-STD-129.",
+    "commercialPkg": true,
+    "palletization": "PALLETIZATION SHALL BE IN ACCORDANCE WITH RP001: DLA PACKAGING REQUIREMENTS FOR PROCUREMENT",
+    "requiredDelivery": "10/31/2027"
+   }
+  ],
+  "c": [
+   "252.211-7003",
+   "252.225-7001",
+   "252.225-7012",
+   "52.223-3",
+   "252.223-7001",
+   "252.232-7006"
+  ],
+  "s": [
+   "MIL-STD-129 shipping and storage marking",
+   "ASTM D3951 commercial packaging"
+  ],
+  "n": [
+   "First Destination Transportation (FDT): quote FOB Origin; DLA arranges and pays freight.",
+   "Incorporates the DLA Master Solicitation for Automated Simplified Acquisitions (Revision 105, MAY 20, 2026).",
+   "Technical data (drawings/specs) is on cFolders: https://pcf1x.bsm.dla.mil/cfolders"
+  ],
+  "lines": 874
+ },
+ "SPE8E927T0357": {
+  "h": {
+   "solicitation": "SPE8E9-27-T-0357",
+   "issued": "2026-10-29",
+   "returnBy": "2026-11-09",
+   "buyer": "Matthew Kruc",
+   "buyerCode": "PEPCAEZ",
+   "buyerPhone": "4457371261",
+   "buyerEmail": "Matthew.Kruc@dla.mil",
+   "issuedBy": "DLA TROOP SUPPORT",
+   "setAside": "SMALL BUSINESS SET-ASIDE"
+  },
+  "i": [
+   {
+    "reqCodes": [
+     [
+      "RP001",
+      "DLA PACKAGING REQUIREMENTS FOR PROCUREMENT"
+     ],
+     [
+      "RQ011",
+      "REMOVAL OF GOVERNMENT IDENTIFICATION FROM NON-ACCEPTED SUPPLIES"
+     ],
+     [
+      "RD003",
+      "COVERED DEFENSE INFORMATION POTENTIALLY APPLIES"
+     ]
+    ],
+    "approved": [
+     [
+      "WESCO DISTRIBUTION, INC.",
+      "2B094",
+      "BULLET12YA"
+     ]
+    ],
+    "parcelTo": [
+     "SW3210",
+     "DLA DISTRIBUTION DEPOT HILL",
+     "7537 WARDLEIGH RD",
+     "HILL AFB UT 84056-5734",
+     "US"
+    ],
+    "freightTo": [
+     "SW3210",
+     "DLA DISTRIBUTION DEPOT HILL",
+     "DDHU CML 385-519-8103",
+     "7537 WARDLEIGH RD BLDG 849W",
+     "HILL AFB UT 84056-5734",
+     "US"
+    ],
+    "transport": [
+     "FOR TRANSPORTATION SEE DLAD DLAD PROC NOTE C19. FOR FIRST DESTINATION TRANSPORTATION SEE DLAD PROC NOTE"
+    ],
+    "nsn": "6230015646856",
+    "pr": "7018911405",
+    "description": "FLOODLIGHT,ELECTRIC",
+    "clin": "0001",
+    "unit": "EA",
+    "qty": 60,
+    "deliveryDays": "45",
+    "fob": "ORIGIN",
+    "qtyVariance": "PLUS 0% MINUS 0%",
+    "inspection": "DESTINATION",
+    "acceptance": "DESTINATION",
+    "pkgStd": "ASTM D3951 (commercial packaging)",
+    "marking": "Mark and label all packaging and packing in accordance with MIL-STD-129.",
+    "commercialPkg": true,
+    "palletization": "PALLETIZATION SHALL BE IN ACCORDANCE WITH RP001: DLA PACKAGING REQUIREMENTS FOR PROCUREMENT",
+    "requiredDelivery": "03/05/2027"
+   }
+  ],
+  "c": [
+   "252.225-7001",
+   "252.225-7012",
+   "52.223-3",
+   "252.223-7001",
+   "252.232-7006"
+  ],
+  "s": [
+   "MIL-STD-129 shipping and storage marking",
+   "ASTM D3951 commercial packaging"
+  ],
+  "n": [
+   "First Destination Transportation (FDT): quote FOB Origin; DLA arranges and pays freight.",
+   "Incorporates the DLA Master Solicitation for Automated Simplified Acquisitions (Revision 105, MAY 20, 2026).",
+   "Technical data (drawings/specs) is on cFolders: https://pcf1x.bsm.dla.mil/cfolders"
+  ],
+  "lines": 849
+ },
+ "SPE8E627T0303": {
+  "h": {
+   "solicitation": "SPE8E6-27-T-0303",
+   "issued": "2026-10-21",
+   "returnBy": "2026-11-02",
+   "buyer": "John Lieb",
+   "buyerCode": "PAA1267",
+   "buyerPhone": "445-737-6385",
+   "buyerEmail": "john.lieb@dla.mil",
+   "issuedBy": "DLA TROOP SUPPORT",
+   "setAside": "SMALL BUSINESS SET-ASIDE"
+  },
+  "i": [
+   {
+    "reqCodes": [
+     [
+      "RP001",
+      "DLA PACKAGING REQUIREMENTS FOR PROCUREMENT"
+     ],
+     [
+      "RQ011",
+      "REMOVAL OF GOVERNMENT IDENTIFICATION FROM NON-ACCEPTED SUPPLIES"
+     ],
+     [
+      "RD003",
+      "COVERED DEFENSE INFORMATION POTENTIALLY APPLIES"
+     ]
+    ],
+    "approved": [
+     [
+      "MUSTANG SURVIVAL, INC.",
+      "1CJ91",
+      "MRD190"
+     ],
+     [
+      "BIRDON AMERICA INC",
+      "6KT72",
+      "MRD190"
+     ]
+    ],
+    "parcelTo": [
+     "W62G2T",
+     "W1A8 DLA DIST SAN JOAQUIN",
+     "25600 S CHRISMAN RD",
+     "REC WHSE 57",
+     "TRACY CA 95304-5000",
+     "US"
+    ],
+    "freightTo": [
+     "W62G2T",
+     "W1A8 DLA DIST SAN JOAQUIN",
+     "25600 S CHRISMAN ROAD",
+     "25600 S CHRISMAN RD REC WHSE 57",
+     "TRACY CA 95304-5000",
+     "US"
+    ],
+    "transport": [
+     "FOR TRANSPORTATION SEE DLAD DLAD PROC NOTE C19. FOR FIRST DESTINATION TRANSPORTATION SEE DLAD PROC NOTE"
+    ],
+    "nsn": "4220016605574",
+    "pr": "7018160743",
+    "description": "LIFT BAG,UNDERWATER",
+    "drawings": [
+     {
+      "doc": "REFERENCE",
+      "rev": "DTD"
+     }
+    ],
+    "standard": "REFERENCE",
+    "drawing": "REFERENCE (rev DTD)",
+    "clin": "0001",
+    "unit": "EA",
+    "qty": 30,
+    "deliveryDays": "67",
+    "fob": "ORIGIN",
+    "qtyVariance": "PLUS 0% MINUS 0%",
+    "inspection": "DESTINATION",
+    "acceptance": "DESTINATION",
+    "pkgStd": "ASTM D3951 (commercial packaging)",
+    "marking": "Mark and label all packaging and packing in accordance with MIL-STD-129.",
+    "commercialPkg": true,
+    "palletization": "PALLETIZATION SHALL BE IN ACCORDANCE WITH RP001: DLA PACKAGING REQUIREMENTS FOR PROCUREMENT",
+    "requiredDelivery": "03/15/2027"
+   }
+  ],
+  "c": [
+   "252.225-7001",
+   "252.225-7012",
+   "52.223-3",
+   "252.223-7001",
+   "252.232-7006"
+  ],
+  "s": [
+   "MIL-STD-129 shipping and storage marking",
+   "ASTM D3951 commercial packaging"
+  ],
+  "n": [
+   "First Destination Transportation (FDT): quote FOB Origin; DLA arranges and pays freight.",
+   "Incorporates the DLA Master Solicitation for Automated Simplified Acquisitions (Revision 105, MAY 20, 2026).",
+   "Technical data (drawings/specs) is on cFolders: https://pcf1x.bsm.dla.mil/cfolders"
+  ],
+  "lines": 847
+ },
+ "SPE7L726T4783": {
+  "h": {
+   "solicitation": "SPE7L7-26-T-4783",
+   "issued": "2026-08-17",
+   "returnBy": "2026-08-27",
+   "buyer": "Laura Burd",
+   "buyerCode": "PLCL60Z",
+   "buyerPhone": "6145163384",
+   "buyerEmail": "LAURA.M.BURD@DLA.MIL",
+   "issuedBy": "DLA LAND AND MARITIME",
+   "setAside": "SMALL BUSINESS SET-ASIDE"
+  },
+  "i": [
+   {
+    "reqCodes": [
+     [
+      "RP001",
+      "DLA PACKAGING REQUIREMENTS FOR PROCUREMENT"
+     ],
+     [
+      "RQ011",
+      "REMOVAL OF GOVERNMENT IDENTIFICATION FROM NON-ACCEPTED SUPPLIES"
+     ],
+     [
+      "RQ034",
+      "HAZARDOUS COMMUNICATION STANDARD NOTICE"
+     ],
+     [
+      "RQ017",
+      "PHYSICAL INDENTIFICATION/BARE ITEM MARKING"
+     ],
+     [
+      "RS023",
+      "Shelf-life requirement RS001 for a TYPE I (CODE S) item with a"
+     ],
+     [
+      "IP025",
+      "PACKAGING, MARKING, AND SHIPPING OF HAZARDOUS MATERIALS"
+     ]
+    ],
+    "approved": [
+     [
+      "PHYSIO CONTROL CORP",
+      "0NMT8",
+      "11141-000100"
+     ]
+    ],
+    "packaging": [
+     [
+      "QUP",
+      "001"
+     ],
+     [
+      "PRES MTHD",
+      "HM"
+     ],
+     [
+      "CLNG/DRY",
+      "1"
+     ],
+     [
+      "PRESV MAT",
+      "ZZ"
+     ],
+     [
+      "WRAP MAT",
+      "ZZ"
+     ],
+     [
+      "CUSH/DUNN MAT",
+      "ZZ"
+     ],
+     [
+      "CUSH/DUNN THKNESS",
+      "C"
+     ],
+     [
+      "UNIT CONT",
+      "D3"
+     ],
+     [
+      "OPI",
+      "M"
+     ],
+     [
+      "INTRMDTE CONT",
+      "ZZ"
+     ],
+     [
+      "INTRMDTE CONT QTY",
+      "AAA"
+     ],
+     [
+      "PACK CODE",
+      "U"
+     ]
+    ],
+    "shipTo": [
+     "W34GMT",
+     "0129 CS BN CO A COMPOSITE",
+     "AWCF SSF",
+     "BLDG 5505A WICKHAM AVE",
+     "FORT CAMPBELL KY 42223-5000",
+     "US"
+    ],
+    "freightTo": [
+     "W34GMT",
+     "0129 CS BN CO A COMPOSITE",
+     "AWCF SSF",
+     "BLDG 5505A WICKHAM AVE",
+     "FORT CAMPBELL KY 42223-5000",
+     "US"
+    ],
+    "markFor": [
+     "W34GMT",
+     "0129 CS BN CO A COMPOSITE",
+     "AWCF SSF",
+     "BLDG 5505A WICKHAM AVE",
+     "FORT CAMPBELL KY 42223-5000",
+     "US"
+    ],
+    "transport": [
+     "SHIP BY TRACEABLE MEANS. DO NOT USE PARCEL POST."
+    ],
+    "nsn": "6135015928698",
+    "pr": "7017800013",
+    "description": "BATTERY,NONRECHARGEABLE",
+    "shelfLife": "shelf life of 60 months (non-extendable) applies to this item.",
+    "sampling": "THE SAMPLING METHOD SHALL BE IN ACCORDANCE WITH MIL-STD-1916 OR ASQ H1331, TABLE 1 OR A COMPARABLE ZERO BASED SAMPLING PLAN UNLESS OTHERWISE SPECIFIED BY THE CONTRACT. IF THE APPLICABLE DRAWING, SPECIFICATION, STANDARD, OR QUALITY ASSURANCE PROVISION (QAP) SPECIFIES CRITICAL, MAJOR AND/OR MINOR ATTRIBUTES, THEY SHALL BE ASSIGNED VERIFICAITON LEVELS OF VII, IV AND II OR AQLS OF 0.1, 1.0 AND 4.0 RES",
+    "clin": "0001",
+    "unit": "EA",
+    "qty": 1,
+    "deliveryDays": "20",
+    "fob": "DESTINATION",
+    "qtyVariance": "PLUS 0% MINUS 0%",
+    "inspection": "DESTINATION",
+    "acceptance": "DESTINATION",
+    "pkgStd": "MIL-STD-2073-1E",
+    "marking": "MARKING SHALL BE IN ACCORDANCE WITH MIL-STD-129.",
+    "specialMarking": "ZZ -ZZ Special Requirements",
+    "palletization": "PALLETIZATION SHALL BE IN ACCORDANCE WITH RP001: DLA PACKAGING REQUIREMENTS FOR PROCUREMENT",
+    "tcn": "W34GMT62130149",
+    "rdd": "228",
+    "requiredDelivery": "08/06/2026"
+   }
+  ],
+  "c": [
+   "252.225-7001",
+   "252.225-7012",
+   "52.223-3",
+   "252.223-7001",
+   "252.232-7006"
+  ],
+  "s": [
+   "MIL-STD-129 shipping and storage marking",
+   "MIL-STD-2073 military packaging",
+   "MIL-STD-1916 sampling inspection"
+  ],
+  "n": [
+   "Incorporates the DLA Master Solicitation for Automated Simplified Acquisitions (Revision 105, MAY 20, 2026).",
+   "Technical data (drawings/specs) is on cFolders: https://pcf1x.bsm.dla.mil/cfolders"
+  ],
+  "lines": 883
+ },
+ "SPE7L127T2058": {
+  "h": {
+   "solicitation": "SPE7L1-27-T-2058",
+   "issued": "2026-10-23",
+   "returnBy": "2026-11-02",
+   "buyer": "MICHAEL NORDAHL",
+   "buyerCode": "PLCL689",
+   "buyerPhone": "4457370596",
+   "buyerEmail": "dla.flbc2prs@dla.mil",
+   "issuedBy": "DLA WEAPONS SUPPORT",
+   "setAside": "SMALL BUSINESS SET-ASIDE"
+  },
+  "i": [
+   {
+    "reqCodes": [
+     [
+      "RP001",
+      "DLA PACKAGING REQUIREMENTS FOR PROCUREMENT"
+     ],
+     [
+      "RQ011",
+      "REMOVAL OF GOVERNMENT IDENTIFICATION FROM NON-ACCEPTED SUPPLIES"
+     ]
+    ],
+    "approved": [
+     [
+      "LIFT TECHNOLOGIES INC DBA LIFT-TEK",
+      "1QNQ0",
+      "2J-266328"
+     ]
+    ],
+    "parcelTo": [
+     "W25G1U",
+     "W1A8 DLA DISTRIBUTION",
+     "DDSP NEW CUMBERLAND FACILITY",
+     "2083 NORMANDY DRIVE DOOR 113 TO 134",
+     "NEW CUMBERLAND PA 17070-5002",
+     "US"
+    ],
+    "freightTo": [
+     "W25G1U",
+     "W1A8 DLA DISTRIBUTION",
+     "DDSP NEW CUMBERLAND FACILITY",
+     "2083 NORMANDY DRIVE DOOR 113 TO 134",
+     "NEW CUMBERLAND PA 17070-5002",
+     "US"
+    ],
+    "transport": [
+     "FOR TRANSPORTATION SEE DLAD DLAD PROC NOTE C19. FOR FIRST DESTINATION TRANSPORTATION SEE DLAD PROC NOTE"
+    ],
+    "nsn": "5340016186326",
+    "pr": "7018831884",
+    "description": "ROD,STRAIGHT,HEADLESS",
+    "clin": "0001",
+    "unit": "EA",
+    "qty": 8,
+    "deliveryDays": "168",
+    "fob": "ORIGIN",
+    "qtyVariance": "PLUS 0% MINUS 0%",
+    "inspection": "DESTINATION",
+    "acceptance": "DESTINATION",
+    "pkgStd": "ASTM D3951 (commercial packaging)",
+    "marking": "Mark and label all packaging and packing in accordance with MIL-STD-129.",
+    "commercialPkg": true,
+    "palletization": "PALLETIZATION SHALL BE IN ACCORDANCE WITH RP001: DLA PACKAGING REQUIREMENTS FOR PROCUREMENT",
+    "requiredDelivery": "04/11/2027"
+   }
+  ],
+  "c": [
+   "252.225-7001",
+   "252.225-7012",
+   "52.223-3",
+   "252.223-7001",
+   "252.232-7006"
+  ],
+  "s": [
+   "MIL-STD-129 shipping and storage marking",
+   "ASTM D3951 commercial packaging"
+  ],
+  "n": [
+   "First Destination Transportation (FDT): quote FOB Origin; DLA arranges and pays freight.",
+   "Incorporates the DLA Master Solicitation for Automated Simplified Acquisitions (Revision 105, MAY 20, 2026).",
+   "Technical data (drawings/specs) is on cFolders: https://pcf1x.bsm.dla.mil/cfolders"
+  ],
+  "lines": 870
+ },
+ "SPE8E627T0240": {
+  "h": {
+   "solicitation": "SPE8E6-27-T-0240",
+   "issued": "2026-10-15",
+   "returnBy": "2026-10-26",
+   "buyer": "John Lieb",
+   "buyerCode": "PAA1267",
+   "buyerPhone": "445-737-6385",
+   "buyerEmail": "john.lieb@dla.mil",
+   "issuedBy": "DLA TROOP SUPPORT",
+   "setAside": "SMALL BUSINESS SET-ASIDE"
+  },
+  "i": [
+   {
+    "reqCodes": [
+     [
+      "RP001",
+      "DLA PACKAGING REQUIREMENTS FOR PROCUREMENT"
+     ],
+     [
+      "RD003",
+      "COVERED DEFENSE INFORMATION POTENTIALLY APPLIES"
+     ],
+     [
+      "RQ011",
+      "REMOVAL OF GOVERNMENT IDENTIFICATION FROM NON-ACCEPTED SUPPLIES"
+     ]
+    ],
+    "approved": [
+     [
+      "THE HELLAN STRAINER CO",
+      "1QZK3",
+      "A31170035"
+     ]
+    ],
+    "parcelTo": [
+     "SW3218",
+     "DLA DISTRIBUTION SAN DIEGO",
+     "3581 CUMMINGS ROAD BLDG 3581",
+     "SAN DIEGO CA 92136-3581",
+     "US"
+    ],
+    "freightTo": [
+     "SW3218",
+     "DLA DISTRIBUTION SAN DIEGO",
+     "3581 CUMMINGS ROAD BLDG 3581",
+     "SAN DIEGO CA 92136-3581",
+     "US"
+    ],
+    "transport": [
+     "FOR TRANSPORTATION SEE DLAD DLAD PROC NOTE C19. FOR FIRST DESTINATION TRANSPORTATION SEE DLAD PROC NOTE"
+    ],
+    "nsn": "4210015088455",
+    "pr": "7018729664",
+    "description": "RACK,FIRE HOSE",
+    "clin": "0001",
+    "unit": "EA",
+    "qty": 13,
+    "deliveryDays": "167",
+    "fob": "ORIGIN",
+    "qtyVariance": "PLUS 0% MINUS 0%",
+    "inspection": "DESTINATION",
+    "acceptance": "DESTINATION",
+    "pkgStd": "ASTM D3951 (commercial packaging)",
+    "marking": "Mark and label all packaging and packing in accordance with MIL-STD-129.",
+    "commercialPkg": true,
+    "palletization": "PALLETIZATION SHALL BE IN ACCORDANCE WITH RP001: DLA PACKAGING REQUIREMENTS FOR PROCUREMENT",
+    "requiredDelivery": "04/15/2027"
+   }
+  ],
+  "c": [
+   "252.225-7012",
+   "52.223-3",
+   "252.223-7001",
+   "252.232-7006"
+  ],
+  "s": [
+   "MIL-STD-129 shipping and storage marking",
+   "ASTM D3951 commercial packaging"
+  ],
+  "n": [
+   "First Destination Transportation (FDT): quote FOB Origin; DLA arranges and pays freight.",
+   "Incorporates the DLA Master Solicitation for Automated Simplified Acquisitions (Revision 105, MAY 20, 2026).",
+   "Technical data (drawings/specs) is on cFolders: https://pcf1x.bsm.dla.mil/cfolders"
+  ],
+  "lines": 841
+ },
+ "SPE7L727T0239": {
+  "h": {
+   "solicitation": "SPE7L7-27-T-0239",
+   "issued": "2026-10-14",
+   "returnBy": "2026-10-26",
+   "buyer": "Laura Burd",
+   "buyerCode": "PLCL60Z",
+   "buyerPhone": "6145163384",
+   "buyerEmail": "LAURA.M.BURD@DLA.MIL",
+   "issuedBy": "DLA WEAPONS SUPPORT",
+   "setAside": "SMALL BUSINESS SET-ASIDE"
+  },
+  "i": [
+   {
+    "reqCodes": [
+     [
+      "RP001",
+      "DLA PACKAGING REQUIREMENTS FOR PROCUREMENT"
+     ],
+     [
+      "RQ011",
+      "REMOVAL OF GOVERNMENT IDENTIFICATION FROM NON-ACCEPTED SUPPLIES"
+     ],
+     [
+      "RQ034",
+      "HAZARDOUS COMMUNICATION STANDARD NOTICE"
+     ],
+     [
+      "RQ017",
+      "PHYSICAL IDENTIFICATION/BARE ITEM MARKING"
+     ],
+     [
+      "RS023",
+      "Shelf-life requirement RS001 for a TYPE I (CODE S) item with a"
+     ],
+     [
+      "IP025",
+      "PACKAGING, MARKING, AND SHIPPING OF HAZARDOUS MATERIALS"
+     ]
+    ],
+    "approved": [
+     [
+      "PHYSIO CONTROL CORP",
+      "0NMT8",
+      "11141-000100"
+     ]
+    ],
+    "packaging": [
+     [
+      "QUP",
+      "001"
+     ],
+     [
+      "PRES MTHD",
+      "HM"
+     ],
+     [
+      "CLNG/DRY",
+      "1"
+     ],
+     [
+      "PRESV MAT",
+      "ZZ"
+     ],
+     [
+      "WRAP MAT",
+      "ZZ"
+     ],
+     [
+      "CUSH/DUNN MAT",
+      "ZZ"
+     ],
+     [
+      "CUSH/DUNN THKNESS",
+      "C"
+     ],
+     [
+      "UNIT CONT",
+      "D3"
+     ],
+     [
+      "OPI",
+      "M"
+     ],
+     [
+      "INTRMDTE CONT",
+      "ZZ"
+     ],
+     [
+      "INTRMDTE CONT QTY",
+      "AAA"
+     ],
+     [
+      "PACK CODE",
+      "U"
+     ]
+    ],
+    "shipTo": [
+     "W51JVW",
+     "0256 MD CO MEDICAL COMPANY",
+     "5629 SR 16W BLDG 2123",
+     "STARKE FL 32091-0000",
+     "US"
+    ],
+    "freightTo": [
+     "W51JVW",
+     "0256 MD CO MEDICAL COMPANY",
+     "5629 SR 16W BLDG 2123",
+     "STARKE FL 32091-0000",
+     "US"
+    ],
+    "markFor": [
+     "W51JVW",
+     "0256 MD CO MEDICAL COMPANY",
+     "5629 SR 16W BLDG 2123",
+     "STARKE FL 32091-0000",
+     "US"
+    ],
+    "transport": [
+     "SHIP BY TRACEABLE MEANS. DO NOT USE PARCEL POST."
+    ],
+    "nsn": "6135015928698",
+    "pr": "7018627005",
+    "description": "BATTERY,NONRECHARGEABLE",
+    "shelfLife": "shelf life of 60 months (non-extendable) applies to this item.",
+    "sampling": "THE SAMPLING METHOD SHALL BE IN ACCORDANCE WITH MIL-STD-1916 OR ASQ H1331, TABLE 1 OR A COMPARABLE ZERO BASED SAMPLING PLAN UNLESS OTHERWISE SPECIFIED BY THE CONTRACT. IF THE APPLICABLE DRAWING, SPECIFICATION, STANDARD, OR QUALITY ASSURANCE PROVISION (QAP) SPECIFIES CRITICAL, MAJOR AND/OR MINOR ATTRIBUTES, THEY SHALL BE ASSIGNED VERIFICAITON LEVELS OF VII, IV AND II OR AQLS OF 0.1, 1.0 AND 4.0 RES",
+    "clin": "0001",
+    "unit": "EA",
+    "qty": 1,
+    "deliveryDays": "20",
+    "fob": "DESTINATION",
+    "qtyVariance": "PLUS 0% MINUS 0%",
+    "inspection": "DESTINATION",
+    "acceptance": "DESTINATION",
+    "pkgStd": "MIL-STD-2073-1E",
+    "marking": "MARKING SHALL BE IN ACCORDANCE WITH MIL-STD-129.",
+    "specialMarking": "ZZ -ZZ Special Requirements",
+    "palletization": "PALLETIZATION SHALL BE IN ACCORDANCE WITH RP001: DLA PACKAGING REQUIREMENTS FOR PROCUREMENT",
+    "tcn": "W51JVW62710004",
+    "rdd": "PROJ: TP 3",
+    "requiredDelivery": "10/01/2026"
+   }
+  ],
+  "c": [
+   "252.225-7001",
+   "252.225-7012",
+   "52.223-3",
+   "252.223-7001",
+   "252.232-7006"
+  ],
+  "s": [
+   "MIL-STD-129 shipping and storage marking",
+   "MIL-STD-2073 military packaging",
+   "MIL-STD-1916 sampling inspection"
+  ],
+  "n": [
+   "Incorporates the DLA Master Solicitation for Automated Simplified Acquisitions (Revision 105, MAY 20, 2026).",
+   "Technical data (drawings/specs) is on cFolders: https://pcf1x.bsm.dla.mil/cfolders"
+  ],
+  "lines": 880
+ },
+ "SPE7L726T5007": {
+  "h": {
+   "solicitation": "SPE7L7-26-T-5007",
+   "issued": "2026-08-28",
+   "returnBy": "2026-09-08",
+   "buyer": "Laura Burd",
+   "buyerCode": "PLCL60Z",
+   "buyerPhone": "6145163384",
+   "buyerEmail": "LAURA.M.BURD@DLA.MIL",
+   "issuedBy": "DLA LAND AND MARITIME",
+   "setAside": "SMALL BUSINESS SET-ASIDE"
+  },
+  "i": [
+   {
+    "reqCodes": [
+     [
+      "RP001",
+      "DLA PACKAGING REQUIREMENTS FOR PROCUREMENT"
+     ],
+     [
+      "RQ011",
+      "REMOVAL OF GOVERNMENT IDENTIFICATION FROM NON-ACCEPTED SUPPLIES"
+     ],
+     [
+      "RQ034",
+      "HAZARDOUS COMMUNICATION STANDARD NOTICE"
+     ],
+     [
+      "RQ017",
+      "PHYSICAL IDENTIFICATION/BARE ITEM MARKING"
+     ],
+     [
+      "RS023",
+      "Shelf-life requirement RS001 for a TYPE I (CODE S) item with a"
+     ],
+     [
+      "IP025",
+      "PACKAGING, MARKING, AND SHIPPING OF HAZARDOUS MATERIALS"
+     ],
+     [
+      "IP025",
+      "PACKAGING, MARKING, AND SHIPPING OF HAZARDOUS MATERIALS"
+     ],
+     [
+      "IP025",
+      "PACKAGING, MARKING, AND SHIPPING OF HAZARDOUS MATERIALS"
+     ]
+    ],
+    "approved": [
+     [
+      "PHYSIO CONTROL CORP",
+      "0NMT8",
+      "11141-000100"
+     ]
+    ],
+    "packaging": [
+     [
+      "QUP",
+      "001"
+     ],
+     [
+      "PRES MTHD",
+      "HM"
+     ],
+     [
+      "CLNG/DRY",
+      "1"
+     ],
+     [
+      "PRESV MAT",
+      "ZZ"
+     ],
+     [
+      "WRAP MAT",
+      "ZZ"
+     ],
+     [
+      "CUSH/DUNN MAT",
+      "ZZ"
+     ],
+     [
+      "CUSH/DUNN THKNESS",
+      "C"
+     ],
+     [
+      "UNIT CONT",
+      "D3"
+     ],
+     [
+      "OPI",
+      "M"
+     ],
+     [
+      "INTRMDTE CONT",
+      "ZZ"
+     ],
+     [
+      "INTRMDTE CONT QTY",
+      "AAA"
+     ],
+     [
+      "PACK CODE",
+      "U"
+     ]
+    ],
+    "shipTo": [
+     "W8001Z",
+     "0142 CS BN CO A COMPOSITE",
+     "1AD SUSTAINMENT BRIGADE SSA",
+     "21287 LIGHT INFANTRY AVENUE",
+     "FORT BLISS TX 79918-2527",
+     "US"
+    ],
+    "freightTo": [
+     "W8001Z",
+     "0142 CS BN CO A COMPOSITE",
+     "1AD SUSTAINMENT BRIGADE SSA",
+     "21287 LIGHT INFANTRY AVENUE",
+     "FORT BLISS TX 79918-2527",
+     "US"
+    ],
+    "markFor": [
+     "W8001Z",
+     "0142 CS BN CO A COMPOSITE",
+     "1AD SUSTAINMENT BRIGADE SSA",
+     "21287 LIGHT INFANTRY AVENUE",
+     "FORT BLISS TX 79918-2527",
+     "US"
+    ],
+    "transport": [
+     "SHIP BY TRACEABLE MEANS. DO NOT USE PARCEL POST.",
+     "SHIP BY TRACEABLE MEANS. DO NOT USE PARCEL POST."
+    ],
+    "nsn": "6135015928698",
+    "pr": "7017978310",
+    "description": "BATTERY,NONRECHARGEABLE",
+    "shelfLife": "shelf life of 60 months (non-extendable) applies to this item.",
+    "sampling": "THE SAMPLING METHOD SHALL BE IN ACCORDANCE WITH MIL-STD-1916 OR ASQ H1331, TABLE 1 OR A COMPARABLE ZERO BASED SAMPLING PLAN UNLESS OTHERWISE SPECIFIED BY THE CONTRACT. IF THE APPLICABLE DRAWING, SPECIFICATION, STANDARD, OR QUALITY ASSURANCE PROVISION (QAP) SPECIFIES CRITICAL, MAJOR AND/OR MINOR ATTRIBUTES, THEY SHALL BE ASSIGNED VERIFICAITON LEVELS OF VII, IV AND II OR AQLS OF 0.1, 1.0 AND 4.0 RES",
+    "clin": "0001",
+    "unit": "EA",
+    "qty": 7,
+    "deliveryDays": "20",
+    "fob": "DESTINATION",
+    "qtyVariance": "PLUS 0% MINUS 0%",
+    "inspection": "DESTINATION",
+    "acceptance": "DESTINATION",
+    "pkgStd": "MIL-STD-2073-1E",
+    "marking": "MARKING SHALL BE IN ACCORDANCE WITH MIL-STD-129.",
+    "specialMarking": "ZZ -ZZ Special Requirements",
+    "palletization": "PALLETIZATION SHALL BE IN ACCORDANCE WITH RP001: DLA PACKAGING REQUIREMENTS FOR PROCUREMENT",
+    "tcn": "W8001Z62260135",
+    "rdd": "241",
+    "requiredDelivery": "08/19/2026"
+   }
+  ],
+  "c": [
+   "252.225-7001",
+   "252.225-7012",
+   "52.223-3",
+   "252.223-7001",
+   "252.232-7006"
+  ],
+  "s": [
+   "MIL-STD-129 shipping and storage marking",
+   "MIL-STD-2073 military packaging",
+   "MIL-STD-1916 sampling inspection"
+  ],
+  "n": [
+   "Incorporates the DLA Master Solicitation for Automated Simplified Acquisitions (Revision 105, MAY 20, 2026).",
+   "Technical data (drawings/specs) is on cFolders: https://pcf1x.bsm.dla.mil/cfolders"
+  ],
+  "lines": 963
+ },
+ "SPE7M127T0423": {
+  "h": {
+   "solicitation": "SPE7M1-27-T-0423",
+   "issued": "2026-10-08",
+   "returnBy": "2026-10-19",
+   "buyer": "Michael Reese",
+   "buyerCode": "PMCMVCK",
+   "buyerPhone": "DSN(392)-693-0071",
+   "buyerEmail": "Michael.Reese@dla.mil",
+   "issuedBy": "DLA WEAPONS SUPPORT",
+   "setAside": "SMALL BUSINESS SET-ASIDE"
+  },
+  "i": [
+   {
+    "reqCodes": [
+     [
+      "RP001",
+      "DLA PACKAGING REQUIREMENTS FOR PROCUREMENT"
+     ],
+     [
+      "RQ011",
+      "REMOVAL OF GOVERNMENT IDENTIFICATION FROM NON-ACCEPTED SUPPLIES"
+     ]
+    ],
+    "approved": [
+     [
+      "ONEPATH NETWORKS INC",
+      "1LDA1",
+      "GL7230R4-50SMA-FC"
+     ]
+    ],
+    "parcelTo": [
+     "W25G1U",
+     "W1A8 DLA DISTRIBUTION",
+     "DDSP NEW CUMBERLAND FACILITY",
+     "2083 NORMANDY DRIVE DOOR 113 TO 134",
+     "NEW CUMBERLAND PA 17070-5002",
+     "US"
+    ],
+    "freightTo": [
+     "W25G1U",
+     "W1A8 DLA DISTRIBUTION",
+     "DDSP NEW CUMBERLAND FACILITY",
+     "2083 NORMANDY DRIVE DOOR 113 TO 134",
+     "NEW CUMBERLAND PA 17070-5002",
+     "US"
+    ],
+    "transport": [
+     "FOR TRANSPORTATION SEE DLAD DLAD PROC NOTE C19. FOR FIRST DESTINATION TRANSPORTATION SEE DLAD PROC NOTE"
+    ],
+    "nsn": "6030016943173",
+    "pr": "7018661593",
+    "description": "RECEIVER,LIGHT SIGNAL",
+    "clin": "0001",
+    "unit": "EA",
+    "qty": 1,
+    "deliveryDays": "219",
+    "fob": "ORIGIN",
+    "qtyVariance": "PLUS 0% MINUS 0%",
+    "inspection": "DESTINATION",
+    "acceptance": "DESTINATION",
+    "pkgStd": "ASTM D3951 (commercial packaging)",
+    "marking": "Mark and label all packaging and packing in accordance with MIL-STD-129.",
+    "commercialPkg": true,
+    "palletization": "PALLETIZATION SHALL BE IN ACCORDANCE WITH RP001: DLA PACKAGING REQUIREMENTS FOR PROCUREMENT",
+    "requiredDelivery": "10/31/2027"
+   }
+  ],
+  "c": [
+   "252.225-7001",
+   "252.225-7012",
+   "52.223-3",
+   "252.223-7001",
+   "252.232-7006"
+  ],
+  "s": [
+   "MIL-STD-129 shipping and storage marking",
+   "ASTM D3951 commercial packaging"
+  ],
+  "n": [
+   "First Destination Transportation (FDT): quote FOB Origin; DLA arranges and pays freight.",
+   "Incorporates the DLA Master Solicitation for Automated Simplified Acquisitions (Revision 105, MAY 20, 2026).",
+   "Technical data (drawings/specs) is on cFolders: https://pcf1x.bsm.dla.mil/cfolders"
+  ],
+  "lines": 840
+ },
+ "SPE1C126T1604": {
+  "h": {
+   "solicitation": "SPE1C1-26-T-1604",
+   "issued": "2026-08-07",
+   "returnBy": "2026-08-17",
+   "buyer": "Lisa Smith",
+   "buyerCode": "DLS0060",
+   "buyerPhone": "DSN(445) 737-0910",
+   "buyerEmail": "Lisa.A.Smith@dla.mil",
+   "issuedBy": "DLA TROOP SUPPORT",
+   "setAside": "SMALL BUSINESS SET-ASIDE"
+  },
+  "i": [
+   {
+    "reqCodes": [
+     [
+      "RP001",
+      "DLA PACKAGING REQUIREMENTS FOR PROCUREMENT"
+     ]
+    ],
+    "approved": [
+     [
+      "ADAMS USA INC",
+      "0C2L5",
+      "TGA-BK"
+     ]
+    ],
+    "packaging": [
+     [
+      "QUP",
+      "001"
+     ],
+     [
+      "PRES MTHD",
+      "10"
+     ],
+     [
+      "CLNG/DRY",
+      "0"
+     ],
+     [
+      "PRESV MAT",
+      "00"
+     ],
+     [
+      "WRAP MAT",
+      "00"
+     ],
+     [
+      "CUSH/DUNN MAT",
+      "00"
+     ],
+     [
+      "CUSH/DUNN THKNESS",
+      "0"
+     ],
+     [
+      "UNIT CONT",
+      "00"
+     ],
+     [
+      "OPI",
+      "A"
+     ],
+     [
+      "INTRMDTE CONT",
+      "EC"
+     ],
+     [
+      "INTRMDTE CONT QTY",
+      "AAA"
+     ],
+     [
+      "PACK CODE",
+      "U"
+     ]
+    ],
+    "parcelTo": [
+     "M28320",
+     "COMMANDING OFFICER",
+     "HEADQUARTERS BATTALION, 1ST MLG",
+     "BOX 555630",
+     "CAMP PENDLETON CA 92055-5630",
+     "US"
+    ],
+    "freightTo": [
+     "M28320",
+     "DISTRIBUTION MANAGEMENT OFFICE",
+     "7TH ST AND A AVE BLDG 2262"
+    ],
+    "transport": [
+     "SHIP BY TRACEABLE MEANS. DO NOT USE PARCEL POST.",
+     "SHIP BY TRACEABLE MEANS. DO NOT USE PARCEL POST.",
+     "SHIP BY TRACEABLE MEANS. DO NOT USE PARCEL POST."
+    ],
+    "nsn": "8415015198465",
+    "pr": "7017381977",
+    "description": "THROAT PROTECTOR",
+    "clin": "0001",
+    "unit": "EA",
+    "qty": 8,
+    "deliveryDays": "20",
+    "fob": "DESTINATION",
+    "qtyVariance": "PLUS 0% MINUS 0%",
+    "inspection": "DESTINATION",
+    "acceptance": "DESTINATION",
+    "pkgStd": "MIL-STD-2073-1E",
+    "marking": "MARKING SHALL BE IN ACCORDANCE WITH MIL-STD-129.",
+    "specialMarking": "00 -00 No special marking",
+    "tcn": "M2832061830016",
+    "rdd": "214",
+    "requiredDelivery": "07/08/2026"
+   }
+  ],
+  "c": [
+   "252.225-7001",
+   "252.225-7012",
+   "52.223-3",
+   "252.223-7001",
+   "252.232-7006"
+  ],
+  "s": [
+   "MIL-STD-129 shipping and storage marking",
+   "MIL-STD-2073 military packaging"
+  ],
+  "n": [
+   "Incorporates the DLA Master Solicitation for Automated Simplified Acquisitions (Revision 105, MAY 20, 2026).",
+   "Technical data (drawings/specs) is on cFolders: https://pcf1x.bsm.dla.mil/cfolders"
+  ],
+  "lines": 1003
+ },
+ "SPE8E726T3496\n ": {
+  "err": "Invalid PDF structure."
+ }
+}
