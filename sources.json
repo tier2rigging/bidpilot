@@ -1,0 +1,804 @@
+{
+ "s": {
+  "MT1224R|02116": {
+   "pn": "MT-12/24-R",
+   "cage": "02116",
+   "n": "COOPER WHEELOCK, INC.",
+   "l": [
+    {
+     "u": "https://www.eaton.com/cr/en-us/skuPage.MT-12%7B%7D24-R.html",
+     "site": "eaton.com",
+     "how": "seen",
+     "d": "2026-12-11",
+     "price": "",
+     "note": "maker (Eaton, owns Wheelock) catalog page"
+    },
+    {
+     "u": "https://www.jmac.com/Cooper_Wheelock_MT_1224_R_p/COOPER-WHEELOCK-MT-1224-R.htm",
+     "site": "jmac.com",
+     "how": "seen",
+     "d": "2026-12-11",
+     "price": "34.42",
+     "note": "distributor JMAC Supply, in stock, names Cooper Wheelock"
+    },
+    {
+     "u": "https://firealarm.com/product/wheelock-mt-12-24-r/",
+     "site": "firealarm.com",
+     "how": "seen",
+     "d": "2026-12-11",
+     "price": "",
+     "note": "distributor FireAlarm.com, marked discontinued/unavailable; suggests EL4XMT-NR"
+    }
+   ],
+   "d": "2026-12-11"
+  },
+  "HC7400SKT4H|64130": {
+   "pn": "HC7400SKT4H",
+   "cage": "64130",
+   "n": "PALL INDUSTRIAL HYDRAULICS CORP",
+   "l": [
+    {
+     "u": "https://www.kingsurplus.com/industrial-supply-mro/pall-industrial-hydraylics-corp-hc7400skt4h-28616",
+     "site": "kingsurplus.com",
+     "how": "seen",
+     "d": "2026-12-11",
+     "price": "36.90",
+     "note": "surplus dealer King Surplus, new in box, 2 in stock, names Pall"
+    }
+   ],
+   "d": "2026-12-11"
+  },
+  "HC7400SDT4H|64130": {
+   "pn": "HC7400SDT4H",
+   "cage": "64130",
+   "n": "PALL INDUSTRIAL HYDRAULICS CORP",
+   "l": [
+    {
+     "u": "https://www.1sourcecomponents.com/availability/PALL--HC7400SDT4H.htm",
+     "site": "1sourcecomponents.com",
+     "how": "seen",
+     "d": "2026-12-11",
+     "price": "",
+     "note": "broker 1-Source Components, 1 new listed, price on request, names Pall"
+    },
+    {
+     "u": "https://zoro.com/pall-hydraulic-filter-element-hc7400sdt4h/i/G310591745",
+     "site": "zoro.com",
+     "how": "seen",
+     "d": "2026-12-11",
+     "price": "",
+     "note": "distributor Zoro, brand Pall, marked discontinued, no price"
+    }
+   ],
+   "d": "2026-12-11"
+  },
+  "34T24VDCR|02116": {
+   "pn": "34T-24VDC-R",
+   "cage": "02116",
+   "n": "COOPER WHEELOCK, INC.",
+   "l": [
+    {
+     "u": "https://firealarm.com/product/wheelock-34t-24vdc-r-horn-24vdc-red/",
+     "site": "firealarm.com",
+     "how": "seen",
+     "d": "2026-12-11",
+     "price": "",
+     "note": "distributor FireAlarm.com, discontinued, replaced by Wheelock ELHNR"
+    }
+   ],
+   "d": "2026-12-11"
+  },
+  "FTH5ARTC|5EM82": {
+   "pn": "FTH-5A-RT -C",
+   "cage": "5EM82",
+   "n": "ESSENTRA PLASTICS LLC DBA ESSENTRA COMPONENTS",
+   "l": [
+    {
+     "u": "https://masterelectronics.com/en/essentra/fth5artc-49618353.html",
+     "site": "masterelectronics.com",
+     "how": "seen",
+     "d": "2026-12-11",
+     "price": "0.88",
+     "note": "distributor Master Electronics, 2,870 in stock, MOQ 100, names Essentra"
+    },
+    {
+     "u": "https://www.onlinecomponents.com/en/essentra/fth5artc-49618353.html",
+     "site": "onlinecomponents.com",
+     "how": "seen",
+     "d": "2026-12-11",
+     "price": "0.88",
+     "note": "distributor Onlinecomponents.com, 2,870 in stock, MOQ 100, marked discontinued, names Essentra"
+    },
+    {
+     "u": "https://www.heilind.com/ricfth-5a-rt-c.html",
+     "site": "heilind.com",
+     "how": "seen",
+     "d": "2026-12-11",
+     "price": "",
+     "note": "authorized distributor Heilind, names Essentra/Richco, no price shown"
+    }
+   ],
+   "d": "2026-12-11"
+  },
+  "NZM6B63ZM633200OBICNA|6Z127": {
+   "pn": "NZM6B-63/ZM6-33-200-OBI-CNA",
+   "cage": "6Z127",
+   "n": "KLOCKNER-MOELLER CORP",
+   "l": [
+    {
+     "u": "https://bspautomation.com/manufacturer/eaton/nzm6b-63-zm6-33-200-obi-cna",
+     "site": "bspautomation.com",
+     "how": "seen",
+     "d": "2026-12-11",
+     "price": "",
+     "note": "distributor BSP Automation (Poland), names Eaton, no price/stock shown, 1-yr warranty"
+    }
+   ],
+   "d": "2026-12-11"
+  },
+  "11507|17514": {
+   "pn": "1-1507",
+   "cage": "17514",
+   "n": "THERMAL DYNAMICS CORP",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "PAK15XC|17514": {
+   "pn": "PAK 15XC",
+   "cage": "17514",
+   "n": "THERMAL DYNAMICS CORP",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "895287Q41|88907": {
+   "pn": "895287Q41",
+   "cage": "88907",
+   "n": "BRUNSWICK CORP DBA MERCURY MARINE DIV MERCURY MARINE",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "79825326A1|88907": {
+   "pn": "79-825326A1",
+   "cage": "88907",
+   "n": "BRUNSWICK CORP DBA MERCURY MARINE DIV MERCURY MARINE",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "39R4124M1|98437": {
+   "pn": "39R4-124M1",
+   "cage": "98437",
+   "n": "ELLIS & WATTS INTERNATIONAL, LLC",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "534493CL3|77445": {
+   "pn": "534493CL3",
+   "cage": "77445",
+   "n": "RTX CORPORATION DBA PRATT & WHITNEY DIV PRATT &WHITNEY",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "FSG75|33409": {
+   "pn": "FSG-75",
+   "cage": "33409",
+   "n": "A. O. SMITH CORPORATION DBA A O SMITH CORP",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "KGA75|33409": {
+   "pn": "KGA75",
+   "cage": "33409",
+   "n": "A. O. SMITH CORPORATION DBA A O SMITH CORP",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "CE1890|55985": {
+   "pn": "CE1890",
+   "cage": "55985",
+   "n": "CARO, INC. DBA SOUTH BEND LATHE",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "K77ITEM27|4PSQ9": {
+   "pn": "K77 ITEM 27",
+   "cage": "4PSQ9",
+   "n": "DIEQUA CORP",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "NTWL32207A|52676": {
+   "pn": "NTWL-32207A",
+   "cage": "52676",
+   "n": "SKF USA INC.",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "NTWL32207A|4PSQ9": {
+   "pn": "NTWL-32207A",
+   "cage": "4PSQ9",
+   "n": "DIEQUA CORP",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "FTH5ARTC|0HES0": {
+   "pn": "FTH-5A-RT -C",
+   "cage": "0HES0",
+   "n": "DEVICE TECHNOLOGIES, INC",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "XP43042LA|31655": {
+   "pn": "XP430-4-2L-A",
+   "cage": "31655",
+   "n": "RIG-A-LITE CO INC",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "HFX43012|75282": {
+   "pn": "HFX-430-12",
+   "cage": "75282",
+   "n": "KILLARK ELECTRIC MFG CO",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "ARS240118EBS|03743": {
+   "pn": "ARS240-118-EBS",
+   "cage": "03743",
+   "n": "EGS ELECTRICAL GROUP APPLETON DIV",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "XP430120V60HZ|31655": {
+   "pn": "XP430-120V,60HZ",
+   "cage": "31655",
+   "n": "RIG-A-LITE CO INC",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "ARS240118|03743": {
+   "pn": "ARS240-118",
+   "cage": "03743",
+   "n": "EGS ELECTRICAL GROUP APPLETON DIV",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "8060458|1QME2": {
+   "pn": "8060458",
+   "cage": "1QME2",
+   "n": "JOHN DEERE CONSTRUCTION & FORESTRY COMPANY",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "19091099|1UX99": {
+   "pn": "19-09-1099",
+   "cage": "1UX99",
+   "n": "MOLEX, LLC",
+   "l": [
+    {
+     "u": "https://www.molex.com/en-us/products/part-detail/19091099",
+     "site": "molex.com",
+     "how": "seen",
+     "d": "2026-12-11",
+     "price": "",
+     "note": "Maker page (Molex); not in online catalog, no price"
+    },
+    {
+     "u": "https://www.heilind.com/mol19-09-1099.html",
+     "site": "heilind.com",
+     "how": "seen",
+     "d": "2026-12-11",
+     "price": "",
+     "note": "Heilind (authorized distributor), names Molex; no price/stock shown"
+    },
+    {
+     "u": "https://www.zoro.com/molex-093-pwr-conn-rcpt-v-2-9ckt-19-09-1099/i/G2749561",
+     "site": "zoro.com",
+     "how": "seen",
+     "d": "2026-12-11",
+     "price": "",
+     "note": "Zoro distributor, names Molex; marked Discontinued"
+    }
+   ],
+   "d": "2026-12-11"
+  },
+  "MC112N|28198": {
+   "pn": "MC112N",
+   "cage": "28198",
+   "n": "POSITRONIC INDUSTRIES INC DIV AMPHENOL MILITARY AEROSPACE OPERATIONS",
+   "l": [
+    {
+     "u": "https://www.digikey.fi/en/products/detail/amphenol-positronic/MC112N/16749711",
+     "site": "digikey.fi",
+     "how": "seen",
+     "d": "2026-12-11",
+     "price": "EUR 1.55",
+     "note": "DigiKey (authorized), Amphenol Positronic; 458 in stock, 9 wk lead"
+    },
+    {
+     "u": "https://my.element14.com/positronic/mc112n/rect-pwr-contact-pin-12awg-crimp/dp/3934036",
+     "site": "my.element14.com",
+     "how": "seen",
+     "d": "2026-12-11",
+     "price": "",
+     "note": "element14/Farnell (authorized), Positronic; available to order, 14 wk lead"
+    }
+   ],
+   "d": "2026-12-11"
+  },
+  "RG2HLTS131|84561": {
+   "pn": "RG2HLTS131",
+   "cage": "84561",
+   "n": "PARKER HANNIFIN CORPORATION DBA PNEUTRONICS DIV CYLINDER DIVISION",
+   "l": [
+    {
+     "u": "https://generalindustrial.com/itemdetail/RG2HLTS131",
+     "site": "generalindustrial.com",
+     "how": "seen",
+     "d": "2026-12-11",
+     "price": "173.85",
+     "note": "General Industrial distributor, Parker product line; 2 in stock"
+    },
+    {
+     "u": "https://uk.rubix.com/en/cylinder-rod-gland-kits-americas/p-G1248035101",
+     "site": "uk.rubix.com",
+     "how": "seen",
+     "d": "2026-12-11",
+     "price": "",
+     "note": "Rubix UK distributor, names Parker; GBP 185.28, ~14 working days"
+    }
+   ],
+   "d": "2026-12-11"
+  },
+  "14578|88204": {
+   "pn": "14578",
+   "cage": "88204",
+   "n": "GTE PRODUCTS CORP SYLVANIA MINIATURE LIGHTING DIV",
+   "l": [
+    {
+     "u": "https://1000bulbs.com/product/6606/PAR-105775.html",
+     "site": "1000bulbs.com",
+     "how": "seen",
+     "d": "2026-12-11",
+     "price": "",
+     "note": "1000Bulbs distributor, Sylvania MPN 14578; order code shown 90PAR38/HAL/WSP12 130V, confirm beam; no price shown"
+    }
+   ],
+   "d": "2026-12-11"
+  },
+  "1786K21|39428": {
+   "pn": "1786K21",
+   "cage": "39428",
+   "n": "MCMASTER-CARR SUPPLY CO",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "NEF13RS|76377": {
+   "pn": "NEF-13RS",
+   "cage": "76377",
+   "n": "STANLEY INDUSTRIAL & AUTOMOTIVE LLC",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "NEF13RS|1P787": {
+   "pn": "NEF-13RS",
+   "cage": "1P787",
+   "n": "NATIONAL ELECTRICAL MFRS ASSN DBA NEMA",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "2CD694|75Q65": {
+   "pn": "2CD694",
+   "cage": "75Q65",
+   "n": "OSHKOSH DEFENSE LLC",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "6705010440|12361": {
+   "pn": "6-705-010440",
+   "cage": "12361",
+   "n": "GROVE U.S. LLC DBA GROVE US LLC",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "TX61AB002416H|06090": {
+   "pn": "TX-61-AB00-2416-H",
+   "cage": "06090",
+   "n": "TE CONNECTIVITY CORPORATION DBA RAYCHEM PRODUCT DIVISION",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "F34T12ADV35EWALTO|62607": {
+   "pn": "F34T12ADV35EWALTO",
+   "cage": "62607",
+   "n": "PHILIPS ELECTRONICS NORTH AMERICA CORPORATION DBA PHILIPS LIGHTING DIV PHILIPS LIGHTING COMPANY",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "F4035URSEWALTO|62607": {
+   "pn": "F40/35U/RS/EW/ALTO",
+   "cage": "62607",
+   "n": "PHILIPS ELECTRONICS NORTH AMERICA CORPORATION DBA PHILIPS LIGHTING DIV PHILIPS LIGHTING COMPANY",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "046677237826|62607": {
+   "pn": "046677-237826",
+   "cage": "62607",
+   "n": "PHILIPS ELECTRONICS NORTH AMERICA CORPORATION DBA PHILIPS LIGHTING DIV PHILIPS LIGHTING COMPANY",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "D2XD60|1B9W1": {
+   "pn": "D-2XD60",
+   "cage": "1B9W1",
+   "n": "OPTISCAN LTD",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "DX2D60|1B9W1": {
+   "pn": "DX-2D60",
+   "cage": "1B9W1",
+   "n": "OPTISCAN LTD",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "3262354|75Q65": {
+   "pn": "3262354",
+   "cage": "75Q65",
+   "n": "OSHKOSH DEFENSE LLC",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "17BV346|75Q65": {
+   "pn": "17BV346",
+   "cage": "75Q65",
+   "n": "OSHKOSH DEFENSE LLC",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "290404|06853": {
+   "pn": "290404",
+   "cage": "06853",
+   "n": "BENDIX COMMERCIAL VEHICLE SYSTEMS LLC DBA BENDIX COMMERCIAL VEHICLE SYSTEMS",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "1671|04522": {
+   "pn": "1671",
+   "cage": "04522",
+   "n": "CLAUSING CORP",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "143500|60973": {
+   "pn": "143500",
+   "cage": "60973",
+   "n": "PIGEON MOUNTAIN INDUSTRIES INC",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "050400|60973": {
+   "pn": "050400",
+   "cage": "60973",
+   "n": "PIGEON MOUNTAIN INDUSTRIES INC",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "DC1435|60973": {
+   "pn": "DC 1435",
+   "cage": "60973",
+   "n": "PIGEON MOUNTAIN INDUSTRIES INC",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "90PAR38HSP130V|62607": {
+   "pn": "90PAR38/H/SP/130V",
+   "cage": "62607",
+   "n": "PHILIPS ELECTRONICS NORTH AMERICA CORPORATION DBA PHILIPS LIGHTING DIV PHILIPS LIGHTING COMPANY",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "90PAR38CAPSP130V|88204": {
+   "pn": "90PAR38/CAP/SP/130V",
+   "cage": "88204",
+   "n": "GTE PRODUCTS CORP SYLVANIA MINIATURE LIGHTING DIV",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "90PARSPH130V|08805": {
+   "pn": "90PAR/SP/H/130V",
+   "cage": "08805",
+   "n": "GENERAL ELECTRIC COMPANY DBA GE",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "MS20141|71785": {
+   "pn": "MS-20-141",
+   "cage": "71785",
+   "n": "CINCH CONNECTIVITY SOLUTIONS INC.",
+   "l": [
+    {
+     "u": "https://www.ibselectronics.com/part/cinch-connectivity-solutions/ms-20-141/937378/",
+     "site": "ibselectronics.com",
+     "how": "seen",
+     "d": "2026-12-11",
+     "price": "3.28",
+     "note": "IBS Electronics distributor; names Cinch; 2,960 avail (14-16 day ship)"
+    },
+    {
+     "u": "https://uk.farnell.com/cinch/ms-20-141/terminal-block-marker-1-to-20/dp/1208354",
+     "site": "uk.farnell.com",
+     "how": "seen",
+     "d": "2026-12-11",
+     "price": "",
+     "note": "Farnell (UK) distributor; names Cinch; availability not shown"
+    }
+   ],
+   "d": "2026-12-11"
+  },
+  "A1614CH|06097": {
+   "pn": "A-1614CH",
+   "cage": "06097",
+   "n": "HOFFMAN ENGINEERING, LLC DBA HOFFMAN ENGINEERING LLC",
+   "l": [
+    {
+     "u": "https://elliottelectric.com/P/Item/HOF/A1614CH",
+     "site": "elliottelectric.com",
+     "how": "seen",
+     "d": "2026-12-11",
+     "price": "310.64",
+     "note": "Elliott Electric distributor; nVent Hoffman A1614CH; 4 in stock"
+    },
+    {
+     "u": "https://kele.com/product/enclosures/nema-12/hoffman-enclosures/a-1614ch",
+     "site": "kele.com",
+     "how": "seen",
+     "d": "2026-12-11",
+     "price": "356.20",
+     "note": "Kele distributor; Hoffman SKU A-1614CH / MPN A1614CH; stock not shown"
+    },
+    {
+     "u": "https://www.gexpro.com/p/36658/nvent-hoffman/junction-box-nema-12-hinged-cover-16-x-14-x-6/783510554408/a1614ch",
+     "site": "gexpro.com",
+     "how": "seen",
+     "d": "2026-12-11",
+     "price": "",
+     "note": "Gexpro distributor; nVent Hoffman A1614CH; price needs login"
+    }
+   ],
+   "d": "2026-12-11"
+  },
+  "12870|08805": {
+   "pn": "12870",
+   "cage": "08805",
+   "n": "GENERAL ELECTRIC COMPANY DBA GE",
+   "l": [
+    {
+     "u": "https://www.bulbs.com/product/F18DBX-SPX41-4PL-4-PIN",
+     "site": "bulbs.com",
+     "how": "seen",
+     "d": "2026-12-11",
+     "price": "",
+     "note": "Bulbs.com distributor; GE part 12870 F18DBX/841/4P; not available to buy"
+    }
+   ],
+   "d": "2026-12-11"
+  },
+  "13311|08805": {
+   "pn": "13311",
+   "cage": "08805",
+   "n": "GENERAL ELECTRIC COMPANY DBA GE",
+   "l": [
+    {
+     "u": "https://www.1000bulbs.com/product/68615/GE-13311.html",
+     "site": "1000bulbs.com",
+     "how": "seen",
+     "d": "2026-12-11",
+     "price": "",
+     "note": "1000Bulbs distributor; GE MPN 13311 = 90PAR/H/SP10 130V; price/stock not shown"
+    }
+   ],
+   "d": "2026-12-11"
+  },
+  "32418Q41K|1B7X1": {
+   "pn": "32418Q41K",
+   "cage": "1B7X1",
+   "n": "TECHNICAL CONSUMER PRODUCTS, INC.",
+   "l": [
+    {
+     "u": "https://build.com/tcp-32418q41k/s1470465",
+     "site": "build.com",
+     "how": "seen",
+     "d": "2026-12-11",
+     "price": "1.74",
+     "note": "Build.com (Ferguson) distributor; names TCP; special order, ships 6-10 wks"
+    }
+   ],
+   "d": "2026-12-11"
+  },
+  "377838|62607": {
+   "pn": "37783-8",
+   "cage": "62607",
+   "n": "PHILIPS ELECTRONICS NORTH AMERICA CORPORATION DBA PHILIPS LIGHTING DIV PHILIPS LIGHTING COMPANY",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "A6412F7A|64363": {
+   "pn": "A6412F7A",
+   "cage": "64363",
+   "n": "FEDDERS CORPORATION",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "101AG|56501": {
+   "pn": "101AG",
+   "cage": "56501",
+   "n": "ABB INSTALLATION PRODUCTS INC.",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "OL6832AS15|58774": {
+   "pn": "OL-6832AS15",
+   "cage": "58774",
+   "n": "WAMCO, INC. DBA WAMCO INC",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "5200LARGE|1HT35": {
+   "pn": "5200 LARGE",
+   "cage": "1HT35",
+   "n": "SHELBY GROUP INTERNATIONAL, INC DBA MCR SAFETY DIV SHELBY SPECIALTY GLOVE & MCR SAFETY",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "3641120011|71785": {
+   "pn": "364-11-20-011",
+   "cage": "71785",
+   "n": "CINCH CONNECTIVITY SOLUTIONS INC.",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "730853|79221": {
+   "pn": "7-30-85-3",
+   "cage": "79221",
+   "n": "WATLOW ELECTRIC MANUFACTURING CO DBA WATLOW",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "24E507009G03|0AJJ0": {
+   "pn": "24E507009G03",
+   "cage": "0AJJ0",
+   "n": "GOODRICH CORPORATION DIV DE-ICING AND SPECIALTY SYSTEMS BUSINESS",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "AB16146JH|63098": {
+   "pn": "AB-16146JH",
+   "cage": "63098",
+   "n": "AUSTIN CO INC THE AN INDEPENDENTLY OWNED AND OPERATED BUSINESS",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "PBHC16X14X6JIC|25982": {
+   "pn": "PB HC 16X14X6 JIC",
+   "cage": "25982",
+   "n": "CIRCLE A-W PRODUCTS CO",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "F18DBXSPX414P|08805": {
+   "pn": "F18DBX/SPX41/4P",
+   "cage": "08805",
+   "n": "GENERAL ELECTRIC COMPANY DBA GE",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "13315200|51563": {
+   "pn": "13315-200",
+   "cage": "51563",
+   "n": "ROHR, INC. DBA ROHR INDUSTRIES INC DIV ROHR INC., A PART OF COLLINS AEROSPACE",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "13315200|062W0": {
+   "pn": "13315-200",
+   "cage": "062W0",
+   "n": "GE ENGINE SERVICES DISTRIBUTION, L.L.C.",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "62271207038|338X5": {
+   "pn": "62271207038",
+   "cage": "338X5",
+   "n": "ND DEFENSE LLC",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "5001162|0B9R9": {
+   "pn": "5001162",
+   "cage": "0B9R9",
+   "n": "MEGGITT AIRCRAFT BRAKING SYSTEMS CORPORATION",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "310|51557": {
+   "pn": "310",
+   "cage": "51557",
+   "n": "TREVOSE INDUSTRIAL PRODUCTS INC",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "8364001933|55683": {
+   "pn": "836-40-01933",
+   "cage": "55683",
+   "n": "WHEELER FLEET SOLUTIONS, CO.",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "03450018|00912": {
+   "pn": "03450018",
+   "cage": "00912",
+   "n": "AKRON BRASS COMPANY",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "0345NH8134010|00912": {
+   "pn": "0345-NH-8-1-34-010",
+   "cage": "00912",
+   "n": "AKRON BRASS COMPANY",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "345|00912": {
+   "pn": "345",
+   "cage": "00912",
+   "n": "AKRON BRASS COMPANY",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "2708863|5Y407": {
+   "pn": "2708863",
+   "cage": "5Y407",
+   "n": "PHOENIX CONTACT DEVELOPMENT AND MANUFACTURING INC DBA PROTIQ USA",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "AT173713|1QME2": {
+   "pn": "AT173713",
+   "cage": "1QME2",
+   "n": "JOHN DEERE CONSTRUCTION & FORESTRY COMPANY",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "3000271012F|92878": {
+   "pn": "3000271-012F",
+   "cage": "92878",
+   "n": "HDT EXPEDITIONARY SYSTEMS INC",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "3000271001F|92878": {
+   "pn": "3000271-001F",
+   "cage": "92878",
+   "n": "HDT EXPEDITIONARY SYSTEMS INC",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "201026|05160": {
+   "pn": "201026",
+   "cage": "05160",
+   "n": "MICHIGAN DYNAMICS INC",
+   "l": [],
+   "d": "2026-12-11"
+  },
+  "A31170035|1QZK3": {
+   "pn": "A31170035",
+   "cage": "1QZK3",
+   "n": "THE HELLAN STRAINER CO DIV SISTER COMPANY OF CLEVELAND GEAR, SUBS. OF INDUSTRIAL MFG. C",
+   "l": [],
+   "d": "2026-12-12"
+  }
+ },
+ "q": [],
+ "updated": "2026-12-12T02:18:05.015Z"
+}
