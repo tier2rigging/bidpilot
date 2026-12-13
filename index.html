@@ -431,7 +431,7 @@ tbody tr:hover td{background:var(--hov)!important}
   </aside>
   <section class="card">
     <div class="bar"><div><strong id="pkHead">Today's picks</strong><div class="small" id="pkSub"></div></div>
-      <span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="pkFavT" title="Show only the RFQs you starred, from Picks or from a maker's CAGE list">⭐ Favorites</button><label class="pkChk"><input type="checkbox" id="pkShowDone"> Show skipped &amp; requested</label></span></div>
+      <span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="pkFavT" title="Show only the RFQs you starred, from Picks or from a maker's CAGE list">⭐ Favorites</button><span id="pkFavOpts" class="hidden" style="gap:6px;align-items:center;flex-wrap:wrap"><select id="pkFavSort" style="width:auto;max-width:100%" title="Order of your favorites"><option value="new">Newest starred first</option><option value="old">Oldest starred first</option><option value="due">Due soonest</option><option value="value">Line value, high to low</option><option value="price">Last price, high to low</option><option value="qty">Quantity, high to low</option><option value="name">Item name A to Z</option></select><select id="pkFavShow" style="width:auto;max-width:100%" title="Which favorites to show"><option value="">Open and closed</option><option value="open">Open only</option><option value="closed">Closed only</option></select></span><label class="pkChk"><input type="checkbox" id="pkShowDone"> Show skipped &amp; requested</label></span></div>
     <div id="pkList"></div>
     <div style="text-align:center;margin-top:10px"><button class="btn" id="pkMore">Show 25 more</button></div>
   </section>
@@ -1433,7 +1433,7 @@ async function cageRfqs(c,nsn){c=String(c||'').toUpperCase();
   $('#cgQ').oninput=e=>{Q=e.target.value.trim();N=40;draw()};
   $('#cgFavGo').onclick=()=>{closeModal();pkShowFavs(true)};
   $('#cgList').onclick=e=>{const f=e.target.closest('.cgFav');if(f){const g=G2.get(f.dataset.n);if(!g)return;const k=cgKey(g),cur=CRM.picks[k]||{},on=!cur.fav;
-      if(on)CRM.picks[k]={...cur,fav:true,row:cur.row||cgRowOf(g),from:cur.from||c,saved:nowIso()};
+      if(on)CRM.picks[k]={...cur,fav:true,favAt:nowIso(),row:cur.row||cgRowOf(g),from:cur.from||c,saved:nowIso()};
       else if(cur.st)CRM.picks[k]={...cur,fav:false,saved:nowIso()};else{delete CRM.picks[k];CRM.deleted['k:'+k]=nowIso()}
       crmSave();f.classList.toggle('on',on);f.textContent=on?'⭐':'☆';f.title=`${on?'Remove from':'Add to'} ⭐ Favorites (Picks tab → ⭐ Favorites)`;$('#cgFavN').textContent=favN();
       const pn=$('#pkFavN');if(pn)pn.textContent=favN()?`(${favN()})`:'';const t=$('#pkFavT');if(t)t.innerHTML=`⭐ Favorites ${favN()||''}`;
@@ -2449,6 +2449,17 @@ const pickOf=window.BP_PICKS.makePickOf({lastAw,histRead,daysLeft,openAmsc,secOf
 let PK=[],PK_N=25;
 const pkFav=r=>!!((CRM.picks||{})[key(r)]||{}).fav;
 const pkClosed=r=>!r[17]&&!D.rows.some(x=>x[0]===r[0]&&x[1]===r[1])&&daysLeft(r[8])!=null&&daysLeft(r[8])<0?1:0;
+// Favorites order. Star date is favAt (recorded from 2026-12-13); older stars fall back to the last time that favorite was saved.
+const pkFavAt=r=>{const v=(CRM.picks||{})[key(r)]||{};return v.favAt||v.saved||''};
+const pkLastU=r=>{const la=lastAw(r);return la&&la.unit>0?la.unit:-1};
+function pkFavCmp(m){const due=(a,b)=>pkClosed(a.r)-pkClosed(b.r)||String(a.r[8]||'').localeCompare(String(b.r[8]||''));
+  if(m==='new')return(a,b)=>pkFavAt(b.r).localeCompare(pkFavAt(a.r))||due(a,b);
+  if(m==='old')return(a,b)=>(pkFavAt(a.r)||'~').localeCompare(pkFavAt(b.r)||'~')||due(a,b);
+  if(m==='value')return(a,b)=>{const ua=pkLastU(a.r),ub=pkLastU(b.r),va=ua<0?-1:ua*(a.r[5]||0),vb=ub<0?-1:ub*(b.r[5]||0);return vb-va||due(a,b)};
+  if(m==='price')return(a,b)=>pkLastU(b.r)-pkLastU(a.r)||due(a,b);
+  if(m==='qty')return(a,b)=>(b.r[5]||0)-(a.r[5]||0)||due(a,b);
+  if(m==='name')return(a,b)=>String(a.r[4]||'').localeCompare(String(b.r[4]||''))||due(a,b);
+  return due}
 function pkShowFavs(on){PF.fav=on?'1':'';store.set('bp_pkf',PF);PK_N=25;if($('#picksView').classList.contains('hidden'))$('#tabPicks').click();else{pkFiltForm();renderPicks()}window.scrollTo(0,0)}
 let PK_VIS=[];
 function pkState(r){const k=key(r),s=(CRM.picks||{})[k];if(s&&s.st==='skip')return 'skip';const p=pipe[k];if(p)return Object.values(p.quotes||{}).some(q=>q.requested)?'sent':'pipe';return ''}
@@ -2620,14 +2631,14 @@ function renderPicks(){
   const favs=Object.entries(CRM.picks||{}).filter(([,v])=>v.fav&&v.row),inPk=new Set(PK.map(p=>key(p.r)));
   const favExtra=favs.filter(([k])=>!inPk.has(k)).map(([k,v])=>({r:(D.rows.find(x=>key(x)===k)||v.row),sc:null,why:[],pts:[],from:v.from}));
   $('#pkFavN').textContent=favs.length?`(${favs.length})`:'';
-  $('#pkFavT').classList.toggle('on',!!PF.fav);$('#pkFavT').innerHTML=PF.fav?'✕ Close Favorites':`⭐ Favorites ${favs.length||''}`;
+  $('#pkFavT').classList.toggle('on',!!PF.fav);$('#pkFavOpts').classList.toggle('hidden',!PF.fav);$('#pkFavOpts').style.display=PF.fav?'flex':'';$('#pkFavSort').value=PF.fsort||'new';$('#pkFavShow').value=PF.fshow||'';$('#pkFavT').innerHTML=PF.fav?'✕ Close Favorites':`⭐ Favorites ${favs.length||''}`;
   // Favorites view: everything starred, open first (soonest due), closed last. Only the search box applies, so a starred RFQ never hides behind a filter.
   const fq=PF.q.toLowerCase().replace(/-/g,''),favAll=PK.filter(p=>pkFav(p.r)).concat(favExtra).filter(p=>p.r&&(!fq||`${p.r[4]} ${p.r[1]} ${p.r[0]} ${(p.r[15]||[]).map(a=>a.join(' ')).join(' ')}`.toLowerCase().includes(fq)))
-    .sort((a,b)=>pkClosed(a.r)-pkClosed(b.r)||String(a.r[8]||'').localeCompare(String(b.r[8]||'')));
+    .filter(p=>!PF.fshow||(PF.fshow==='closed')===!!pkClosed(p.r)).sort(pkFavCmp(PF.fsort||'new'));
   const show=$('#pkShowDone').checked,base=PF.fav?favAll:PK.filter(p=>show||!pkState(p.r)),L=PF.fav?favAll:base.filter(p=>pfMatch(p.r)),n=L.length;pfFscList(base);
   const nNew=PK.filter(p=>!pkState(p.r)&&pkIsNew(p.r)).length,nPd=PK.filter(p=>!pkState(p.r)&&p.r[17]).length;
   $('#pkHead').textContent=PF.fav?`⭐ Favorites: ${favs.length}`+(fq?` · ${n} match your search`:''):`Today's picks: ${PK.filter(p=>!pkState(p.r)).length.toLocaleString()}`+(pfOn()?` · ${n.toLocaleString()} shown by your filters`:'');
-  $('#pkSub').textContent=PF.fav?'Everything you starred, from Picks or from a maker\'s CAGE list. Open ones first (soonest due), closed last. Filters don\'t apply here, only the search box.':`${nNew} new today · ${nPd} past due but still Open · data updated ${new Date(D.updated||Date.now()).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}${PD_STATE===1?' · loading past-due lines…':''}. Every email opens as a draft for you to review and send.`;
+  $('#pkSub').textContent=PF.fav?'Everything you starred, from Picks or from a maker\'s CAGE list. Use the sort menu up top to change the order. Filters don\'t apply here, only the search box.':`${nNew} new today · ${nPd} past due but still Open · data updated ${new Date(D.updated||Date.now()).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}${PD_STATE===1?' · loading past-due lines…':''}. Every email opens as a draft for you to review and send.`;
   if(!$('#pkRevN'))$('#pkSub').insertAdjacentHTML('afterend','<div class="small" id="pkRevN" style="margin-top:2px"></div>');$('#pkRevN').style.display=PF.fav?'none':'';pkRevCount();
   const vis=L.slice(0,PK_N);PK_VIS=vis;
   $('#pkList').innerHTML=vis.map((p,i)=>{try{return pkCard(p,i)}catch(e){console.error('pick card',e);return ''}}).join('')||(PF.fav?'<p class="small">No favorites yet. Tap ☆ on a pick, or on any RFQ in a maker\'s CAGE list (click a maker CAGE under Ask for quotes).</p>':pfOn()?'<p class="small">No picks match your filters. Try <b>Clear filters</b>.</p>':'<p class="small">No RFQs match your rules today. Loosen a rule under ⚙ My rules (for example the minimum score or years since last bought).</p>');
@@ -2639,7 +2650,7 @@ $('#pkList').onclick=e=>{const c=e.target.closest('.pick');if(!c)return;const r=
   if(e.target.closest('.pkOpen')){e.preventDefault();return openDrawer(row)}
   if(e.target.closest('.pkRev')){markSeen(row);renderTable();return pkSeenMark(row)}
   if(e.target.closest('.pkUnrev')){markSeen(row,false);renderTable();return pkSeenMark(row)}
-  if(e.target.closest('.pkFavB')){const cur=CRM.picks[k]||{},on=!cur.fav;CRM.picks[k]={...cur,fav:on,row,saved:nowIso()};crmSave();
+  if(e.target.closest('.pkFavB')){const cur=CRM.picks[k]||{},on=!cur.fav;CRM.picks[k]={...cur,fav:on,row,saved:nowIso()};if(on)CRM.picks[k].favAt=nowIso();else delete CRM.picks[k].favAt;crmSave();
     e.target.closest('.pkFavB').textContent=on?'⭐ Favorite':'☆ Favorite';toast(on?'Added to favorites. Filter → Favorites only shows them.':'Removed from favorites.');
     const n=Object.values(CRM.picks).filter(v=>v.fav).length;$('#pkFavN').textContent=n?`(${n})`:'';if(PF.fav&&!on)renderPicks();return}
   if(e.target.closest('.pkSc')){const ex=c.querySelector('.pkScB');if(ex)return ex.remove();
@@ -2654,6 +2665,8 @@ $('#pkList').onclick=e=>{const c=e.target.closest('.pick');if(!c)return;const r=
 };
 $('#pkShowDone').onchange=()=>{PK_N=25;renderPicks()};
 $('#pkFavT').onclick=()=>pkShowFavs(!PF.fav);
+$('#pkFavSort').onchange=e=>{PF.fsort=e.target.value;store.set('bp_pkf',PF);PK_N=25;renderPicks()};
+$('#pkFavShow').onchange=e=>{PF.fshow=e.target.value;store.set('bp_pkf',PF);PK_N=25;renderPicks()};
 $('#pkMore').onclick=()=>{PK_N+=25;renderPicks()};
 $('#tabPicks').onclick=()=>{$('#picksView').classList.remove('hidden');$('#findView').classList.add('hidden');$('#pipeView').classList.add('hidden');$('#tabPicks').classList.add('on');$('#tabFind').classList.remove('on');$('#tabPipe').classList.remove('on');
   if(window.innerWidth<=760)$('#pkRulesD').open=false;pkRulesForm();pkFiltForm();renderPicks()};
