@@ -27,6 +27,8 @@ main{display:grid;grid-template-columns:280px 1fr;gap:16px;padding:16px;max-widt
 .pkSkipL{font-size:12px;line-height:1.5;margin-top:4px;color:var(--mute)}.pkSkipL b{color:var(--ink)}
 .pick{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.8fr) minmax(0,1.4fr);gap:14px}
 .pick.done{opacity:.6}.pick.unrev{box-shadow:inset 4px 0 0 var(--info)}.pick.rev{background:var(--bg)}.pick.rev h3 a{color:var(--mute)!important}.pkRevT{background:var(--okb);color:var(--ok);font-weight:700;border-radius:6px;padding:1px 6px}.pkNewT{background:var(--infob);color:var(--info);font-weight:700;border-radius:6px;padding:1px 6px}.pick h3{margin:0 0 4px;font-size:15px}
+.pick.cur{background:#fff1bf!important;border-color:var(--acc);box-shadow:inset 5px 0 0 var(--acc),0 0 0 2px var(--acc)}.pick.cur h3 a{color:var(--ink)!important}.pick.last{border-color:var(--acc);box-shadow:inset 5px 0 0 var(--acc)}.pick.last .pkLastT{display:inline-block}.pick:not(.last) .pkLastT{display:none!important}.pkLastT{background:var(--acc2);color:var(--acc);font-weight:700;border-radius:6px;padding:1px 6px}.pick:not(.cur) .pkCurT{display:none!important}.pkCurT{background:var(--acc);color:#fff;font-weight:700;border-radius:6px;padding:1px 6px}
+@media (prefers-color-scheme:dark){.pick.cur{background:#3a3112!important}}
 .pick .why{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 .pick .tgt{font-size:20px;font-weight:800}.pick .lbl{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--mute);margin-bottom:2px}
 .pkSrc{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:13px}.pkSrc:first-child{border-top:0}
@@ -1119,11 +1121,13 @@ $('#csv').onclick=()=>csv(filtered.map(r=>[r[8],r[0],fmtNsn(r[1]),r[4],r[3],FSC[
 // ---------- drawer ----------
 let DR_PTW=null,DR_PTW_HOW='';
 // The row whose popup is open stays highlighted (in Discover and in the pipeline).
-let CUR_KEY=null;
-function markCur(){document.querySelectorAll('#tb tr.cur,#pb tr.cur').forEach(t=>t.classList.remove('cur'));if(!CUR_KEY)return;
+let CUR_KEY=null,LAST_KEY=null;
+function markCur(){document.querySelectorAll('#pkList .pick.last').forEach(t=>t.classList.remove('last'));if(!CUR_KEY&&LAST_KEY)document.querySelectorAll('#pkList .pick').forEach(el=>{const p=PK_VIS[+el.dataset.i];if(p&&key(p.r)===LAST_KEY)el.classList.add('last')});
+  document.querySelectorAll('#tb tr.cur,#pb tr.cur,#pkList .pick.cur').forEach(t=>t.classList.remove('cur'));if(!CUR_KEY)return;
   document.querySelectorAll('#tb tr[data-i]').forEach(t=>{const r=filtered[+t.dataset.i];if(r&&key(r)===CUR_KEY)t.classList.add('cur')});
-  document.querySelectorAll('#pb tr[data-k]').forEach(t=>{if(t.dataset.k===CUR_KEY)t.classList.add('cur')})}
-function closeDrawer(){$('#drawer').classList.remove('open');CUR_KEY=null;markCur()}
+  document.querySelectorAll('#pb tr[data-k]').forEach(t=>{if(t.dataset.k===CUR_KEY)t.classList.add('cur')});
+  document.querySelectorAll('#pkList .pick').forEach(el=>{const p=PK_VIS[+el.dataset.i];if(p&&key(p.r)===CUR_KEY)el.classList.add('cur')})}
+function closeDrawer(){$('#drawer').classList.remove('open');if(CUR_KEY)LAST_KEY=CUR_KEY;CUR_KEY=null;markCur()}
 function openDrawer(r){
   CUR_KEY=key(r);
   const k=key(r), p=pipe[k]||{};
@@ -2550,10 +2554,10 @@ function pkSrcRow(r,s,dist,W){
 }
 function pkRevTag(r){const v=CRM.viewed[vkey(r)];return v?`<span class="tag pkRevT" title="You opened this RFQ ${esc(new Date(v.saved).toLocaleString())}">✓ Reviewed ${esc(new Date(v.saved).toLocaleDateString(undefined,{month:'short',day:'numeric'}))}</span>`:'<span class="tag pkNewT" title="You haven\'t opened this RFQ yet">● Not reviewed</span>'}
 function pkCard(p,i){const r=p.r,st=pkState(r),la=lastAw(r),dl=daysLeft(r[8]),sn=seen(r);
-  return `<div class="pick${st?' done':''}${sn?' rev':' unrev'}" data-i="${i}">
+  return `<div class="pick${st?' done':''}${sn?' rev':' unrev'}${CUR_KEY===key(r)?' cur':!CUR_KEY&&LAST_KEY===key(r)?' last':''}" data-i="${i}">
   <div><h3><a href="#" class="pkOpen" style="color:inherit;text-decoration:none" title="Open the full RFQ review">${esc(r[4])}</a></h3><div class="small">NSN ${fmtNsn(r[1])} · FSC ${esc(r[3])} ${esc((FSC[r[3]]||'').slice(0,30))}</div>
     <div class="small">Qty <b>${r[5]??''} ${esc(r[6]||'')}</b> · ${SA[r[9]]||r[9]||''} · ${r[17]?`<span class="tag t-warn">Past due ${esc(r[8])}, Open on ${esc(r[17])}</span>`:`Return by <b>${esc(r[8]||'')}</b>${dl!=null?` (${dl}d)`:''}`}</div>
-    <div class="why">${pkRevTag(r)}${pkIsNew(r)?'<span class="tag t-ok">🆕 New today</span>':pkFirst(r)?`<span class="tag" title="First became a pick">Pick since ${esc(pkFirst(r).slice(5))}</span>`:''}${p.sc==null?(pkClosed(r)?'<span class="tag" title="The return-by date passed and DIBBS no longer lists it as open">Closed</span>':'<span class="tag t-warn">Not in today\'s picks (still open: check the RFQ)</span>'):''}${p.from?`<span class="tag" title="Starred from this maker's CAGE list">From CAGE ${esc(p.from)} list</span>`:''}${p.why.map(w=>`<span class="tag ${/Past due|Never|COTS/.test(w)?'t-ok':'t-acc'}">${esc(w)}</span>`).join('')}${p.sc==null?'':`<button class="tag pkSc" style="border:0;cursor:pointer;font:inherit;font-size:11px;font-weight:700" title="Ease score: ${esc((p.pts||[]).map(([l,n])=>`${n>0?'+':''}${n} ${l}`).join(', '))}. Tap for details.">★ ${p.sc}</button>`}${st==='skip'?'<span class="tag t-warn">Skipped</span>':st==='sent'?'<span class="tag t-ok">Quotes requested</span>':st==='pipe'?'<span class="tag t-acc">In pipeline</span>':''}</div>
+    <div class="why"><span class="tag pkCurT">▶ Open now</span><span class="tag pkLastT">◀ Last opened</span>${pkRevTag(r)}${pkIsNew(r)?'<span class="tag t-ok">🆕 New today</span>':pkFirst(r)?`<span class="tag" title="First became a pick">Pick since ${esc(pkFirst(r).slice(5))}</span>`:''}${p.sc==null?(pkClosed(r)?'<span class="tag" title="The return-by date passed and DIBBS no longer lists it as open">Closed</span>':'<span class="tag t-warn">Not in today\'s picks (still open: check the RFQ)</span>'):''}${p.from?`<span class="tag" title="Starred from this maker's CAGE list">From CAGE ${esc(p.from)} list</span>`:''}${p.why.map(w=>`<span class="tag ${/Past due|Never|COTS/.test(w)?'t-ok':'t-acc'}">${esc(w)}</span>`).join('')}${p.sc==null?'':`<button class="tag pkSc" style="border:0;cursor:pointer;font:inherit;font-size:11px;font-weight:700" title="Ease score: ${esc((p.pts||[]).map(([l,n])=>`${n>0?'+':''}${n} ${l}`).join(', '))}. Tap for details.">★ ${p.sc}</button>`}${st==='skip'?'<span class="tag t-warn">Skipped</span>':st==='sent'?'<span class="tag t-ok">Quotes requested</span>':st==='pipe'?'<span class="tag t-acc">In pipeline</span>':''}</div>
     <div class="pkActs"><button class="btn pkFavB" title="Favorite this pick to come back to it (Filter → Favorites only)">${pkFav(r)?'⭐ Favorite':'☆ Favorite'}</button><button class="btn p pkOpen" title="Full RFQ review: item lookups and images, DLA catalog, PDF, solicitation page, NSN history, quote form, details and history">🔎 Review RFQ</button><a class="btn" target="_blank" rel="noopener" href="${pdf(r)}">PDF</a>${sn?'<button class="btn pkUnrev" title="Show it as not reviewed again">Mark not reviewed</button>':'<button class="btn pkRev" title="Mark as reviewed without opening it">✓ Mark reviewed</button>'}${st==='skip'?'<button class="btn pkUnskip">Unskip</button>':'<button class="btn pkSkip">Skip</button>'}</div></div>
   <div class="pkTgt"><div class="lbl">Target price</div><div class="small">Checking…</div></div>
   <div class="srcs"><div class="lbl">Ask for quotes</div><div class="pkSrcs"><div class="small">Finding approved makers…</div></div></div></div>`}
