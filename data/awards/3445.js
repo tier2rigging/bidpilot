@@ -1,0 +1,1 @@
+window.AW_LOAD&&AW_LOAD("3445",[["SPE8E627P7021","","","","3LEZ5",77985.33,"2026-12-15","2026-12-15","3445015662866","SHEARING MACHINE, SH","7016555316","SPE8E627T0663","https://dibbs2.bsm.dla.mil/Downloads/Awards/15DEC26/SPE8E627P7021.PDF",null,"",null,null]]);
