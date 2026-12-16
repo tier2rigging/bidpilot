@@ -1,1 +1,1 @@
-window.AW_LOAD&&AW_LOAD("8310",[["SPE1C127P0418","","","","00UF8",4935,"2026-12-15","2026-12-15","8310017105796","THREAD","7006360375","SPE1C127Q0198","https://dibbs2.bsm.dla.mil/Downloads/Awards/15DEC26/SPE1C127P0418.PDF",null,"",null,null]]);
+window.AW_LOAD&&AW_LOAD("8310",[["SPE1C127P0418","","","","00UF8",4935,"2026-12-15","2026-12-15","8310017105796","THREAD","7016461666","SPE1C127Q0198","https://dibbs2.bsm.dla.mil/Downloads/Awards/15DEC26/SPE1C127P0418.PDF",null,"",null,null]]);
