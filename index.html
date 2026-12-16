@@ -157,7 +157,7 @@ td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
 #tb tr:nth-child(even) td,#pb tr:nth-child(even) td{background:var(--row)}
 tbody tr:hover td{background:var(--hov)!important}
 #tb tr.cur td,#pb tr.cur td{background:#fff1bf!important;color:var(--ink)!important}
-#pb tr.picked td{background:var(--acc2)}.btn.danger{background:var(--acc);color:#fff;border-color:var(--acc)}
+#pb tr.picked td{background:var(--acc2)}#pipeView th[data-ps]:hover{color:var(--ink)}#pipeView th.sorted{color:var(--ink)}#pipeView th[data-ps]::after{content:attr(data-arrow)}.soRow{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.soRow .btn{padding:3px 10px}.btn.danger{background:var(--acc);color:#fff;border-color:var(--acc)}
 #tb tr.cur td:first-child,#pb tr.cur td:first-child{box-shadow:inset 4px 0 0 #c8102e!important}
 #tb td:nth-child(3){font-weight:600;color:var(--ink)}
 #tb td:nth-child(3) .small{font-weight:400}
@@ -380,9 +380,9 @@ tbody tr:hover td{background:var(--hov)!important}
     <div id="pipePane">
     <div class="vtabs" id="pvtabs"></div>
     <div class="row2" style="grid-template-columns:2fr 1fr 1fr 1fr;margin-bottom:8px"><input id="pQ" placeholder="Search solicitation, NSN, item, supplier…"><select id="pSt"><option value="">All statuses</option></select><select id="pCl"><option value="">Any close date</option><option value="0">Closing today</option><option value="3">Within 3 days</option><option value="7">Within 7 days</option><option value="open">Still open</option></select><select id="pQt"><option value="">Any quotes</option><option value="none">No quotes yet</option><option value="waiting">Requested, waiting</option><option value="got">Has a priced quote</option></select></div>
-    <div class="bar"><strong>Bid pipeline</strong><span><button class="btn" id="pipeDel" title="Remove the ticked RFQs from your pipeline">🗑 Remove selected</button> <button class="btn p" id="bulkMail">Draft RFQ emails for selected</button> <button class="btn p" id="bqExport">Export DIBBS batch file</button> <button class="btn" id="pipeCsv">Export CSV</button></span></div>
+    <div class="bar"><strong>Bid pipeline</strong><span><button class="btn" id="pipeOrd" title="Choose the order statuses line up in when you sort by Status">⇅ Status order</button> <button class="btn" id="pipeDel" title="Remove the ticked RFQs from your pipeline">🗑 Remove selected</button> <button class="btn p" id="bulkMail">Draft RFQ emails for selected</button> <button class="btn p" id="bqExport">Export DIBBS batch file</button> <button class="btn" id="pipeCsv">Export CSV</button></span></div>
     <div class="tw"><table>
-      <thead><tr><th><input type="checkbox" id="selAll" style="width:auto"></th><th>Status</th><th>Return by</th><th>Solicitation</th><th>NSN</th><th>Item</th><th>Qty</th><th>Quotes</th><th>Vendor</th><th>Vendor $/ea</th><th>My bid $/ea</th><th>Margin</th></tr></thead>
+      <thead><tr><th><input type="checkbox" id="selAll" style="width:auto"></th><th data-ps="status" title="Sort by status, in your status order">Status</th><th data-ps="ret">Return by</th><th data-ps="sol">Solicitation</th><th data-ps="nsn">NSN</th><th data-ps="item">Item</th><th data-ps="qty">Qty</th><th data-ps="quotes">Quotes</th><th data-ps="vendor">Vendor</th><th data-ps="cost">Vendor $/ea</th><th data-ps="bid">My bid $/ea</th><th data-ps="margin">Margin</th></tr></thead>
       <tbody id="pb"></tbody>
     </table></div>
     </div>
@@ -625,9 +625,9 @@ CFG.qp=Object.assign({cage:'175A8',disc:'1',mfg:'DD',fobCity:'Manorville',fobSta
 if(!Array.isArray(CFG.myfsc))CFG.myfsc=store.get('t2_myfsc',[])||[];
 let CRM=store.get('bp_crm',null)||{pipeline:store.get('t2_pipe',{}),suppliers:{},deleted:{}};
 CRM.pipeline=CRM.pipeline||{};CRM.suppliers=CRM.suppliers||{};CRM.orders=CRM.orders||{};CRM.viewed=CRM.viewed||{};CRM.views=CRM.views||{};CRM.watch=CRM.watch||{};CRM.picks=CRM.picks||{};CRM.deleted=CRM.deleted||{};
-const pickSettings=()=>({saved:CFG.settingsSaved||'',sig:CFG.sig,tpl:CFG.tpl,poBuyer:CFG.poBuyer,mtarget:CFG.mtarget,qp:{...CFG.qp},myfsc:[...(CFG.myfsc||[])],picks:CFG.picks||null});
+const pickSettings=()=>({saved:CFG.settingsSaved||'',sig:CFG.sig,tpl:CFG.tpl,poBuyer:CFG.poBuyer,mtarget:CFG.mtarget,qp:{...CFG.qp},myfsc:[...(CFG.myfsc||[])],picks:CFG.picks||null,statOrder:CFG.statOrder||null,pipeSort:CFG.pipeSort||null});
 if(!CRM.settings)CRM.settings=pickSettings();
-function applySettings(){const st=CRM.settings;if(!st||!st.saved||(st.saved<=(CFG.settingsSaved||'')))return;if(st.sig!=null)CFG.sig=st.sig;if(st.poBuyer!=null)CFG.poBuyer=st.poBuyer;if(st.tpl)CFG.tpl=st.tpl;if(st.mtarget)CFG.mtarget=st.mtarget;if(st.picks)CFG.picks=st.picks;if(st.qp)CFG.qp=Object.assign({},CFG.qp,st.qp);if(Array.isArray(st.myfsc))try{const had=CFG.myfsc||[];CFG.myfsc=st.myfsc;if(typeof fscSel!=='undefined'&&(!fscSel.size||canon([...fscSel].sort())===canon([...had].sort()))){fscSel=new Set(CFG.myfsc);chips();run()}}catch{}CFG.settingsSaved=st.saved;store.set('bp_cfg',CFG)}
+function applySettings(){const st=CRM.settings;if(!st||!st.saved||(st.saved<=(CFG.settingsSaved||'')))return;if(st.sig!=null)CFG.sig=st.sig;if(st.poBuyer!=null)CFG.poBuyer=st.poBuyer;if(st.tpl)CFG.tpl=st.tpl;if(st.mtarget)CFG.mtarget=st.mtarget;if(st.picks)CFG.picks=st.picks;if(Array.isArray(st.statOrder))CFG.statOrder=st.statOrder;if(st.pipeSort)CFG.pipeSort=st.pipeSort;if(st.qp)CFG.qp=Object.assign({},CFG.qp,st.qp);if(Array.isArray(st.myfsc))try{const had=CFG.myfsc||[];CFG.myfsc=st.myfsc;if(typeof fscSel!=='undefined'&&(!fscSel.size||canon([...fscSel].sort())===canon([...had].sort()))){fscSel=new Set(CFG.myfsc);chips();run()}}catch{}CFG.settingsSaved=st.saved;store.set('bp_cfg',CFG)}
 let pipe=CRM.pipeline;
 const nowIso=()=>new Date().toISOString();
 function canon(o){return JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v)}
@@ -699,7 +699,7 @@ async function serverSync(){
   }catch(e){syncBadge('Sync error','err');$('#syncBadge').title=e.message}
   finally{syncing=false}
 }
-const SETTINGS_KEYS=['sig','mtarget','tpl','myfsc','picks'];   // personal; the company answers (CFG.qp) are shared by the workspace
+const SETTINGS_KEYS=['sig','mtarget','tpl','myfsc','picks','statOrder','pipeSort'];   // personal; the company answers (CFG.qp) are shared by the workspace
 let CAN_CO=false;
 async function saveServerSettings(){if(!SERVER)return;const d={};for(const k of SETTINGS_KEYS)if(CFG[k]!==undefined)d[k]=CFG[k];await api('PUT','settings',{data:d,...(CAN_CO?{company:{qp:CFG.qp}}:{})})}
 function blockScreen(title,msg){document.body.innerHTML=`<div style="max-width:520px;margin:12vh auto;padding:24px;font:15px/1.5 system-ui,sans-serif;text-align:center"><div style="font:800 26px system-ui;letter-spacing:.5px;color:#c8102e;margin-bottom:12px">BID<b>PILOT</b></div><h2 style="margin:0 0 8px">${esc(title)}</h2><p style="color:#555">${esc(msg)}</p><p style="color:#777;font-size:13px">Signed in through Cloudflare Access. To use a different account, close this browser window and sign in again.</p></div>`}
@@ -1334,18 +1334,46 @@ function renderPViews(){
 }
 $('#pvtabs').onclick=e=>{
   const d=e.target.closest('[data-del]');if(d){if(confirm('Delete this view?')){delete CRM.views[d.dataset.del];CRM.deleted['w:'+d.dataset.del]=nowIso();crmSave();curPView='';renderPViews()}return}
-  if(e.target.closest('#pvSave')){const name=prompt('Name this pipeline view (e.g. "Waiting on quotes")');if(!name)return;const id='w'+Date.now().toString(36);CRM.views[id]={kind:'pipe',name:name.trim(),f:{q:$('#pQ').value,st:$('#pSt').value,cl:$('#pCl').value,qt:$('#pQt').value},order:Date.now(),saved:nowIso()};crmSave();curPView=id;renderPViews();return}
+  if(e.target.closest('#pvSave')){const name=prompt('Name this pipeline view (e.g. "Waiting on quotes")');if(!name)return;const id='w'+Date.now().toString(36);CRM.views[id]={kind:'pipe',name:name.trim(),f:{q:$('#pQ').value,st:$('#pSt').value,cl:$('#pCl').value,qt:$('#pQt').value,sort:{...pipeSort()}},order:Date.now(),saved:nowIso()};crmSave();curPView=id;renderPViews();return}
   const t=e.target.closest('[data-v]');if(!t)return;curPView=t.dataset.v;const f=curPView?CRM.views[curPView].f:{};
-  $('#pQ').value=f.q||'';$('#pSt').value=f.st||'';$('#pCl').value=f.cl||'';$('#pQt').value=f.qt||'';renderPViews();renderPipe();
+  $('#pQ').value=f.q||'';$('#pSt').value=f.st||'';$('#pCl').value=f.cl||'';$('#pQt').value=f.qt||'';if(f.sort&&f.sort.k&&(f.sort.k!==pipeSort().k||f.sort.d!==pipeSort().d)){CFG.pipeSort={...f.sort};pkSaveCfg()}renderPViews();renderPipe();
 };
 function renderPipe(){
   renderPViews();
-  const items=Object.values(pipe).filter(pipeFilt).sort((a,b)=>(a.row[8]||'').localeCompare(b.row[8]||''));
+  const items=Object.values(pipe).filter(pipeFilt).sort(pipeCmp);
+  document.querySelectorAll('#pipeView th[data-ps]').forEach(th=>{const on=th.dataset.ps===pipeSort().k;th.classList.toggle('sorted',on);th.dataset.arrow=on?(pipeSort().d>0?' ▲':' ▼'):''});
   $('#pb').innerHTML=items.map(p=>{const r=p.row,k=key(r),q=r[5]||1,bm=bidMath(p,q),m=p.cost!=null&&p.bid?bm.margin.toFixed(1)+'%':'';
     const qs=Object.values(p.quotes||{}),got=qs.filter(x=>x.price!=null).length;
     return `<tr data-k="${k}"${SEL.has(k)?' class="picked"':''}><td><input type="checkbox" class="sel" data-k="${k}" ${SEL.has(k)?'checked':''} style="width:auto"></td><td><span class="tag t-acc">${p.status}</span></td><td>${r[8]} <span class="small">${daysLeft(r[8])}d</span></td><td>${r[0]}</td><td>${fmtNsn(r[1])}</td><td class="nom">${esc(r[4])}</td><td>${r[5]??''}</td><td>${qs.length?`${got}/${qs.length}`:''}</td><td>${esc(p.vendor||'')}</td><td>${p.cost??''}</td><td>${p.bid??''}</td><td>${m}</td></tr>`}).join('')||'<tr><td colspan="12" class="small">Nothing tracked yet. Open an RFQ and set a status.</td></tr>';
   markCur();pipeSelUi();
 }
+// Sorting: click a header to sort, click again to flip. Status sorts by the order set in "Status order".
+// Both are saved with the settings, so the desktop and the phone line up the same way.
+function statOrder(){const o=(CFG.statOrder||[]).filter(x=>STAT.includes(x));return[...o,...STAT.filter(x=>!o.includes(x))]}
+function pipeSort(){return CFG.pipeSort&&CFG.pipeSort.k?CFG.pipeSort:{k:'ret',d:1}}
+function pipeVal(p,k){const r=p.row;switch(k){
+  case'status':{const i=statOrder().indexOf(p.status);return i<0?99:i}
+  case'ret':return r[8]||'';case'sol':return r[0]||'';case'nsn':return r[1]||'';case'item':return r[4]||'';case'qty':return r[5]==null?null:+r[5];
+  case'quotes':{const qs=Object.values(p.quotes||{});return qs.length?qs.filter(x=>x.price!=null).length+qs.length/1000:null}
+  case'vendor':return p.vendor||'';case'cost':return p.cost==null?null:+p.cost;case'bid':return p.bid?+p.bid:null;
+  case'margin':return p.cost!=null&&p.bid?bidMath(p,r[5]||1).margin:null}}
+function pipeCmp(a,b){const{k,d}=pipeSort();let x=pipeVal(a,k),y=pipeVal(b,k),c=0;
+  if(x==null||x===''){if(!(y==null||y===''))return 1}else if(y==null||y==='')return -1;   // blanks always last
+  else c=typeof x==='number'?x-y:String(x).localeCompare(String(y));
+  return c*d||(a.row[8]||'').localeCompare(b.row[8]||'')||(a.row[0]||'').localeCompare(b.row[0]||'')}
+function setPipeSort(k,d){CFG.pipeSort={k,d};pkSaveCfg();renderPipe()}
+document.querySelectorAll('#pipeView th[data-ps]').forEach(th=>th.onclick=()=>{const s=pipeSort(),k=th.dataset.ps;setPipeSort(k,s.k===k?-s.d:1)});
+$('#pipeOrd').onclick=()=>{let o=statOrder();
+  const draw=()=>{$('#soList').innerHTML=o.map((x,i)=>`<li class="soRow"><span class="tag t-acc">${esc(x)}</span><span><button class="btn soMv" data-i="${i}" data-d="-1" ${i?'':'disabled'} title="Move up">▲</button> <button class="btn soMv" data-i="${i}" data-d="1" ${i<o.length-1?'':'disabled'} title="Move down">▼</button></span></li>`).join('')};
+  modal(`<div class="bar"><strong>Status order</strong><button class="btn" id="mX">✕</button></div>
+  <p class="small">Sorting by Status lines your RFQs up in this order, top to bottom. Within a status they go by return date.</p>
+  <ol id="soList" style="list-style:none;margin:6px 0 12px;padding:0"></ol>
+  <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap"><button class="btn" id="soReset" style="white-space:nowrap">Reset</button><span style="display:flex;gap:8px"><button class="btn" id="soNo">Cancel</button><button class="btn p" id="soYes">Save &amp; sort by status</button></span></div>`);
+  draw();
+  $('#soList').onclick=e=>{const b=e.target.closest('.soMv');if(!b)return;const i=+b.dataset.i,j=i+ +b.dataset.d;[o[i],o[j]]=[o[j],o[i]];draw()};
+  $('#soReset').onclick=()=>{o=[...STAT];draw()};
+  $('#mX').onclick=$('#soNo').onclick=closeModal;
+  $('#soYes').onclick=()=>{CFG.statOrder=o;closeModal();setPipeSort('status',1);toast('Status order saved. Pipeline sorted by status.')}};
 $('#pb').onclick=e=>{if(e.target.classList.contains('sel')){const k=e.target.dataset.k;e.target.checked?SEL.add(k):SEL.delete(k);e.target.closest('tr').classList.toggle('picked',e.target.checked);pipeSelUi();return}const tr=e.target.closest('tr[data-k]');if(tr)openDrawer(pipe[tr.dataset.k].row)};
 // The header box ticks only the rows the filters show, so "Remove selected" never touches hidden ones.
 $('#selAll').onclick=e=>{SEL.clear();if(e.target.checked)Object.values(pipe).filter(pipeFilt).forEach(p=>SEL.add(key(p.row)));renderPipe()};
