@@ -1,0 +1,1 @@
+window.AW_LOAD&&AW_LOAD("9650",[["SPE8E927V0461","","","","1JT69",3427.03,"2026-12-16","2026-12-16","9650010998143","INGOT, ALUMINUM ALLOY","7019297690","SPE8E927T0716","https://dibbs2.bsm.dla.mil/Downloads/Awards/16DEC26/SPE8E927V0461.PDF",null,"",null,null]]);
