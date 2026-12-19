@@ -80,6 +80,7 @@ td.nom{white-space:normal;min-width:160px}
 .verdict{border-radius:8px;padding:8px 10px;margin-top:8px;font-size:13px}.v-go{background:var(--okb);color:var(--ok)}.v-chk{background:var(--warnb);color:var(--warn)}.v-no{background:var(--acc2);color:var(--acc)}
 .sumgrid{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:13px;margin-top:8px}.sumgrid div:nth-child(odd){color:var(--mute)}
 .tag a.cageLnk{color:inherit;text-decoration:underline}
+#awBar{background:#e7f6ec;border-bottom:2px solid #1a7f37;padding:10px 16px;display:flex;flex-direction:column;gap:6px}#awBar.hidden{display:none}#awBar .awRow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px}#awBar .awRow b.awT{color:#1a7f37;font-size:15px}#awBar .awRow .btn{padding:4px 10px;font-size:13px}@media (max-width:760px){#awBar{padding:8px 10px}#awBar .awRow{font-size:13px}}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#1f2937;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;max-width:min(560px,92vw);box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:.2s;z-index:9999}#toast.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
 #modalBox.wide{width:min(820px,100%);max-height:90vh;overflow:auto}
 .cgRow{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);align-items:flex-start}.cgRow .nm{min-width:0}.cgRow .nm>*{display:block}.cgRow .nm .tag{margin-top:3px}.cgRow .act{display:flex;gap:4px;flex:none;align-items:center}.cgFav{font-size:18px;line-height:1;padding:5px 9px}.cgFav.on{background:#fff7d6;border-color:#e3b400}#pkFavT.on{background:#fff7d6;border-color:#e3b400;color:var(--ink)}#modalBox #mX{flex:none}
@@ -264,6 +265,7 @@ tbody tr:hover td{background:var(--hov)!important}
   <span class="small" id="wsBadge" style="display:none"></span><button class="btn" id="admBtn" style="display:none" title="Users, workspaces and lock-outs">👤 Admin</button> <span class="sync" id="syncBadge" title="Sync settings">Local only</span><button class="btn" id="nsnBtn" title="Look up any NSN, part number or CAGE in DLA's public catalog (free, no limits)">📇 NSN lookup</button> <button class="btn" id="watchBtn" title="Watchlist: NSNs you want to know about when they come up for bid">🔔 <span id="watchN"></span></button> <button class="btn" id="rdBtn" title="Pull the requirements out of an RFQ PDF">📄 Read RFQ</button> <button class="btn" id="cfgBtn" title="Settings">⚙ Settings</button>
   <nav><button id="tabPicks" title="Easy-win RFQs picked by your rules, with supplier quote emails ready to send">🎯 Picks <span id="pkCount"></span></button><button id="tabFind" class="on" title="Find and filter solicitations">Discover</button><button id="tabPipe" title="Bids, suppliers, and orders">Manage <span id="pipeCount"></span> <span id="ordNewTop"></span></button></nav>
 </header>
+<div id="awBar" class="hidden"></div>
 
 <main id="findView">
   <aside>
@@ -2111,7 +2113,13 @@ function dueTag(o){if(!o.due)return '<span class="small">set due date</span>';co
 const isNewOrd=o=>o.auto&&!CRM.orders[o.id];
 function ordBadge(){const all=allOrders(),n=all.filter(o=>ordOpen(o)&&!shippedOrLater(o)&&o.due&&daysLeft(o.due)<=10).length,nw=all.filter(isNewOrd).length;
   $('#ordBadge').innerHTML=(nw?`<span class="tag t-ok">${nw} new</span> `:'')+(n?`<span class="tag t-warn">${n} due soon</span>`:'');
-  $('#ordNewTop').innerHTML=nw?`<span class="tag t-ok" title="New award to your CAGE: open Manage → Orders">🏆 ${nw} new award${nw>1?'s':''}</span>`:''}
+  $('#ordNewTop').innerHTML=nw?`<span class="tag t-ok" title="New award to your CAGE: open Manage → Orders">🏆 ${nw} new award${nw>1?'s':''}</span>`:'';awBar(all.filter(isNewOrd))}
+// Big green bar under the header for every award to your CAGE you haven't opened yet. Stays until you open the order or click Got it.
+function awBar(list){const el=$('#awBar');if(!el)return;el.classList.toggle('hidden',!list.length);if(!list.length){el.innerHTML='';return}
+  el.innerHTML=list.sort((a,b)=>(b.awardDate||'').localeCompare(a.awardDate||'')).map(o=>`<div class="awRow" data-id="${esc(o.id)}"><b class="awT">🏆 DLA awarded you ${esc(o.contract)}${o.order?' / '+esc(o.order):''}</b><span>${esc(o.nom||fmtNsn(o.nsn))}${o.qty!=null?` · ${esc(o.qty)} ${esc(o.ui||'')}`:''}${o.total!=null?` · <b>$${(+o.total).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</b>`:''}${o.awardDate?` · awarded ${esc(o.awardDate)}`:''}${o.due?` · <b>deliver by ${esc(o.due)}</b>`:''}</span><span><button class="btn p awOpen">Open order</button> ${o.pdf?`<a class="btn" href="${esc(o.pdf)}" target="_blank" rel="noopener" style="text-decoration:none">Award PDF</a> `:''}<button class="btn awOk">Got it</button></span></div>`).join('');
+  el.querySelectorAll('.awRow').forEach(r=>{const o=list.find(x=>x.id===r.dataset.id);
+    r.querySelector('.awOpen').onclick=()=>{$('#tabPipe').click();subtab('stOrd');ordForm(o)};
+    r.querySelector('.awOk').onclick=()=>{CRM.orders[o.id]={...(CRM.orders[o.id]||{}),seen:nowIso(),saved:nowIso()};crmSave();ordBadge();if(!$('#ordPane').classList.contains('hidden'))renderOrd()}})}
 function renderOrd(){
   const show=$('#ordDone').checked,list=allOrders().filter(o=>show||ordOpen(o)).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));
   $('#ordNote').textContent=`Awards to CAGE ${(MY.cages||[]).join(', ')} are added here automatically from the daily award collection${MY.updated?' (last checked '+new Date(MY.updated).toLocaleDateString()+')':''}. Due dates come from the award PDF. Check each one against the contract.`;
@@ -2259,15 +2267,16 @@ function poHtml(x,o){
 }
 // Auto Won / Lost: match pipeline RFQs to collected awards by purchase request number.
 async function autoOutcomes(){
-  let changed=false;const myPr=new Map((MY.rows||[]).map(a=>[a[10],a]));
+  let changed=false;const lost=[];const myPr=new Map((MY.rows||[]).map(a=>[a[10],a]));
   const bids=Object.entries(pipe).filter(([,p])=>p.row&&p.status!=='Won'&&p.status!=='Pass');
   for(const[k,p]of bids){const a=myPr.get(p.row[2]);if(a){p.status='Won';p.won={contract:a[0],order:a[1],date:a[6]};p.saved=nowIso();changed=true}}
   for(const[k,p]of bids.filter(([,p])=>p.status==='Bid')){
     const f=/^\d{13}$/.test(p.row[1])?p.row[1].slice(0,4):'other';
     const hit=(await loadAwards(f)).find(a=>a[10]===p.row[2]&&!(MY.cages||[]).includes(String(a[4]).toUpperCase()));
-    if(hit){p.status='Lost';p.lostTo={cage:hit[4],unit:hit[15]>0?hit[15]:null,total:hit[5],date:hit[6]};p.saved=nowIso();changed=true}
+    if(hit){p.status='Lost';p.lostTo={cage:hit[4],unit:hit[15]>0?hit[15]:null,total:hit[5],date:hit[6]};p.saved=nowIso();changed=true;lost.push(p)}
   }
   if(changed){crmSave();refreshViews()}
+  if(lost.length)toast(`📉 <b>${lost.length} bid${lost.length>1?'s':''} went to another company</b> and ${lost.length>1?'are':'is'} now marked Lost: ${lost.slice(0,3).map(p=>esc(p.row[4]||fmtNsn(p.row[1]))+(p.lostTo.unit?` (won at $${(+p.lostTo.unit).toFixed(2)}/ea by ${esc(p.lostTo.cage)})`:` (${esc(p.lostTo.cage)})`)).join(', ')}${lost.length>3?' …':''}. See Manage → 📊 Results.`)
 }
 
 // ---------- DIBBS batch quote export ----------

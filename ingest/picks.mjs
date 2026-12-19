@@ -108,7 +108,16 @@ async function notify() {
   const day = new Date(today + 'T12:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
   const title = `🎯 Picks for ${day}: ${fresh.length} new, ${rows.length} total`;
   const top = (fresh.length ? fresh : rows).slice(0, 25);
+  // Awards to your CAGE posted in the last 14 days go at the very top, so the morning email can't miss them.
+  const MYA = loadWin('data/my-awards.js') || { rows: [] };
+  const wins = (MYA.rows || []).filter((a) => { const d = daysLeft(a[7] || a[6]); return d != null && d >= -14; });
+  const winLines = wins.length ? [
+    `### 🏆 DLA awarded you ${wins.length === 1 ? 'an order' : wins.length + ' orders'} in the last 14 days`, '',
+    ...wins.map((a) => `- **${String(a[0]).split(/\s*(?:&raquo;|Â?»)/)[0]}${a[1] ? ' / ' + String(a[1]).split(/\s*(?:&raquo;|Â?»)/)[0] : ''}** · ${a[9] || ''} · NSN ${fmtNsn(a[8])}${a[13] != null ? ` · ${a[13]} ${a[14] || ''}` : ''} · ${usd(a[5])} · awarded ${a[6]}${a[16] ? ` · **deliver by ${a[16]}**` : ''}${a[12] ? ` · [Award PDF](${a[12]})` : ''}`),
+    '', `Open [BidPilot → Manage → Orders](${SITE}) to order from your supplier.`, '', '---', '',
+  ] : [];
   const body = [
+    ...winLines,
     `**${fresh.length} new pick${fresh.length === 1 ? '' : 's'} today** out of ${rows.length} RFQ lines that match your pick rules.${nDirectHidden ? ` ${nDirectHidden} more were left out because an approved maker sells that NSN to DLA itself (switch this off in the Picks tab under ⚙ My rules).` : ''}`, '',
     `Open [BidPilot → 🎯 Picks](${SITE}/#picks) to review each one: the quote-request emails to the approved makers are drafted there, ready for you to check and send.`, '',
     `| Score | Item | NSN | Qty | Return by | Last paid | Makers |`, `|---|---|---|---|---|---|---|`,
