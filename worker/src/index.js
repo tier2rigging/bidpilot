@@ -293,7 +293,21 @@ async function pnCheck(env, pn, cage, maker, item, nsn, others) {
 }
 
 // ---------- main ----------
+// On-time start of the daily DIBBS update (cron in wrangler.toml). GitHub's own scheduler often starts it hours late.
+// Needs the DAILY_START_TOKEN secret: a fine-grained GitHub token for this repo with Actions read/write.
+async function startDailyUpdate(env) {
+  if (!env.DAILY_START_TOKEN) { console.log('No DAILY_START_TOKEN: leaving the daily update to the GitHub schedule.'); return 'no_token'; }
+  const gh = (path, init = {}) => fetch(`https://api.github.com/repos/${env.GH_REPO}/actions/workflows/daily.yml/${path}`, {
+    ...init, headers: { Authorization: 'Bearer ' + env.DAILY_START_TOKEN, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json', 'User-Agent': 'bidpilot-api' } });
+  const r = await gh('runs?per_page=10');
+  if (r.ok && ((await r.json()).workflow_runs || []).some(x => x.status !== 'completed')) { console.log('An update is already running or waiting.'); return 'already_running'; }
+  const d = await gh('dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main' }) });
+  if (!d.ok) throw new Error(`Daily update not started: GitHub HTTP ${d.status} ${(await d.text()).slice(0, 200)}`);
+  console.log('Daily update started.'); return 'started';
+}
+
 export default {
+  async scheduled(event, env) { await startDailyUpdate(env); },
   async fetch(request, env) {
     const url = new URL(request.url);
     if (!url.pathname.startsWith('/api/')) return fetch(request); // static site passes through

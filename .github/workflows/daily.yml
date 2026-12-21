@@ -1,8 +1,9 @@
 name: Daily DIBBS update
 on:
   schedule:
-    - cron: "17 11,17 * * 1-5"   # weekdays, main runs (UTC 11:17 / 17:17 = 6:17am / 12:17pm EST, 7:17am / 1:17pm EDT)
-    - cron: "47 14,21 * * 1-5"   # weekdays, backup runs in case GitHub drops a scheduled run (UTC 14:47 / 21:47)
+    # The Cloudflare Worker (worker/wrangler.toml) starts the on-time runs. These are backups, because GitHub often starts them hours late.
+    - cron: "17 11,17 * * *"     # every day (UTC 11:17 / 17:17 = 6:17am / 12:17pm EST, 7:17am / 1:17pm EDT)
+    - cron: "47 14,21 * * 1-5"   # weekdays, extra runs (UTC 14:47 / 21:47)
   workflow_dispatch:
     inputs:
       days:

@@ -9,7 +9,12 @@ routes = [
   { pattern = "bidpilot.tier2rigging.com/api/*", zone_name = "tier2rigging.com" }
 ]
 
+# Starts the daily DIBBS update on time, weekends included (UTC 11:17 / 17:17 = 6:17am / 12:17pm EST, an hour later in EDT).
+[triggers]
+crons = ["17 11,17 * * *"]
+
 [vars]
+GH_REPO = "tier2rigging/bidpilot"
 ADMIN_EMAIL = "tier2riggingservices@gmail.com"   # the only administrator; change here, not on the website
 TEAM_DOMAIN = "t2r.cloudflareaccess.com"
 HOME_WORKSPACE_ID = "tier2"

@@ -61,3 +61,9 @@ jobs:
         run: |
           if [ -n "$BRAVE_API_KEY" ]; then printf '%s' "$BRAVE_API_KEY" | wrangler secret put BRAVE_API_KEY; else echo "No BRAVE_API_KEY secret"; fi
           if [ -n "$MOUSER_API_KEY" ]; then printf '%s' "$MOUSER_API_KEY" | wrangler secret put MOUSER_API_KEY; else echo "No MOUSER_API_KEY secret"; fi
+      - name: Daily update start token (optional; add the DAILY_START_TOKEN repo secret so Cloudflare starts the update on time)
+        if: steps.tok.outputs.ok == 'true'
+        env:
+          DAILY_START_TOKEN: ${{ secrets.DAILY_START_TOKEN }}
+        run: |
+          if [ -n "$DAILY_START_TOKEN" ]; then printf '%s' "$DAILY_START_TOKEN" | wrangler secret put DAILY_START_TOKEN; else echo "No DAILY_START_TOKEN secret"; fi
