@@ -1,0 +1,1 @@
+window.AW_LOAD&&AW_LOAD("9110",[["SPE8E527V0199","","","","6PVX3",18213.05,"2026-12-21","2026-12-21","9110016826240","CHARCOAL, CARBON","7019442613","SPE8E527T0914","https://dibbs2.bsm.dla.mil/Downloads/Awards/21DEC26/SPE8E527V0199.PDF",null,"",null,null]]);
