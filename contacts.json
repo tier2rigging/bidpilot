@@ -1,0 +1,3845 @@
+{
+ "c": {
+  "10594": {
+   "e": "",
+   "n": "COLUMBUS ELECTRIC MFG CO",
+   "u": "",
+   "p": "",
+   "d": "2026-12-18",
+   "note": "Columbus Electric Mfg Co: no company site found; parts via surplus distributors only"
+  },
+  "10988": {
+   "e": "nacasegovsales@casece.com",
+   "n": "CNH INDUSTRIAL AMERICA LLC DBA CNH AMERICA",
+   "u": "https://CaseCE.com/en-us/northamerica/your-business/government-municipalities",
+   "p": "",
+   "d": "2026-12-25",
+   "note": "CASE Construction (CNH) government sales team"
+  },
+  "11083": {
+   "e": "",
+   "n": "CATERPILLAR INC DIV CATERPILLAR DEFENSE",
+   "u": "",
+   "p": "",
+   "d": "2026-12-17",
+   "note": "Caterpillar Defense: large corp, no public sales email; buy via Cat dealers"
+  },
+  "11851": {
+   "e": "OnlineSales@dmctools.com",
+   "n": "DANIELS MANUFACTURING CORPORATION",
+   "u": "https://www.mill-max.com/sites/default/files/external/assets/2019-09/daniels_manufacturing_corporation.pdf",
+   "p": "407-855-6161",
+   "d": "2026-12-11",
+   "note": "DMC sales email (from 2019 supplier sheet)"
+  },
+  "12361": {
+   "e": "Government.partssupport@grovedefense.com",
+   "n": "GROVE U.S. LLC DBA GROVE US LLC",
+   "u": "https://www.manitowoc.com/support/government-municipal",
+   "p": "717-593-5962",
+   "d": "2026-12-10",
+   "note": "Grove government/military parts support team (own site)"
+  },
+  "12658": {
+   "e": "",
+   "n": "BALDWIN FILTERS",
+   "u": "https://www.constructionequipment.com/company/baldwin-filters",
+   "p": "800-822-5394",
+   "d": "2026-12-11",
+   "note": "Baldwin (Parker) phone only; sells via distributors"
+  },
+  "13047": {
+   "e": "sales@maurymw.com",
+   "n": "MAURY MICROWAVE, INC. DBA MAURY MICROWAVE",
+   "u": "https://maurymw.com/",
+   "p": "(909) 987-4715",
+   "d": "2026-12-14",
+   "note": "Maury Microwave sales email (own site)"
+  },
+  "13059": {
+   "e": "customerservice@partstown.com",
+   "n": "CLEVELAND RANGE, LLC",
+   "u": "https://www.partstown.com/contact-us",
+   "p": "800-338-2204",
+   "d": "2026-12-24",
+   "note": "Distributor email (Parts Town, sells Cleveland parts); phone is Cleveland Range customer service; quote form at clevelandrange.com/request-quotes"
+  },
+  "13499": {
+   "e": "",
+   "n": "ROCKWELL COLLINS, INC. DBA COLLINS AEROSPACE GOVERNMENT SYSTEMS DIV COLLINS AEROSPACE - GOVERNMENT SYSTEMS",
+   "u": "",
+   "p": "",
+   "d": "2026-12-11",
+   "note": "Collins Aerospace Government Systems; no sales email found"
+  },
+  "13548": {
+   "e": "corporate@truck-lite.com",
+   "n": "TRUCK-LITE CO., LLC",
+   "u": "https://www.militaryaerospace.com/directory/company/14119359/truck-lite-co-inc",
+   "p": "800-888-7095",
+   "d": "2026-12-16",
+   "note": "General corporate email (directory listing); sells via distributors"
+  },
+  "13792": {
+   "e": "sales@sanlo.com",
+   "n": "SANLO INC",
+   "u": "https://loosco.com/sanlo-capabilities/",
+   "p": "800-275-5408",
+   "d": "2026-12-23",
+   "note": "Sanlo is now part of Loos & Co."
+  },
+  "13850": {
+   "e": "",
+   "n": "TECHNIPOWER LLC DBA UNIPOWER",
+   "u": "https://www.thomasnet.com/company/unipower-corporation-801568/profile",
+   "p": "(954) 905-1071",
+   "d": "2026-12-14",
+   "note": "UNIPOWER phone only (directory)"
+  },
+  "14280": {
+   "e": "",
+   "n": "SCHNEIDER ELECTRIC USA, INC. DBA SCHNEIDER ELECTRIC",
+   "u": "",
+   "p": "",
+   "d": "2026-12-17",
+   "note": "Schneider Electric: large corp, no public sales email; buy via distributors"
+  },
+  "14304": {
+   "e": "",
+   "n": "L3HARRIS TECHNOLOGIES, INC. DBA HARRIS CORP DIV HARRIS DEFENSE COMMUNICATIONS",
+   "u": "",
+   "p": "",
+   "d": "2026-12-17",
+   "note": "L3Harris: prime contractor, no public sales email"
+  },
+  "15284": {
+   "e": "",
+   "n": "EATON CORPORATION DIV FED",
+   "u": "https://marketplace.aviationweek.com/suppliers/eaton-aerospace-group-fluid-electrical-distribution-division-beltsville/",
+   "p": "",
+   "d": "2026-12-18",
+   "note": "Eaton Aerospace Beltsville: no public email; large OEM, use distributor"
+  },
+  "15434": {
+   "e": "",
+   "n": "CUMMINS INC.",
+   "u": "https://partner.cummins.com/SLN-Aug2020-Story3",
+   "p": "800-286-6467",
+   "d": "2026-12-15",
+   "note": "Parts via 1-800-CUMMINS or Cummins distributors; no sales email"
+  },
+  "17032": {
+   "e": "info@valadelectric.com",
+   "n": "VALAD ELECTRIC HEATING CORP.",
+   "u": "https://www.valadelectric.com/index.html",
+   "p": "888-509-4927",
+   "d": "2026-12-25",
+   "note": "Valad general email from own website"
+  },
+  "17514": {
+   "e": "",
+   "n": "THERMAL DYNAMICS CORP",
+   "u": "https://esab.com/brands/esab-umbrella-brands/thermal-dynamics-automation/",
+   "p": "800-372-2123",
+   "d": "2026-12-10",
+   "note": "Thermal Dynamics is now ESAB; no email, phone 1-800-ESAB-123"
+  },
+  "18265": {
+   "e": "defense@donaldson.com",
+   "n": "DONALDSON COMPANY, INC.",
+   "u": "https://www.army-technology.com/contractors/vehicles/donaldson/",
+   "p": "866-323-0394",
+   "d": "2026-12-24",
+   "note": "Donaldson defense email from industry directory listing, not Donaldson's own page"
+  },
+  "18560": {
+   "e": "sales@acrartex.com",
+   "n": "ACR ELECTRONICS, INC. DBA ACR ELECTRONICS INC",
+   "u": "https://www.acrartex.com/support/faqs",
+   "p": "954-981-3333",
+   "d": "2026-12-23",
+   "note": "Listed for customer applications; general sales mailbox"
+  },
+  "18565": {
+   "e": "",
+   "n": "PARKER-HANNIFIN CORPORATION DBA PNEUTRONICS DIV CHOMERICS DIVISION",
+   "u": "",
+   "p": "",
+   "d": "2026-12-11",
+   "note": "Parker Chomerics; no email on site, use parker.com contact form"
+  },
+  "19482": {
+   "e": "",
+   "n": "DELTA ELECTRONICS INC DBA DELTA ELECTRONICS INC",
+   "u": "https://www.deltaww.com/us/service-support/contact-us",
+   "p": "919-767-3800",
+   "d": "2026-12-23",
+   "note": "Site has no public email, web form only; phone from NEMA listing"
+  },
+  "21405": {
+   "e": "sherwin@sherwininc.com",
+   "n": "SHERWIN INCORPORATED DBA SHERWIN INC DIV SHERWIN INC.",
+   "u": "https://www.sherwininc.com/main-documentation/sds/3060-hm-707/file",
+   "p": "562-861-6324",
+   "d": "2026-12-22",
+   "note": "Company email on own data sheet; phone matches sales page"
+  },
+  "21994": {
+   "e": "",
+   "n": "TEXWIPE CO LLC THE",
+   "u": "https://texwipe.com/about-us",
+   "p": "800-839-9473",
+   "d": "2026-12-25",
+   "note": "Texwipe is now ITW in Kernersville NC; web form only"
+  },
+  "22447": {
+   "e": "",
+   "n": "PLANTRONICS INC.",
+   "u": "https://headsetsdirect.com/headset-government-pricing/",
+   "p": "800-914-7996",
+   "d": "2026-12-16",
+   "note": "Plantronics is now HP Poly, sold via resellers; Headsets Direct does gov pricing by phone"
+  },
+  "22527": {
+   "e": "chris.baldyga@thermofisher.com",
+   "n": "FISHER SCIENTIFIC COMPANY L.L.C.",
+   "u": "https://www.fishersci.com/us/en/scientific-products/industries/government-resource-center.html",
+   "p": "800-766-7000",
+   "d": "2026-12-24",
+   "note": "Federal government account executive listed on own website; phone is customer service"
+  },
+  "23360": {
+   "e": "sales@ara-inc.com",
+   "n": "ANTENNA RESEARCH ASSOCIATES, INCORPORATED",
+   "u": "https://www.ara-inc.com/",
+   "p": "1-877-272-7253",
+   "d": "2026-12-17",
+   "note": "ARA sales email on own site (1-877-ARA-SALE)"
+  },
+  "23386": {
+   "e": "",
+   "n": "THALES DEFENSE & SECURITY INC DBA THALES COMMUNICATIONS INC",
+   "u": "",
+   "p": "",
+   "d": "2026-12-17",
+   "note": "Thales Defense: prime contractor, no public sales email"
+  },
+  "24161": {
+   "e": "",
+   "n": "GATES CORPORATION",
+   "u": "https://gates.com/contact.html",
+   "p": "303-744-5800",
+   "d": "2026-12-25",
+   "note": "Industrial belts phone; sells through distributors"
+  },
+  "24575": {
+   "e": "answers@tsi.com",
+   "n": "TSI INCORPORATED",
+   "u": "https://tsi.com/contact-us/locations/",
+   "p": "651-490-2860",
+   "d": "2026-12-15",
+   "note": "General office email (not labeled sales)"
+  },
+  "24617": {
+   "e": "",
+   "n": "GENERAL MOTORS CORP",
+   "u": "",
+   "p": "",
+   "d": "2026-12-21",
+   "note": "General Motors: large OEM, buy via GM dealers/ACDelco"
+  },
+  "24902": {
+   "e": "",
+   "n": "GILBARCO INC. DBA GILBARCO INC",
+   "u": "https://www.gilbarco.com/br/enbr/about/gilbarco-veeder-root-worldwide/worldwide-branches/north-america",
+   "p": "336-547-5000",
+   "d": "2026-12-24",
+   "note": "No email published; parts sold through Gilbarco distributors"
+  },
+  "25795": {
+   "e": "",
+   "n": "W.W. GRAINGER, INC.",
+   "u": "",
+   "p": "",
+   "d": "2026-12-15",
+   "note": "Distributor (Grainger); order online at grainger.com"
+  },
+  "25982": {
+   "e": "",
+   "n": "CIRCLE A-W PRODUCTS CO",
+   "u": "",
+   "p": "",
+   "d": "2026-12-11",
+   "note": "No website or email found"
+  },
+  "27005": {
+   "e": "info@boschrexroth-us.com",
+   "n": "BOSCH REXROTH CORPORATION DIV INDUSTRIAL HYDRAULICS",
+   "u": "https://www.boschrexroth.com/en/us/contact/",
+   "p": "800-739-7684",
+   "d": "2026-12-15",
+   "note": "General US info email; Bethlehem PA is industrial hydraulics"
+  },
+  "27192": {
+   "e": "",
+   "n": "DRS NAVAL POWER SYSTEMS INC DBA DRS POWER & CONTROL TECHNOLOGIES INC",
+   "u": "https://leonardodrs.com/locations/naval-power-systems-menomonee-falls-wi",
+   "p": "414-875-2900",
+   "d": "2026-12-15",
+   "note": "Email hidden on site; call"
+  },
+  "28198": {
+   "e": "info@connectpositronic.com",
+   "n": "POSITRONIC INDUSTRIES INC DIV AMPHENOL MILITARY AEROSPACE OPERATIONS",
+   "u": "https://www.militaryaerospace.com/directory/components-power-electronics-sensors/components-connectors/company/14060055/positronic",
+   "p": "417-866-2322",
+   "d": "2026-12-10",
+   "note": "General info email from Military+Aerospace directory"
+  },
+  "28480": {
+   "e": "",
+   "n": "HEWLETT-PACKARD COMPANY DBA HP",
+   "u": "",
+   "p": "",
+   "d": "2026-12-18",
+   "note": "HP: buy via authorized resellers, no maker sales email"
+  },
+  "28953": {
+   "e": "",
+   "n": "RIX INDUSTRIES",
+   "u": "https://gasworlddirectory.com/listing/rix-industries-inc/",
+   "p": "707-747-5900",
+   "d": "2026-12-16",
+   "note": "No email found; phone from directory listing"
+  },
+  "29731": {
+   "e": "",
+   "n": "GARDNER DENVER WATER JETTING SYSTEMS, INC. DIV ENGINEERED PACKAGE GROUP",
+   "u": "",
+   "p": "",
+   "d": "2026-12-24",
+   "note": "No email or phone found for the water jetting division"
+  },
+  "29907": {
+   "e": "cservice@dwyeromega.com",
+   "n": "OMEGA ENGINEERING, INC.",
+   "u": "https://www.dwyeromega.com/en-us/contact-us",
+   "p": "800-872-9141",
+   "d": "2026-12-23",
+   "note": "Customer service (now DwyerOmega)"
+  },
+  "30233": {
+   "e": "",
+   "n": "FOSTER-MILLER, INC. DBA QINETIQ NORTH AMERICA",
+   "u": "",
+   "p": "",
+   "d": "2026-12-17",
+   "note": "QinetiQ/Foster-Miller: defense contractor, no public sales email"
+  },
+  "30780": {
+   "e": "",
+   "n": "PARKER-HANNIFIN CORPORATION DBA PNEUTRONICS DIV TUBE FITTINGS DIVISION",
+   "u": "",
+   "p": "",
+   "d": "2026-12-16",
+   "note": "Parker Tube Fittings: sells via Parker distributors, no division email found"
+  },
+  "30793": {
+   "e": "sales@insingermachine.com",
+   "n": "INSINGER MACHINE CO",
+   "u": "https://aecinfo.com/insinger-machine-co/company.html",
+   "p": "(800) 344-4802",
+   "d": "2026-12-14",
+   "note": "Insinger sales email (shown obfuscated on listing: sales at insingermachine.com)"
+  },
+  "30817": {
+   "e": "",
+   "n": "LAIRD TECHNOLOGIES, INC DBA LAIRD TECHNOLOGIES",
+   "u": "https://www.tti.com/content/dam/ttiinc/manufacturers/laird-performance-materials/resources/laird-capabilities-brochure.pdf",
+   "p": "866-928-8181",
+   "d": "2026-12-11",
+   "note": "Laird Americas phone; sells via distributors (TTI)"
+  },
+  "31655": {
+   "e": "",
+   "n": "RIG-A-LITE CO INC",
+   "u": "https://www.thomasnet.com/company/rig-a-lite-an-avail-infrastructure-solutions-company-54469/profile",
+   "p": "713-943-0340",
+   "d": "2026-12-11",
+   "note": "Only press contact found; call main line"
+  },
+  "31946": {
+   "e": "",
+   "n": "COLE INSTRUMENT CORP. DBA COLE INSTRUMENTS",
+   "u": "https://datasheet.eeworld.com.cn/view/7034764.html",
+   "p": "714-556-3100",
+   "d": "2026-12-24",
+   "note": "No email found; phone from company datasheet; site cole-switches.com"
+  },
+  "32353": {
+   "e": "us-elgmusorders@abb.com",
+   "n": "ABB CONTROL INC",
+   "u": "https://electrification.us.abb.com/customer-service",
+   "p": "800-431-7867",
+   "d": "2026-12-18",
+   "note": "ABB Electrification US order management email; usually buy via ABB distributors"
+  },
+  "32770": {
+   "e": "katoparts@mail.nidec.com",
+   "n": "KATO ENGINEERING INC.",
+   "u": "https://acim.nidec.com/en-gb/generators/kato-engineering/about-us/locations/main-office",
+   "p": "507-625-4011",
+   "d": "2026-12-23",
+   "note": "Parts Sales mailbox (Nidec)"
+  },
+  "33409": {
+   "e": "",
+   "n": "A. O. SMITH CORPORATION DBA A O SMITH CORP",
+   "u": "https://hotwater.com/contact/",
+   "p": "877-552-0010",
+   "d": "2026-12-10",
+   "note": "No email on own site; sells via distributors"
+  },
+  "33457": {
+   "e": "",
+   "n": "CUMMINS FILTRATION INC DBA FLEETGUARD DIV CUMMINS INC",
+   "u": "",
+   "p": "",
+   "d": "2026-12-17",
+   "note": "Cummins Filtration/Fleetguard: no public email; buy via distributors"
+  },
+  "33714": {
+   "e": "info@etcusa.com",
+   "n": "ENVIRONMENTAL TECTONICS CORP",
+   "u": "https://www.etcusa.com/about/sales-listing/",
+   "p": "215-355-9100",
+   "d": "2026-12-25",
+   "note": "ETC corporate; for sterilizer parts use sterilizers@etcusa.com"
+  },
+  "34623": {
+   "e": "",
+   "n": "AM GENERAL LLC",
+   "u": "https://www.amgeneral.com/contact",
+   "p": "574-237-6222",
+   "d": "2026-12-24",
+   "note": "No email published; main phone from own website"
+  },
+  "34712": {
+   "e": "",
+   "n": "LAKE SHORE SYSTEMS, INC.",
+   "u": "https://tunnellingjournal.com/?p=17272",
+   "p": "715-362-1400",
+   "d": "2026-12-24",
+   "note": "No email found; phone from trade article"
+  },
+  "38200": {
+   "e": "marketing@drs.ca",
+   "n": "DRS TECHNOLOGIES CANADA LTD",
+   "u": "https://www.leonardodrs.com/locations/drs-technologies-canada-ottawa-ontario/",
+   "p": "613-591-5800",
+   "d": "2026-12-22",
+   "note": "Leonardo DRS Canada website inquiry email"
+  },
+  "38450": {
+   "e": "navysales@marlocoil.com",
+   "n": "ENGINEERED COIL COMPANY DBA ENGINEERED COIL CO DIV DRS MARLO COIL",
+   "u": "https://www.leonardodrs.com/wp-content/uploads/2023/08/2019-marine-hvac-catalog_final3.pdf",
+   "p": "636-677-6600",
+   "d": "2026-12-22",
+   "note": "Navy and defense sales, option 1"
+  },
+  "38490": {
+   "e": "parts@liftking.com",
+   "n": "LIFTKING MANUFACTURING CORP",
+   "u": "https://liftking.com/the-team/",
+   "p": "905-851-3988",
+   "d": "2026-12-17",
+   "note": "Liftking parts dept; US sales cdetrich@liftking.com, govt sales gcameli@liftking.com"
+  },
+  "39428": {
+   "e": "sales@mcmaster.com",
+   "n": "MCMASTER-CARR SUPPLY CO",
+   "u": "https://www.mcmaster.com/international",
+   "p": "630-833-0300",
+   "d": "2026-12-10",
+   "note": "Customer service/orders email on own site"
+  },
+  "43321": {
+   "e": "",
+   "n": "INFINITE ELECTRONICS INTERNATIONAL, INC. DIV L-COM",
+   "u": "",
+   "p": "",
+   "d": "2026-12-15",
+   "note": "L-com site blocked to lookup; sells direct online at l-com.com"
+  },
+  "44114": {
+   "e": "",
+   "n": "BAE SYSTEMS LAND & ARMAMENTS L.P.",
+   "u": "",
+   "p": "",
+   "d": "2026-12-18",
+   "note": "BAE Systems Land & Armaments: prime contractor, no public parts sales email"
+  },
+  "44291": {
+   "e": "",
+   "n": "U.S. PIONEER, L.L.C.",
+   "u": "https://govconinabox.com/explore/contractors/profile/us-pioneer-llc-qep4tk",
+   "p": "918-359-5200",
+   "d": "2026-12-25",
+   "note": "No website or email found; phone from a contractor directory"
+  },
+  "44655": {
+   "e": "",
+   "n": "OHMITE HOLDING, L.L.C. DBA OHMITE MANUFACTURING",
+   "u": "https://www.ohmite.com/locations/",
+   "p": "847-258-0300",
+   "d": "2026-12-21",
+   "note": "Ohmite: no email; sales via reps/distributors (Mouser, Digi-Key)"
+  },
+  "44940": {
+   "e": "",
+   "n": "CUMMINS POWER GENERATION INC.",
+   "u": "https://partner.cummins.com/SLN-Aug2020-Story3",
+   "p": "800-286-6467",
+   "d": "2026-12-15",
+   "note": "Cummins Power Gen; parts via 1-800-CUMMINS or distributors"
+  },
+  "45934": {
+   "e": "",
+   "n": "ONTIC ENGINEERING & MANUFACTURING, INC DBA ONTIC US",
+   "u": "https://www.ontic.com/part-inquiry-contact",
+   "p": "",
+   "d": "2026-12-23",
+   "note": "Site hides its email from automated readers; open the page to see it; form has a Sales/RFQ option"
+  },
+  "46467": {
+   "e": "don@acfcom.com",
+   "n": "ACF COMPONENTS & FASTENERS, INC. DBA ACF INDUSTRIAL SOLUTIONS",
+   "u": "https://www.ndt.org/vendor.asp?ObjectID=39197",
+   "p": "800-227-2901",
+   "d": "2026-12-11",
+   "note": "ACF named contact (directory listing); sales line 800-227-2901"
+  },
+  "46576": {
+   "e": "sales@perko.com",
+   "n": "PERKO INC",
+   "u": "https://www.perko.com/contact_us/",
+   "p": "305-621-7525",
+   "d": "2026-12-18",
+   "note": "Sales email on own contact page"
+  },
+  "48482": {
+   "e": "eps-ccare@parker.com",
+   "n": "PARKER-HANNIFIN CORPORATION DBA PNEUTRONICS DIV ENGINEERED POLYMER SYSTEMS",
+   "u": "https://discover.parker.com/eps-quick-reference",
+   "p": "800-233-3900",
+   "d": "2026-12-24",
+   "note": "Parker Engineered Polymer Systems customer care email on own website"
+  },
+  "49367": {
+   "e": "krozmus@amphenol-aao.com",
+   "n": "AMPHENOL CORPORATION DBA AMPHENOL AEROSPACE INDUSTRIAL DIV AMPHENOL AEROSPACE/PYLE NATIONAL",
+   "u": "https://www.amphenol-aerospace.com/resources/customersupport",
+   "p": "607-563-5155",
+   "d": "2026-12-18",
+   "note": "Amphenol Aerospace Sidney: listed Government sales contact; also RFQ form on site, main 800-678-0141"
+  },
+  "49524": {
+   "e": "Sales@scotsman-ice.com",
+   "n": "SCOTSMAN INDUSTRIES INC DIV SCOTSMAN ICE SYSTEMS",
+   "u": "https://www.scotsman-ice.com/contact-us/",
+   "p": "(800) 726-8762",
+   "d": "2026-12-14",
+   "note": "Scotsman US sales email (own site)"
+  },
+  "50406": {
+   "e": "",
+   "n": "ARGON ST, INC.",
+   "u": "https://www.argonst.com/",
+   "p": "703-322-0881",
+   "d": "2026-12-22",
+   "note": "Boeing subsidiary; phone only"
+  },
+  "50434": {
+   "e": "",
+   "n": "AVAGO TECHNOLOGIES US INC DIV AVAGO TECHNOLOGIES",
+   "u": "",
+   "p": "",
+   "d": "2026-12-18",
+   "note": "Avago = Broadcom; buy via distributors (Digi-Key, Mouser, Arrow)"
+  },
+  "50891": {
+   "e": "",
+   "n": "SEMICONDUCTOR TECHNOLOGY, INC. DBA SEMICONDUCTOR TECHNOLOGY INC",
+   "u": "https://pcxco.com/electronic-components-manufacturers/Semiconductor-Technology",
+   "p": "800-993-9047",
+   "d": "2026-12-11",
+   "note": "No maker site; distributor PCX phone only"
+  },
+  "51109": {
+   "e": "",
+   "n": "HENNY PENNY CORPORATION",
+   "u": "https://www.superpages.com/eaton-oh/bpp/henny-penny-corporation-1788476",
+   "p": "800-417-8417",
+   "d": "2026-12-17",
+   "note": "No email found; own site blocks lookup; parts via distributors (Parts Town)"
+  },
+  "51267": {
+   "e": "",
+   "n": "IMI CORNELIUS INC.",
+   "u": "https://www.arcat.com/company/imi-cornelius-inc-33222",
+   "p": "800-238-3600",
+   "d": "2026-12-11",
+   "note": "Cornelius; phone only, parts via Parts Town etc."
+  },
+  "51435": {
+   "e": "",
+   "n": "EMS DEVELOPMENT CORPORATION",
+   "u": "https://militaryaerospace.com/directory/components-power-electronics-sensors/integrated-circuits-digital-a-d-converters/company/14120137/ultra-electronics-ems",
+   "p": "631-345-6200",
+   "d": "2026-12-18",
+   "note": "EMS Development now Ultra Maritime (umaritime.com); no readable email"
+  },
+  "51557": {
+   "e": "",
+   "n": "TREVOSE INDUSTRIAL PRODUCTS INC",
+   "u": "",
+   "p": "",
+   "d": "2026-12-10",
+   "note": "Small firm, no website or email found"
+  },
+  "51563": {
+   "e": "",
+   "n": "ROHR, INC. DBA ROHR INDUSTRIES INC DIV ROHR INC., A PART OF COLLINS AEROSPACE",
+   "u": "",
+   "p": "",
+   "d": "2026-12-10",
+   "note": "Collins Aerospace (Rohr) aircraft parts; Tier skips"
+  },
+  "51905": {
+   "e": "",
+   "n": "JLG INDUSTRIES INC",
+   "u": "https://www.jlg.com/about-jlg/locations",
+   "p": "717-485-5161",
+   "d": "2026-12-24",
+   "note": "No email published; parts center 724-293-2300; sells through dealers"
+  },
+  "51918": {
+   "e": "",
+   "n": "SCHNEIDER ELECTRIC USA, INC.",
+   "u": "",
+   "p": "",
+   "d": "2026-12-17",
+   "note": "Schneider Electric: large corp, no public sales email; buy via distributors"
+  },
+  "52440": {
+   "e": "",
+   "n": "THOMAS AND BETTS CORP AMERICAN ELECTRIC DIV",
+   "u": "",
+   "p": "",
+   "d": "2026-12-21",
+   "note": "Thomas & Betts (ABB): buy via electrical distributors"
+  },
+  "52676": {
+   "e": "SKFUSAINFO@SKF.com",
+   "n": "SKF USA INC.",
+   "u": "https://www.machinerylubrication.com/buyersguide/company/info/45",
+   "p": "267-436-6000",
+   "d": "2026-12-10",
+   "note": "General info email from buyers guide; SKF mostly sells via distributors"
+  },
+  "53655": {
+   "e": "",
+   "n": "AVOX SYSTEMS INC DBA AVOX SYSTEMS INC",
+   "u": "",
+   "p": "",
+   "d": "2026-12-14",
+   "note": "Avox (Safran Aerosystems Oxygen): no public sales email found"
+  },
+  "53867": {
+   "e": "",
+   "n": "ROBERT BOSCH LLC",
+   "u": "https://www.vehicleservicepros.com/home/company/10122252/robert-bosch-llc",
+   "p": "888-715-3616",
+   "d": "2026-12-24",
+   "note": "No email published; phone from trade directory (aftermarket)"
+  },
+  "53919": {
+   "e": "",
+   "n": "INFINITE ELECTRONICS INTERNATIONAL, INC.",
+   "u": "",
+   "p": "",
+   "d": "2026-12-14",
+   "note": "Infinite Electronics (Pasternack/L-com): site blocks reading; no email captured"
+  },
+  "53951": {
+   "e": "",
+   "n": "ENTRAN DEVICES INC",
+   "u": "",
+   "p": "",
+   "d": "2026-12-16",
+   "note": "Entran is now part of TE Connectivity (Measurement Specialties); no direct email found"
+  },
+  "54095": {
+   "e": "",
+   "n": "THE NOCO COMPANY",
+   "u": "https://www.vehicleservicepros.com/directory/company/12152020/the-noco-company",
+   "p": "800-456-6626",
+   "d": "2026-12-16",
+   "note": "No email found; phone from trade directory"
+  },
+  "54112": {
+   "e": "",
+   "n": "SWAN INDUSTRIES, INC",
+   "u": "https://naicslist.com/company-profile/swan-industries-inc-saint-louis-mo-63123",
+   "p": "",
+   "d": "2026-12-18",
+   "note": "Swan Industries St Louis: no website/email/phone found"
+  },
+  "54214": {
+   "e": "",
+   "n": "BOWES MFG INC",
+   "u": "https://www.thomasnet.com/company/bowes-manufacturing-10005605/profile",
+   "p": "216-378-2110",
+   "d": "2026-12-16",
+   "note": "No email on bowesmfg.com; phone from Thomasnet"
+  },
+  "54905": {
+   "e": "customer.service@amerex-fire.com",
+   "n": "AMEREX CORPORATION DBA AMEREX CORP",
+   "u": "https://www.amerex-fire.com/upl/downloads/content-blocks/manufacturer-s-parts.pdf",
+   "p": "(205) 655-3271",
+   "d": "2026-12-14",
+   "note": "Amerex customer service (own site parts sheet); also sells via distributors"
+  },
+  "55284": {
+   "e": "",
+   "n": "HONEYWELL INTERNATIONAL INC. DBA HONEYWELL DIV AEROSPACE-SOUTH BEND (WESTMOOR ST)",
+   "u": "https://honeywellaerospace.com/us/en/support/customer/contact-us",
+   "p": "800-601-3099",
+   "d": "2026-12-25",
+   "note": "Only ground support equipment and used-parts quote emails listed, none for new spares"
+  },
+  "55683": {
+   "e": "",
+   "n": "WHEELER FLEET SOLUTIONS, CO.",
+   "u": "https://www.wheelerfleet.com/Contact",
+   "p": "866-439-2329",
+   "d": "2026-12-11",
+   "note": "Email hidden; customer service phone"
+  },
+  "55752": {
+   "e": "",
+   "n": "PARKER-HANNIFIN CORPORATION DBA RACOR DIVISION DIV RACOR DIVISION",
+   "u": "https://www.oemoffhighway.com/engines/filtration/emissions-control-exhaust-systems/company/10055895/parker-hannifin-corp-racor-div",
+   "p": "800-344-3286",
+   "d": "2026-12-23",
+   "note": "No email seen; sells through distributors"
+  },
+  "55799": {
+   "e": "",
+   "n": "MINE SAFETY APPLIANCES COMPANY",
+   "u": "https://docs.msasafety.com/g1scba2025cbrn/G1%202024%20CBRN%20PN%20TBD/Contact_Information.htm",
+   "p": "800-672-2222",
+   "d": "2026-12-11",
+   "note": "MSA; phone only (1-800-MSA-2222)"
+  },
+  "55985": {
+   "e": "",
+   "n": "CARO, INC. DBA SOUTH BEND LATHE",
+   "u": "https://americanmachinist.com/directory/machining-metal-cutting/turning/lathes-general-use/engine-toolroom/company/22062994/south-bend-lathe",
+   "p": "574-289-7771",
+   "d": "2026-12-10",
+   "note": "Email hidden; South Bend brand now with Grizzly, call"
+  },
+  "56161": {
+   "e": "",
+   "n": "GENERAL DYNAMICS LAND SYSTEMS CANADACORP",
+   "u": "",
+   "p": "",
+   "d": "2026-12-14",
+   "note": "GDLS Canada: defense prime, buy via its parts support; no public email found"
+  },
+  "56365": {
+   "e": "",
+   "n": "SCHNEIDER ELECTRIC USA, INC.",
+   "u": "",
+   "p": "",
+   "d": "2026-12-17",
+   "note": "Schneider Electric: large corp, no public sales email; buy via distributors"
+  },
+  "56501": {
+   "e": "us-elgmusorders@abb.com",
+   "n": "ABB INSTALLATION PRODUCTS INC.",
+   "u": "https://electrification.us.abb.com/customer-service",
+   "p": "800-431-7867",
+   "d": "2026-12-10",
+   "note": "ABB (ex Thomas & Betts) order management email on own site"
+  },
+  "56914": {
+   "e": "sales@FirstAlertStore.com",
+   "n": "BRK BRANDS INC",
+   "u": "https://firstalertstore.com/customer-service/contact-us.htm",
+   "p": "847-991-4385",
+   "d": "2026-12-11",
+   "note": "First Alert online store sales (retail)"
+  },
+  "56922": {
+   "e": "",
+   "n": "JARVIS CUTTING TOOLS INC",
+   "u": "https://uscti.com/u_pages/membership/membership_companies_j_jarvis.asp",
+   "p": "603-332-9000",
+   "d": "2026-12-15",
+   "note": "No email found; call"
+  },
+  "57403": {
+   "e": "",
+   "n": "HUBBELL WIEGMANN",
+   "u": "",
+   "p": "",
+   "d": "2026-12-14",
+   "note": "Hubbell Wiegmann: via distributors; no email on own site"
+  },
+  "57658": {
+   "e": "",
+   "n": "BUCKEYE FIRE EQUIPMENT CO",
+   "u": "https://thebigredguide.com/companies/buckeye-fire-equipment.html",
+   "p": "704-739-7415",
+   "d": "2026-12-15",
+   "note": "No email found; call"
+  },
+  "57715": {
+   "e": "",
+   "n": "KLOCKNER-MOELLER CORP",
+   "u": "",
+   "p": "",
+   "d": "2026-12-17",
+   "note": "Klockner-Moeller is now Eaton; no sales email; buy via distributors"
+  },
+  "57771": {
+   "e": "customer_service@stimpson.com",
+   "n": "EDWIN B. STIMPSON COMPANY, INC. DBA STIMPSON",
+   "u": "https://stimpson.com/wp-content/uploads/2020/09/FINAL-StimpsonPG-24PgsTotal-2026-Digital.pdf",
+   "p": "877-765-0748",
+   "d": "2026-12-25",
+   "note": "Stimpson customer service, from 2026 product guide"
+  },
+  "58568": {
+   "e": "",
+   "n": "ENVIROVAC INC DBA MONOGRAM SYSTEMS-ROCKFORD DIV",
+   "u": "",
+   "p": "",
+   "d": "2026-12-14",
+   "note": "Monogram Systems (Safran) aircraft lavatory systems; no public sales email found"
+  },
+  "58657": {
+   "e": "LEACHRFQ@us.fdhaero.com",
+   "n": "LEACH INTERNATIONAL CORP DIV LEACH INTERNATIONAL CORPORATION",
+   "u": "https://leachcorp.com/contact/",
+   "p": "(213) 620-9950",
+   "d": "2026-12-18",
+   "note": "Leach sells via distributors: FDH Aero RFQ email; also AAR AARLeachSales@aarcorp.com; Leach main (714) 736-7598"
+  },
+  "58774": {
+   "e": "",
+   "n": "WAMCO, INC. DBA WAMCO INC",
+   "u": "https://laserfocusworld.com/directory/applied-optical-systems/displays-entertainment-promotion-light-show/company/14041997/wamco-inc",
+   "p": "714-545-5560",
+   "d": "2026-12-10",
+   "note": "No email listed; site wamcoinc.com; also sold via Arrow/Newark"
+  },
+  "58982": {
+   "e": "cablesales@amphenolpcd.com",
+   "n": "AMPHENOL PCD INC DBA AMPHENOL PCD INC DIV AMPHENOL PCD",
+   "u": "https://www.amphenolpcd.com/about-us",
+   "p": "978-624-3400",
+   "d": "2026-12-23",
+   "note": "Cable sales mailbox; general is info@amphenolpcd.com"
+  },
+  "59291": {
+   "e": "CustCare@Elkay.com",
+   "n": "ELKAY MFG CO WATER COOLER DIV",
+   "u": "https://www.elkay.com/us/en/contact-us.html",
+   "p": "800-476-4106",
+   "d": "2026-12-21",
+   "note": "Elkay customer care email (handles sales and parts inquiries)"
+  },
+  "59491": {
+   "e": "tjoos@brocoinc.com",
+   "n": "BROCO INC",
+   "u": "https://www.army-technology.com/contractors/personal/broco/",
+   "p": "909-483-3222",
+   "d": "2026-12-23",
+   "note": "Individual's address from a directory listing, not Broco's own site; may be old, call to confirm"
+  },
+  "59724": {
+   "e": "",
+   "n": "RICO TOOL CO INC",
+   "u": "",
+   "p": "",
+   "d": "2026-12-15",
+   "note": "Not found online"
+  },
+  "59793": {
+   "e": "",
+   "n": "HYDAC CORP",
+   "u": "https://www.thomasnet.com/company/hydac-technology-corporation-129726/profile",
+   "p": "(610) 266-0100",
+   "d": "2026-12-14",
+   "note": "HYDAC USA main phone; no sales email found"
+  },
+  "60585": {
+   "e": "",
+   "n": "OLIVER-TOLAS HEALTHCARE PACKAGING, LLC",
+   "u": "https://www.oliver-packaging.com/contact-us/",
+   "p": "800-253-3893",
+   "d": "2026-12-25",
+   "note": "Bread slicers are now Oliver Packaging and Equipment; parts email is hidden on this page, open it to see"
+  },
+  "60703": {
+   "e": "",
+   "n": "TRICO PRODUCTS CORPORATION",
+   "u": "https://www.fisherautoparts.com/vts/mfg/trico.html",
+   "p": "800-388-7426",
+   "d": "2026-12-23",
+   "note": "No email seen; phone is from a distributor's Trico page"
+  },
+  "60886": {
+   "e": "",
+   "n": "IDEC SYSTEMS AND CONTROLS CORP",
+   "u": "https://www.automate.org/companies/idec-corporation/contact-us",
+   "p": "",
+   "d": "2026-12-15",
+   "note": "Contact form only; sells via distributors"
+  },
+  "60973": {
+   "e": "custserv@pmirope.com",
+   "n": "PIGEON MOUNTAIN INDUSTRIES INC",
+   "u": "https://www.towerclimber.com/telecom-directory/pigeon-mountain-industries-inc",
+   "p": "800-282-7673",
+   "d": "2026-12-10",
+   "note": "Customer service email from TowerClimber directory listing (site pmirope.com)"
+  },
+  "61058": {
+   "e": "",
+   "n": "PANASONIC CORPORATION OF NORTH AMERICA",
+   "u": "https://industry.panasonic.com/global/en/salesnetwork/globalnetwork/america",
+   "p": "877-726-2228",
+   "d": "2026-12-23",
+   "note": "Energy (battery) sales phone; no email seen"
+  },
+  "61208": {
+   "e": "",
+   "n": "TWIN DISC, INCORPORATED DBA TWIN DISC MID-ATLANTIC",
+   "u": "https://twindisc.com/contact/",
+   "p": "262-554-0640",
+   "d": "2026-12-17",
+   "note": "No email shown; Racine phone only, see sales-service locator"
+  },
+  "61724": {
+   "e": "",
+   "n": "VOLVO PENTA OF THE AMERICAS INC",
+   "u": "https://volvopenta.com/en-us/about-us/contact",
+   "p": "",
+   "d": "2026-12-18",
+   "note": "Volvo Penta: no email; parts via authorized dealers only"
+  },
+  "61796": {
+   "e": "",
+   "n": "CEMEN TECH, INC.",
+   "u": "https://cementech.com/contact/",
+   "p": "800-247-2464",
+   "d": "2026-12-16",
+   "note": "No email; parts specialist by phone or web parts form"
+  },
+  "62144": {
+   "e": "",
+   "n": "PARKER HANNIFIN CORPORATION DIV VILLAGE MARINE TECH",
+   "u": "https://www.offshore-technology.com/contractors/separation/parker-hannifin-racor-vmt-division/",
+   "p": "310-608-5600",
+   "d": "2026-12-23",
+   "note": "No email seen; phone from a directory listing"
+  },
+  "62607": {
+   "e": "",
+   "n": "PHILIPS ELECTRONICS NORTH AMERICA CORPORATION DBA PHILIPS LIGHTING DIV PHILIPS LIGHTING COMPANY",
+   "u": "https://usa.lighting.philips.com/contact/contact-us",
+   "p": "855-486-2216",
+   "d": "2026-12-10",
+   "note": "Now Signify; no sales email for lamps, call distributor order line"
+  },
+  "63005": {
+   "e": "",
+   "n": "ROLLS-ROYCE CORPORATION",
+   "u": "",
+   "p": "",
+   "d": "2026-12-14",
+   "note": "Rolls-Royce Corp aerospace: no public sales email"
+  },
+  "63044": {
+   "e": "",
+   "n": "RESEARCH TOOL & DIE WORKS DBA RESEARCH TOOL & DIE WORKS LLC",
+   "u": "https://www.fairbanksmorsedefense.com/hubfs/RTD%201001-%200723%20FMD%20RT%26D%20Overview%20Fact%20Sheet.pdf?hsLang=en",
+   "p": "310-639-5722",
+   "d": "2026-12-24",
+   "note": "Now part of Fairbanks Morse Defense; no email published"
+  },
+  "63098": {
+   "e": "contact@austinenclosures.com",
+   "n": "AUSTIN CO INC THE AN INDEPENDENTLY OWNED AND OPERATED BUSINESS",
+   "u": "https://austinenclosures.com/contact",
+   "p": "800-288-2851",
+   "d": "2026-12-11",
+   "note": "Austin Electrical Enclosures general contact"
+  },
+  "63129": {
+   "e": "",
+   "n": "SKOLNIK INDUSTRIES LLC",
+   "u": "https://governmentbidders.com/government-bidders/contractor-5418739-SKOLNIK-INDUSTRIES-IN.htm",
+   "p": "773-884-1510",
+   "d": "2026-12-25",
+   "note": "No email shown; quote request on skolnik.com"
+  },
+  "63783": {
+   "e": "",
+   "n": "LAERDAL MEDICAL CORPORATION",
+   "u": "https://laerdal.com/us/support/customer-service/contact-us",
+   "p": "877-523-7325",
+   "d": "2026-12-22",
+   "note": "Web form for sales; phone from a NY State contract"
+  },
+  "64026": {
+   "e": "",
+   "n": "MITCHELL TEST & SAFETY, INC. DBA MITCHELL TEST & SAFETY INC",
+   "u": "https://www.mitchellinstrument.com/",
+   "p": "888-270-2690",
+   "d": "2026-12-23",
+   "note": "Listed as Mitchell Instrument Company, Vista CA; no email seen"
+  },
+  "64130": {
+   "e": "",
+   "n": "PALL INDUSTRIAL HYDRAULICS CORP",
+   "u": "https://pall.com/contact",
+   "p": "516-703-1819",
+   "d": "2026-12-10",
+   "note": "No US industrial email on own site; call"
+  },
+  "64363": {
+   "e": "",
+   "n": "FEDDERS CORPORATION",
+   "u": "",
+   "p": "",
+   "d": "2026-12-10",
+   "note": "Fedders defunct; no contact"
+  },
+  "64467": {
+   "e": "sales@wekslerglass.com",
+   "n": "WEKSLER GLASS THERMOMETER CORP",
+   "u": "https://wekslerglass.com/wp-content/uploads/2025/02/Pocket-and-Lab-Thermometers.pdf",
+   "p": "877-988-8003",
+   "d": "2026-12-22",
+   "note": "Sales email in own catalog"
+  },
+  "64671": {
+   "e": "sales.eis@am.spectrumcontrol.com",
+   "n": "SPECTRUM CONTROL, INC.",
+   "u": "https://spectrumcontrol.com/asset/circular-connector-line-card.pdf",
+   "p": "",
+   "d": "2026-12-24",
+   "note": "Sales email on company connector line card; quote form at spectrumcontrol.com/contact-us/contact-us-quote"
+  },
+  "64678": {
+   "e": "",
+   "n": "DAIMLER TRUCK NORTH AMERICA LLC",
+   "u": "",
+   "p": "",
+   "d": "2026-12-14",
+   "note": "Daimler Truck: buy via Freightliner dealer"
+  },
+  "64700": {
+   "e": "",
+   "n": "KENNAMETAL INC.",
+   "u": "https://KENNAMETAL.COM/us/en/support.html",
+   "p": "",
+   "d": "2026-12-15",
+   "note": "No email found; sells via distributors"
+  },
+  "65063": {
+   "e": "",
+   "n": "FEDERAL SIGNAL CORPORATION",
+   "u": "https://www.fedsig.com/signaling/contact-sig/",
+   "p": "708-534-4776",
+   "d": "2026-12-15",
+   "note": "Inside sales phone; emails hidden on site"
+  },
+  "65183": {
+   "e": "customercare@clarke.com",
+   "n": "CLARKE MOSQUITO CONTROL PRODUCTS, INC. DBA CLARKE ENVIRONMENTAL MOSQUITO MANAGEMENT INC",
+   "u": "https://www.clarke.com/find-a-rep/",
+   "p": "800-323-5727",
+   "d": "2026-12-24",
+   "note": "Customer care email on own website"
+  },
+  "66530": {
+   "e": "sales@clickbond.com",
+   "n": "CLICK BOND INC",
+   "u": "https://www.clickbond.com/contact-us/",
+   "p": "775-885-8000",
+   "d": "2026-12-21",
+   "note": "Click Bond sales email on own contact page; also local reps"
+  },
+  "66545": {
+   "e": "",
+   "n": "JRB ATTACHMENTS, LLC DBA C & P ATTACHMENTS",
+   "u": "https://www.constructionequipment.com/equipment-attachments/company/10718522/cp",
+   "p": "800-428-2538",
+   "d": "2026-12-15",
+   "note": "C&P is a Paladin Attachments brand; no email found"
+  },
+  "66682": {
+   "e": "cospolich@cospolich.com",
+   "n": "COSPOLICH INC.",
+   "u": "https://www.cospolich.com/contact-1",
+   "p": "985-725-0222",
+   "d": "2026-12-22",
+   "note": "General email on own contact page; toll free 800-423-7761"
+  },
+  "66736": {
+   "e": "",
+   "n": "NAVAL MEDICAL MATERIAL SUPPORT COMMAND DETACHMENT",
+   "u": "",
+   "p": "",
+   "d": "2026-12-10",
+   "note": "Government (Navy medical command), skip"
+  },
+  "66935": {
+   "e": "",
+   "n": "JOHNSON CONTROLS NAVY SYSTEMS, LLC",
+   "u": "https://www.johnsoncontrols.com/Industries/Marine-and-Navy/Contact-Us",
+   "p": "",
+   "d": "2026-12-24",
+   "note": "No email published; marine and navy web form only"
+  },
+  "66960": {
+   "e": "",
+   "n": "SHARP CARBIDE TOOL CO INC",
+   "u": "",
+   "p": "",
+   "d": "2026-12-15",
+   "note": "Not found online"
+  },
+  "70133": {
+   "e": "sales@aerialmt.com",
+   "n": "AERIAL MACHINE & TOOL CORPORATION",
+   "u": "http://www.aerialmt.com",
+   "p": "276-952-2006",
+   "d": "2026-12-24",
+   "note": "Sales email on own website; quote form at aerialmt.com/request-a-quote"
+  },
+  "70167": {
+   "e": "",
+   "n": "AIR CRUISERS COMPANY, LLC",
+   "u": "",
+   "p": "",
+   "d": "2026-12-18",
+   "note": "Air Cruisers (Safran Aerosystems): aircraft part, no public spares email found"
+  },
+  "70433": {
+   "e": "",
+   "n": "APPLETON MARINE INC",
+   "u": "https://maritime-executive.com/directory/appleton-marine",
+   "p": "920-738-5432",
+   "d": "2026-12-15",
+   "note": "No email found; call"
+  },
+  "70876": {
+   "e": "",
+   "n": "BATH IRON WORKS CORPORATION",
+   "u": "",
+   "p": "",
+   "d": "2026-12-16",
+   "note": "Bath Iron Works, shipbuilder prime; not a parts seller"
+  },
+  "71400": {
+   "e": "BussCustSat@Eaton.com",
+   "n": "COOPER BUSSMANN, LLC DBA COOPER INDUSTRIES",
+   "u": "https://images.eaton.com/us/en-us/support/electrical-circuit-protection/contact-me-bussmann-product.html",
+   "p": "855-287-7626",
+   "d": "2026-12-15",
+   "note": "Eaton Bussmann customer satisfaction team (orders/questions); mostly sells via distributors"
+  },
+  "71424": {
+   "e": "",
+   "n": "MERSEN USA EP CORP. DBA FERRAZ SHAWMUT",
+   "u": "https://us.mersen.com/en/group/mersen-in-the-usa",
+   "p": "+1 978 462 6662",
+   "d": "2026-12-14",
+   "note": "Mersen Newburyport phone only; fuses sold via electrical distributors"
+  },
+  "71468": {
+   "e": "",
+   "n": "ITT CANNON LLC",
+   "u": "https://www.militaryaerospace.com/directory/company/14059999/itt-cannon",
+   "p": "800-854-3028",
+   "d": "2026-12-15",
+   "note": "Email hidden; sells via distributors"
+  },
+  "71785": {
+   "e": "",
+   "n": "CINCH CONNECTIVITY SOLUTIONS INC.",
+   "u": "https://www.cinch.com/company/contact-us",
+   "p": "630-705-6000",
+   "d": "2026-12-11",
+   "note": "Web form / sales rep finder only"
+  },
+  "71871": {
+   "e": "",
+   "n": "ALFA LAVAL INC",
+   "u": "https://alfalaval.us/microsites/genuine-parts",
+   "p": "866-253-2528",
+   "d": "2026-12-17",
+   "note": "No email; parts ordering by phone"
+  },
+  "72447": {
+   "e": "",
+   "n": "DANA COMMERCIAL VEHICLE MANUFACTURING, LLC DBA DANA COMMERCIAL VEHICLE PRODUCTS",
+   "u": "https://www.dana.com/globalassets/resource-library/defense/dana-defense-solutions-brochure.pdf",
+   "p": "877-777-5360",
+   "d": "2026-12-25",
+   "note": "Dana defense brochure phone; no US sales email shown"
+  },
+  "72582": {
+   "e": "",
+   "n": "ROLLS-ROYCE SOLUTIONS AMERICA INC DBA ROLLS-ROYCE SOLUTIONS AMERICA INC",
+   "u": "",
+   "p": "",
+   "d": "2026-12-14",
+   "note": "Rolls-Royce Solutions (MTU): via MTU distributor"
+  },
+  "72653": {
+   "e": "support@Waldom.com",
+   "n": "GC/WALDOM INC",
+   "u": "https://www.waldom.com/en/",
+   "p": "+1 815-968-9661",
+   "d": "2026-12-14",
+   "note": "Waldom general support email (own site); distributor"
+  },
+  "73030": {
+   "e": "",
+   "n": "HAMILTON SUNDSTRAND CORPORATION DBA COLLINS AEROSPACE",
+   "u": "https://www.collinsaerospace.com/support",
+   "p": "",
+   "d": "2026-12-24",
+   "note": "No sales email or phone found; uses customer portal"
+  },
+  "73370": {
+   "e": "",
+   "n": "HONEYWELL INTERNATIONAL INC DBA HONEYWELL DIV CONSUMER PRODUCTS GROUP",
+   "u": "",
+   "p": "",
+   "d": "2026-12-17",
+   "note": "Honeywell consumer products: large corp, no public sales email"
+  },
+  "73559": {
+   "e": "",
+   "n": "CARLING TECHNOLOGIES, INC DBA CARLINGSWITCH",
+   "u": "https://www.carlingtech.com/contact-us",
+   "p": "860-793-9281",
+   "d": "2026-12-18",
+   "note": "Carling: no email, Request Quote web form + rep/distributor finder on site"
+  },
+  "75282": {
+   "e": "killarkinfo@hubbell.com",
+   "n": "KILLARK ELECTRIC MFG CO",
+   "u": "https://www.hubbell.com/killark/en/contactUs",
+   "p": "314-531-0460",
+   "d": "2026-12-11",
+   "note": "Killark general info email"
+  },
+  "75755": {
+   "e": "CorpAcctGovSupport@JohnDeere.com",
+   "n": "DEERE & COMPANY DBA DEERE JOHN CO",
+   "u": "https://www.deere.com/assets/pdfs/region-4/industries/government-and-military-sales/contracts/federal/dla/DLA.pdf",
+   "p": "",
+   "d": "2026-12-11",
+   "note": "Deere gov sales: DLA quotes go via this address; parts usually through dealers"
+  },
+  "75883": {
+   "e": "",
+   "n": "SERVICE CHAIN/DRIVES DIV OF HKK CHAIN CORP OF AMERICA",
+   "u": "https://maxcochain.com/",
+   "p": "973-575-7860",
+   "d": "2026-12-11",
+   "note": "HKK Pine Brook now redirects to MAXCO Chain; phone only"
+  },
+  "75906": {
+   "e": "oxygen@pcigases.com",
+   "n": "PACIFIC CONSOLIDATED INDUSTRIES LLC",
+   "u": "https://www.pcigases.com/",
+   "p": "951-479-0860",
+   "d": "2026-12-18",
+   "note": "PCI Gases (formerly pci-intl.com); only email on site; RFQ form pcigases.com/request-a-quote"
+  },
+  "75915": {
+   "e": "",
+   "n": "LITTELFUSE, INC.",
+   "u": "https://info.littelfuse.com/industrial-distributor-portal-faq",
+   "p": "773-628-1000",
+   "d": "2026-12-15",
+   "note": "No sales email; sells via distributors"
+  },
+  "76377": {
+   "e": "",
+   "n": "STANLEY INDUSTRIAL & AUTOMOTIVE LLC",
+   "u": "https://www.naics.com/company-profile-page/?co=1867",
+   "p": "",
+   "d": "2026-12-10",
+   "note": "Trades as Mac Tools (mactools.com); no email found"
+  },
+  "77445": {
+   "e": "",
+   "n": "RTX CORPORATION DBA PRATT & WHITNEY DIV PRATT &WHITNEY",
+   "u": "",
+   "p": "",
+   "d": "2026-12-10",
+   "note": "Pratt & Whitney (RTX) engine parts; Tier skips"
+  },
+  "77881": {
+   "e": "",
+   "n": "HUBBELL-RACO INC",
+   "u": "https://www.hubbell.com/raco/en/contactUs",
+   "p": "",
+   "d": "2026-12-16",
+   "note": "No email on RACO contact page; quotes via local Hubbell sales rep"
+  },
+  "79221": {
+   "e": "",
+   "n": "WATLOW ELECTRIC MANUFACTURING CO DBA WATLOW",
+   "u": "https://www.watlow.com/en/contact-us/submit-an-inquiry",
+   "p": "",
+   "d": "2026-12-11",
+   "note": "Web inquiry form / sales office locator only"
+  },
+  "79396": {
+   "e": "",
+   "n": "WIX CORP",
+   "u": "https://www.wixfilters.com/en-us/contact-us/",
+   "p": "800-949-6698",
+   "d": "2026-12-17",
+   "note": "No email; web form; sold through parts distributors"
+  },
+  "79623": {
+   "e": "salesdept@estexmfg.com",
+   "n": "ESTEX MANUFACTURING COMPANY, INC. DBA ESTEX MANUFACTURING CO INC",
+   "u": "https://www.estexmfg.com/",
+   "p": "800-749-1224",
+   "d": "2026-12-17",
+   "note": "Estex sales dept email on own site"
+  },
+  "79702": {
+   "e": "",
+   "n": "ADORAMA INC.",
+   "u": "https://www.adorama.com/business",
+   "p": "888-216-6700",
+   "d": "2026-12-17",
+   "note": "Adorama Business/Gov: web form only, no email shown"
+  },
+  "79760": {
+   "e": "",
+   "n": "PAT EQUIPMENT CORP INC",
+   "u": "",
+   "p": "",
+   "d": "2026-12-16",
+   "note": "No website found for PAT Equipment Corp"
+  },
+  "80204": {
+   "e": "",
+   "n": "AMERICAN NATIONAL STANDARDS INSTITUTE INCORPORATED DBA AMERICAN NATIONAL STANDARDS INSTITUTE",
+   "u": "",
+   "p": "",
+   "d": "2026-12-14",
+   "note": "ANSI is a standards body, not a supplier"
+  },
+  "80871": {
+   "e": "partsupport.wsus@gea.com",
+   "n": "GEA WESTFALIA SEPARATOR, INC. DIV GEA WESTFALIA SEPARATOR, INC.",
+   "u": "https://www.gea.com/en/unitedstates/northvale-office-relocates-to-janesville/",
+   "p": "800-722-6622",
+   "d": "2026-12-24",
+   "note": "Parts email on own website; Northvale office moved to Janesville WI"
+  },
+  "81205": {
+   "e": "",
+   "n": "THE BOEING COMPANY DIV DEFENSE",
+   "u": "",
+   "p": "",
+   "d": "2026-12-17",
+   "note": "Boeing Defense: prime contractor, no public sales email"
+  },
+  "81470": {
+   "e": "sales@fullertontool.com",
+   "n": "FULLERTON TOOL COMPANY, INC.",
+   "u": "https://uscti.com/u_pages/membership/membership_companies_f_fullerton.asp",
+   "p": "989-799-4550",
+   "d": "2026-12-15",
+   "note": "Sales email from USCTI member listing"
+  },
+  "81755": {
+   "e": "",
+   "n": "LOCKHEED MARTIN CORPORATION DIV LOCKHEED MARTIN AERONAUTICS COMPANY",
+   "u": "",
+   "p": "",
+   "d": "2026-12-21",
+   "note": "Lockheed Martin Aeronautics: large prime, no public sales email"
+  },
+  "82634": {
+   "e": "",
+   "n": "MCGILL MFG CO INC ELECTRICAL DIV",
+   "u": "",
+   "p": "",
+   "d": "2026-12-14",
+   "note": "McGill is now Emerson Appleton; buy via electrical distributors"
+  },
+  "82877": {
+   "e": "",
+   "n": "ROTRON INCORPORATED",
+   "u": "https://www.rotron.com/Contact-Us",
+   "p": "845-679-2401",
+   "d": "2026-12-23",
+   "note": "Ametek Rotron; Site has no public email, web form only"
+  },
+  "83330": {
+   "e": "sales@mouser.com",
+   "n": "DIALIGHT CORPORATION",
+   "u": "https://mouser.com/contact",
+   "p": "732-919-3119",
+   "d": "2026-12-22",
+   "note": "Email is Mouser, a Dialight distributor; phone is Dialight Farmingdale"
+  },
+  "84021": {
+   "e": "",
+   "n": "THE ESAB GROUP INC. DBA ESAB WELDING & CUTTING PRODUCTS",
+   "u": "https://esab.com/us/nam_en/support/contact-us/",
+   "p": "800-372-2123",
+   "d": "2026-12-25",
+   "note": "Phone is 1-800-ESAB-123; web form only"
+  },
+  "84147": {
+   "e": "rfp@rfparts.com",
+   "n": "ANDREW LLC",
+   "u": "https://www.rfparts.com/coax/heliaxcoax.html?dir=desc",
+   "p": "800-737-2787",
+   "d": "2026-12-25",
+   "note": "Not the maker: RF Parts, reseller of Andrew HELIAX cable"
+  },
+  "84561": {
+   "e": "",
+   "n": "PARKER HANNIFIN CORPORATION DBA PNEUTRONICS DIV CYLINDER DIVISION",
+   "u": "https://www.iqsdirectory.com/profile/parker-hannifin-cylinder-division-63173/",
+   "p": "",
+   "d": "2026-12-10",
+   "note": "RFQ web form only (IQS directory); Parker sells via distributors"
+  },
+  "87732": {
+   "e": "",
+   "n": "UNITED REFRIGERATION, INC",
+   "u": "",
+   "p": "",
+   "d": "2026-12-15",
+   "note": "HVAC distributor (uri.com); no email found, site blocked"
+  },
+  "88204": {
+   "e": "",
+   "n": "GTE PRODUCTS CORP SYLVANIA MINIATURE LIGHTING DIV",
+   "u": "",
+   "p": "",
+   "d": "2026-12-10",
+   "note": "GTE Sylvania miniature lighting no longer exists; try distributors"
+  },
+  "88364": {
+   "e": "",
+   "n": "WILTON PACKAGING DIV OF WILTON CORP",
+   "u": "https://wiltontools.com/faqs",
+   "p": "800-274-6848",
+   "d": "2026-12-21",
+   "note": "Wilton: sells only via authorized dealers, no email; call customer relations"
+  },
+  "88422": {
+   "e": "",
+   "n": "GENERAL ELECTRIC CO MOTOR BUSINESS GROUP",
+   "u": "",
+   "p": "",
+   "d": "2026-12-17",
+   "note": "GE motors (now WEG/Regal); old CAGE, no sales email"
+  },
+  "88753": {
+   "e": "info@sefederal.com",
+   "n": "SQUARE D CO",
+   "u": "https://se.com/us/en/work/solutions/local/federal-government",
+   "p": "",
+   "d": "2026-12-18",
+   "note": "Square D = Schneider Electric; federal team email"
+  },
+  "88907": {
+   "e": "mmobgovsales@mercurymarine.com",
+   "n": "BRUNSWICK CORP DBA MERCURY MARINE DIV MERCURY MARINE",
+   "u": "https://www.mercurymarine.com/us/en/about-us/government-sales",
+   "p": "",
+   "d": "2026-12-10",
+   "note": "Mercury Marine government sales rep email (own site)"
+  },
+  "89254": {
+   "e": "",
+   "n": "FRIGIDAIRE HOME PRODUCTS DIVISION, WHITE CONSOLIDATED INDUST",
+   "u": "",
+   "p": "",
+   "d": "2026-12-10",
+   "note": "Frigidaire division of Electrolux; consumer brand, no sales email"
+  },
+  "89946": {
+   "e": "GSA@Eaton.com",
+   "n": "EATON CORPORATION DBA EATON INOAC",
+   "u": "https://eaton.com/content/dam/eaton/markets/government-and-military/eaton-brochure-gsa-line-card-government-pa027055en-en-us.pdf",
+   "p": "",
+   "d": "2026-12-16",
+   "note": "Eaton government/GSA quotes (corporate, not the Beaver PA plant)"
+  },
+  "90536": {
+   "e": "",
+   "n": "LOCKHEED MARTIN CORP DBA LOCKHEED MARTIN DIV MST - EAGAN",
+   "u": "",
+   "p": "",
+   "d": "2026-12-18",
+   "note": "Lockheed Martin: prime contractor, no public parts sales email"
+  },
+  "91422": {
+   "e": "",
+   "n": "FORMSPRAG LLC",
+   "u": "https://prod10.altramotion.com/-/media/Project/Altramotion/shared/files/Literature/line-cards/p-1723-4.pdf",
+   "p": "800-348-0881",
+   "d": "2026-12-22",
+   "note": "Formsprag (Regal Rexnord) customer service, press 1; also via Motion"
+  },
+  "91984": {
+   "e": "sales@maida.com",
+   "n": "MAIDA DEVELOPMENT CO",
+   "u": "https://www.maida.com",
+   "p": "",
+   "d": "2026-12-24",
+   "note": "Sales email on own website"
+  },
+  "92878": {
+   "e": "info@hdtglobal.com",
+   "n": "HDT EXPEDITIONARY SYSTEMS INC",
+   "u": "https://mtec-sc.org/life-sciences/hdt-expeditionary-systems-inc",
+   "p": "216-438-6111",
+   "d": "2026-12-11",
+   "note": "HDT general info email"
+  },
+  "92966": {
+   "e": "",
+   "n": "GTE PRODUCTS CORP LIGHTING PRODUCTS GROUP HILLSBORO MINIATURE LAMP PLANT",
+   "u": "",
+   "p": "",
+   "d": "2026-12-17",
+   "note": "GTE/Sylvania miniature lamp plant, defunct; buy via lamp distributors"
+  },
+  "94696": {
+   "e": "",
+   "n": "SE RELAYS LLC (MAGNECRAFT) DIV SE RELAYS LLC (MAGNECRAFT)",
+   "u": "https://www.thomasnet.com/company/se-relays-686451/profile",
+   "p": "847-441-2526",
+   "d": "2026-12-17",
+   "note": "Now Schneider Electric brand; no current email found"
+  },
+  "95038": {
+   "e": "cemline@cemline.com",
+   "n": "CEMLINE CORP",
+   "u": "https://www.cemline.com/",
+   "p": "800-245-6268",
+   "d": "2026-12-17",
+   "note": "General email on own site; main 724-274-5430"
+  },
+  "95405": {
+   "e": "",
+   "n": "PAULUHN ELECTRIC MANUFACTURING, LLP DBA PAULUHN ELECTRIC",
+   "u": "",
+   "p": "",
+   "d": "2026-12-14",
+   "note": "Pauluhn (Hubbell): via distributors"
+  },
+  "95408": {
+   "e": "sales@hotstart.com",
+   "n": "HOTSTART SALES, LLC",
+   "u": "https://www.power-technology.com/contractors/operations/hotstart/",
+   "p": "509-536-8660",
+   "d": "2026-12-24",
+   "note": "Sales email from industry directory listing, not Hotstart's own page"
+  },
+  "96169": {
+   "e": "",
+   "n": "ELECTRIC BOAT CORPORATION DIV GENERAL DYNAMICS ELECTRIC BOAT",
+   "u": "",
+   "p": "",
+   "d": "2026-12-16",
+   "note": "General Dynamics Electric Boat, submarine prime; not a parts seller"
+  },
+  "96325": {
+   "e": "",
+   "n": "AMANA REFRIGERATION INC SUB OF RAYTHEON CO",
+   "u": "",
+   "p": "",
+   "d": "2026-12-17",
+   "note": "Amana (Raytheon era) now Whirlpool/ACP; old CAGE, no sales email"
+  },
+  "98042": {
+   "e": "",
+   "n": "MARINETTE MARINE CORPORATION DBA MARINETTE MARINE CORP",
+   "u": "",
+   "p": "",
+   "d": "2026-12-21",
+   "note": "Marinette Marine (Fincantieri shipyard): no public parts email"
+  },
+  "98255": {
+   "e": "",
+   "n": "DRS SUSTAINMENT SYSTEMS, INC",
+   "u": "https://www.leonardodrs.com/locations/land-systems-st-louis-mo/",
+   "p": "314-553-4721",
+   "d": "2026-12-23",
+   "note": "Phone is Parts & Service, Land Systems St. Louis; Site hides its email from automated readers; open the page to see it"
+  },
+  "98437": {
+   "e": "",
+   "n": "ELLIS & WATTS INTERNATIONAL, LLC",
+   "u": "https://marketplace.aviationweek.com/company/ellis-watts-global-industries-llc",
+   "p": "",
+   "d": "2026-12-10",
+   "note": "No public email found; site elliswatts.com"
+  },
+  "98523": {
+   "e": "",
+   "n": "JERED LLC",
+   "u": "https://www.jered.com/contact-us/",
+   "p": "912-262-2000",
+   "d": "2026-12-22",
+   "note": "Phone only, no email shown"
+  },
+  "99167": {
+   "e": "",
+   "n": "HAMILTON SUNDSTRAND CORPORATION",
+   "u": "",
+   "p": "",
+   "d": "2026-12-21",
+   "note": "Hamilton Sundstrand (Collins): large OEM, no public sales email"
+  },
+  "99193": {
+   "e": "",
+   "n": "HONEYWELL INTERNATIONAL INC. DBA HONEYWELL INTERNATIONAL",
+   "u": "https://honeywellaerospace.com/us/en/support/customer/contact-us",
+   "p": "800-601-3099",
+   "d": "2026-12-25",
+   "note": "Only ground support equipment and used-parts quote emails listed, none for new spares"
+  },
+  "4PSQ9": {
+   "e": "info@diequa.com",
+   "n": "DIEQUA CORP",
+   "u": "https://www.diequa.com/?p=16",
+   "p": "630-980-1133",
+   "d": "2026-12-10",
+   "note": "General info email on maker's own contact page"
+  },
+  "04522": {
+   "e": "",
+   "n": "CLAUSING CORP",
+   "u": "https://clausing-industrial.com/?p=58",
+   "p": "269-345-7155",
+   "d": "2026-12-10",
+   "note": "Own site hides email (obfuscated); call sales"
+  },
+  "1B9W1": {
+   "e": "",
+   "n": "OPTISCAN LTD",
+   "u": "https://officer.com/home/company/10038670/optiscan-ltd",
+   "p": "760-777-9595",
+   "d": "2026-12-10",
+   "note": "No email listed; site gsa1122.com"
+  },
+  "00912": {
+   "e": "",
+   "n": "AKRON BRASS COMPANY",
+   "u": "https://www.akronbrass.com/customer-support-contact",
+   "p": "800-228-1161",
+   "d": "2026-12-10",
+   "note": "Only a noreply address; use phone or sales rep form"
+  },
+  "1B7X1": {
+   "e": "yourcustomercare@tcpi.com",
+   "n": "TECHNICAL CONSUMER PRODUCTS, INC.",
+   "u": "https://www.tcpi.com/contact-us/",
+   "p": "800-324-1496",
+   "d": "2026-12-10",
+   "note": "Commercial & industrial inquiries email on own site"
+  },
+  "338X5": {
+   "e": "",
+   "n": "ND DEFENSE LLC",
+   "u": "https://www.nddefense.com/contact",
+   "p": "248-680-7600",
+   "d": "2026-12-10",
+   "note": "Web form only (Talk to Sales)"
+  },
+  "1P787": {
+   "e": "",
+   "n": "NATIONAL ELECTRICAL MFRS ASSN DBA NEMA",
+   "u": "",
+   "p": "",
+   "d": "2026-12-10",
+   "note": "NEMA is a trade association, not a seller"
+  },
+  "75Q65": {
+   "e": "",
+   "n": "OSHKOSH DEFENSE LLC",
+   "u": "https://oshkoshdefense.com/parts-services/parts-and-kits/",
+   "p": "800-392-9921",
+   "d": "2026-12-10",
+   "note": "Parts & service email hidden; call U.S. parts line"
+  },
+  "02116": {
+   "e": "cnordersnj@eaton.com",
+   "n": "COOPER WHEELOCK, INC.",
+   "u": "https://automotive.eaton.com/us/en-us/products/safety-security-emergency-communications/alarms-and-signaling-devices/sales-support-for-life-safety-and-mass-notification-solutions.html",
+   "p": "800-631-2148",
+   "d": "2026-12-10",
+   "note": "Wheelock is now Eaton; customer service/orders email (regional reps listed on page)"
+  },
+  "1UX99": {
+   "e": "",
+   "n": "MOLEX, LLC",
+   "u": "https://www.molex.com/en-us/contact",
+   "p": "800-786-6539",
+   "d": "2026-12-10",
+   "note": "No email; Molex sells via distributors (Mouser, Digi-Key)"
+  },
+  "06853": {
+   "e": "",
+   "n": "BENDIX COMMERCIAL VEHICLE SYSTEMS LLC DBA BENDIX COMMERCIAL VEHICLE SYSTEMS",
+   "u": "https://www.assemblymag.com/directories/2169-buyers-guide/listing/8263-bendix-commercial-vehicle-systems-llc",
+   "p": "440-329-9000",
+   "d": "2026-12-10",
+   "note": "Only a PR contact email listed; call main line"
+  },
+  "7FD21": {
+   "e": "",
+   "n": "GE GRID SOLUTIONS LLC DBA GE GRID SOLUTIONS LLC",
+   "u": "",
+   "p": "",
+   "d": "2026-12-10",
+   "note": "GE Vernova Grid Solutions; no sales email found, use distributor"
+  },
+  "6Z127": {
+   "e": "",
+   "n": "KLOCKNER-MOELLER CORP",
+   "u": "",
+   "p": "",
+   "d": "2026-12-10",
+   "note": "Klockner-Moeller is now Eaton; no direct email found"
+  },
+  "06090": {
+   "e": "",
+   "n": "TE CONNECTIVITY CORPORATION DBA RAYCHEM PRODUCT DIVISION",
+   "u": "",
+   "p": "",
+   "d": "2026-12-10",
+   "note": "TE Connectivity sells via distributors (Mouser, Digi-Key, Arrow); web chat only"
+  },
+  "08805": {
+   "e": "",
+   "n": "GENERAL ELECTRIC COMPANY DBA GE",
+   "u": "",
+   "p": "",
+   "d": "2026-12-10",
+   "note": "GE lighting brand now Savant/Current; no sales email found"
+  },
+  "062W0": {
+   "e": "",
+   "n": "GE ENGINE SERVICES DISTRIBUTION, L.L.C.",
+   "u": "",
+   "p": "",
+   "d": "2026-12-10",
+   "note": "GE Aerospace engine services; aircraft engine parts (Tier skips)"
+  },
+  "0B9R9": {
+   "e": "",
+   "n": "MEGGITT AIRCRAFT BRAKING SYSTEMS CORPORATION",
+   "u": "",
+   "p": "",
+   "d": "2026-12-10",
+   "note": "Meggitt (Parker) aircraft braking; Tier skips"
+  },
+  "0HES0": {
+   "e": "customerservice@devicetech.com",
+   "n": "DEVICE TECHNOLOGIES, INC",
+   "u": "https://www.thomasnet.com/company/device-technologies-inc-604802/profile",
+   "p": "508-229-2000 x210",
+   "d": "2026-12-11",
+   "note": "Customer service email on Thomasnet profile"
+  },
+  "5EM82": {
+   "e": "",
+   "n": "ESSENTRA PLASTICS LLC DBA ESSENTRA COMPONENTS",
+   "u": "",
+   "p": "",
+   "d": "2026-12-11",
+   "note": "Site blocked; no email found, use essentracomponents.com web form"
+  },
+  "03743": {
+   "e": "customerservice.appletongroup@emerson.com",
+   "n": "EGS ELECTRICAL GROUP APPLETON DIV",
+   "u": "https://appleton.emerson.com/contactUS",
+   "p": "800-621-1506",
+   "d": "2026-12-11",
+   "note": "Appleton Group customer service"
+  },
+  "1QME2": {
+   "e": "CorpAcctGovSupport@JohnDeere.com",
+   "n": "JOHN DEERE CONSTRUCTION & FORESTRY COMPANY",
+   "u": "https://www.deere.com/assets/pdfs/region-4/industries/government-and-military-sales/contracts/federal/dla/DLA.pdf",
+   "p": "",
+   "d": "2026-12-11",
+   "note": "Deere gov sales: DLA quotes go via this address; parts usually through dealers"
+  },
+  "D0493": {
+   "e": "us-customerservice@phoenixcontact.com",
+   "n": "PHOENIX CONTACT GMBH & CO. KG",
+   "u": "https://www.phoenixcontact.com/en-us/contact",
+   "p": "800-808-7177",
+   "d": "2026-12-11",
+   "note": "Phoenix Contact USA customer service (German CAGE, buy via US)"
+  },
+  "5Y407": {
+   "e": "us-customerservice@phoenixcontact.com",
+   "n": "PHOENIX CONTACT DEVELOPMENT AND MANUFACTURING INC DBA PROTIQ USA",
+   "u": "https://www.phoenixcontact.com/en-us/contact",
+   "p": "800-808-7177",
+   "d": "2026-12-11",
+   "note": "Phoenix Contact USA customer service"
+  },
+  "1HT35": {
+   "e": "Inquiries@mcrsafety.com",
+   "n": "SHELBY GROUP INTERNATIONAL, INC DBA MCR SAFETY DIV SHELBY SPECIALTY GLOVE & MCR SAFETY",
+   "u": "https://www.mcrsafety.com/information",
+   "p": "800-955-6887",
+   "d": "2026-12-11",
+   "note": "MCR Safety general inquiries; sells via distributors"
+  },
+  "06097": {
+   "e": "",
+   "n": "HOFFMAN ENGINEERING, LLC DBA HOFFMAN ENGINEERING LLC",
+   "u": "https://devinstance.nvent.com/en-cr/hoffman/customer-service",
+   "p": "763-422-2211",
+   "d": "2026-12-11",
+   "note": "nVent Hoffman; emails obfuscated, call customer service"
+  },
+  "05160": {
+   "e": "",
+   "n": "MICHIGAN DYNAMICS INC",
+   "u": "",
+   "p": "",
+   "d": "2026-12-11",
+   "note": "No web presence found; may be defunct"
+  },
+  "06324": {
+   "e": "sales@glenair.com",
+   "n": "GLENAIR, INC.",
+   "u": "https://www.glenair.com/contact/",
+   "p": "818-247-6000",
+   "d": "2026-12-11",
+   "note": "Glenair HQ sales"
+  },
+  "00779": {
+   "e": "",
+   "n": "TE CONNECTIVITY CORPORATION",
+   "u": "https://www.te.com/usa-en/customer-support/connect-with-us.html",
+   "p": "800-522-6752",
+   "d": "2026-12-11",
+   "note": "TE uses web email form; support center phone"
+  },
+  "0AJJ0": {
+   "e": "",
+   "n": "GOODRICH CORPORATION DIV DE-ICING AND SPECIALTY SYSTEMS BUSINESS",
+   "u": "",
+   "p": "",
+   "d": "2026-12-11",
+   "note": "Collins Aerospace de-icing (aircraft); no sales email found"
+  },
+  "0FSS5": {
+   "e": "",
+   "n": "BISCO INDUSTRIES, INC. DIV BISCO INDUSTRIES",
+   "u": "https://www.navair.navy.mil/osbp/node/2336",
+   "p": "410-761-0151",
+   "d": "2026-12-11",
+   "note": "Bisco distributor; emails obfuscated, phone only"
+  },
+  "0PDR0": {
+   "e": "",
+   "n": "HI-TECH FASTENERS, INC. DBA HI TECH FASTENERS INC",
+   "u": "https://www.thomasnet.com/company/hi-tech-fasteners-inc-1150381/profile",
+   "p": "301-831-1277",
+   "d": "2026-12-11",
+   "note": "Distributor; phone only"
+  },
+  "1GC04": {
+   "e": "",
+   "n": "HEILIND ELECTRONICS, INC. DBA HEILIND ELECTRONICS INC",
+   "u": "https://heilind.com/cms/heilind-corporate-brochure",
+   "p": "800-400-7041",
+   "d": "2026-12-11",
+   "note": "Distributor; phone only"
+  },
+  "1JN02": {
+   "e": "sales@mouser.com",
+   "n": "MOUSER ELECTRONICS, INC DBA MOUSER ELECTRONICS",
+   "u": "https://mouser.com/contact",
+   "p": "800-346-6873",
+   "d": "2026-12-11",
+   "note": "Mouser customer service (distributor)"
+  },
+  "3T666": {
+   "e": "",
+   "n": "FUTURE ELECTRONICS CORP.",
+   "u": "https://www.futureelectronics.com/contact-us",
+   "p": "800-767-1458",
+   "d": "2026-12-11",
+   "note": "Distributor; web form, customer service phone"
+  },
+  "7Y433": {
+   "e": "dbr-marketing@dbroberts.com",
+   "n": "D. B. ROBERTS, INC. DBA DB ROBERTS INC",
+   "u": "https://www.pr.com/press-release/721264",
+   "p": "800-773-5388",
+   "d": "2026-12-11",
+   "note": "DB Roberts sales contact from press release (distributor)"
+  },
+  "04967": {
+   "e": "",
+   "n": "FASTENER SPECIALTY, INC.",
+   "u": "https://militaryaerospace.com/directory/components-power-electronics-sensors/components-fasteners/company/14120149/fastener-specialty-inc",
+   "p": "972-988-0064",
+   "d": "2026-12-11",
+   "note": "Phone only"
+  },
+  "0NMT8": {
+   "e": "",
+   "n": "PHYSIO CONTROL CORP",
+   "u": "",
+   "p": "",
+   "d": "2026-12-11",
+   "note": "Physio-Control now Stryker; no US sales email found (medical)"
+  },
+  "06383": {
+   "e": "cs@panduit.com",
+   "n": "PANDUIT CORP.",
+   "u": "https://www.panduit.com/en/support/contact-us.html",
+   "p": "800-777-3300",
+   "d": "2026-12-14",
+   "note": "Panduit Customer Experience email (own site); quote via contact form"
+  },
+  "1PZD0": {
+   "e": "info@brandtech.com",
+   "n": "VACUUBRAND INC",
+   "u": "https://www.vacuubrand.com/service-advice/contact",
+   "p": "+1 860 767-2562",
+   "d": "2026-12-14",
+   "note": "BrandTech Scientific = VACUUBRAND US subsidiary, Essex CT (own site)"
+  },
+  "1Q548": {
+   "e": "",
+   "n": "SPX CORPORATION DIV SPX KALAMAZOO",
+   "u": "https://www.otctools.com/sites/default/files/517913_rev_c.pdf",
+   "p": "800-533-6127",
+   "d": "2026-12-14",
+   "note": "SPX/OTC (Bosch) customer service phone only"
+  },
+  "3RKF8": {
+   "e": "",
+   "n": "BRISTOL COMPRESSORS INTERNATIONAL, INC.",
+   "u": "https://www.aecinfo.com/bristol-compressors/company.html",
+   "p": "(276) 466-4121",
+   "d": "2026-12-14",
+   "note": "Bristol Compressors phone only (directory listing)"
+  },
+  "0J7B6": {
+   "e": "info@seapearls.com",
+   "n": "SEA PEARLS INC",
+   "u": "https://www.seapearls.com/contact",
+   "p": "800-328-3852",
+   "d": "2026-12-14",
+   "note": "Sea Pearls general email (own site)"
+  },
+  "1JS43": {
+   "e": "",
+   "n": "ASHLEY MANUFACTURING CORP DBA CHRISTIE AUTOMOTIVE PRODUCTS",
+   "u": "https://cloreautomotive.com/contact/",
+   "p": "800-328-2921",
+   "d": "2026-12-14",
+   "note": "Christie is a Clore Automotive brand; phone only"
+  },
+  "47WD8": {
+   "e": "",
+   "n": "EVAC NORTH AMERICA INC",
+   "u": "",
+   "p": "",
+   "d": "2026-12-14",
+   "note": "EVAC North America; no public sales email found"
+  },
+  "8A026": {
+   "e": "",
+   "n": "NAPA AUTOMOTIVE PARTS CO",
+   "u": "",
+   "p": "",
+   "d": "2026-12-14",
+   "note": "NAPA: buy at local NAPA store"
+  },
+  "1LDA1": {
+   "e": "",
+   "n": "ONEPATH NETWORKS INC",
+   "u": "",
+   "p": "",
+   "d": "2026-12-14",
+   "note": "OnePath: no public sales email found"
+  },
+  "77X56": {
+   "e": "",
+   "n": "EVOLUTION TRAILER TECHNOLOGIES INC. DBA EVOLUTION TRAILER TECHNOLOGIES DIV NONE",
+   "u": "",
+   "p": "",
+   "d": "2026-12-14",
+   "note": "Evolution Trailer Technologies: no website/email found"
+  },
+  "1TNP0": {
+   "e": "",
+   "n": "BROCADE COMMUNICATIONS SYSTEMS LLC",
+   "u": "",
+   "p": "",
+   "d": "2026-12-14",
+   "note": "Brocade (Broadcom): sells via distributors/resellers"
+  },
+  "0B6S1": {
+   "e": "",
+   "n": "INTERNATIONAL BUSINESS MACHINES CORP PARTS ORDER CENTER DEPT E - 54",
+   "u": "",
+   "p": "",
+   "d": "2026-12-14",
+   "note": "IBM parts: via IBM resellers"
+  },
+  "0JKF0": {
+   "e": "",
+   "n": "JCB INC.",
+   "u": "",
+   "p": "",
+   "d": "2026-12-14",
+   "note": "JCB: buy via JCB dealer"
+  },
+  "0S2J3": {
+   "e": "",
+   "n": "HUSQVARNA FOREST AND GARDEN CO",
+   "u": "",
+   "p": "",
+   "d": "2026-12-14",
+   "note": "Husqvarna: buy via dealer"
+  },
+  "0V369": {
+   "e": "",
+   "n": "IMECO INC",
+   "u": "",
+   "p": "",
+   "d": "2026-12-14",
+   "note": "Imeco Inc: no website/email found"
+  },
+  "0J4G8": {
+   "e": "",
+   "n": "PANASONIC INDUSTRIAL CO AFFIL OF MATSUSHITA ELECTRIC CORP OF AMERICA",
+   "u": "",
+   "p": "",
+   "d": "2026-12-14",
+   "note": "Panasonic industrial: via distributors"
+  },
+  "2B094": {
+   "e": "",
+   "n": "WESCO DISTRIBUTION, INC. DBA WESCO DISTRIBUTION DIV DAYTON OH",
+   "u": "",
+   "p": "",
+   "d": "2026-12-14",
+   "note": "Wesco distributor branch: no public branch email"
+  },
+  "7W666": {
+   "e": "",
+   "n": "CONSOLIDATED ELECTRICAL DISTRIBUTORS, INC. DBA C E D",
+   "u": "",
+   "p": "",
+   "d": "2026-12-14",
+   "note": "CED distributor branch: no public branch email"
+  },
+  "0N962": {
+   "e": "",
+   "n": "WARTSILA DYNAMIC POSITIONING, INC.",
+   "u": "",
+   "p": "",
+   "d": "2026-12-14",
+   "note": "Wartsila: no public sales email found"
+  },
+  "7X677": {
+   "e": "",
+   "n": "GENERAL MOTORS LLC DBA GENERAL MOTORS LLC",
+   "u": "",
+   "p": "",
+   "d": "2026-12-14",
+   "note": "GM: buy via GM dealer"
+  },
+  "1NWY2": {
+   "e": "",
+   "n": "INDEPENDENT ROUGH TERRAIN CENTER LLC",
+   "u": "",
+   "p": "",
+   "d": "2026-12-14",
+   "note": "IRTC Cibolo TX: no website/email found"
+  },
+  "4F861": {
+   "e": "support@fisheriessupply.com",
+   "n": "FISHERIES SUPPLY CO DIV FISHERIES SUPPLY COMPANY",
+   "u": "https://fisheriessupply.com/help",
+   "p": "800-426-6930",
+   "d": "2026-12-15",
+   "note": "Distributor store; general support email, no separate sales"
+  },
+  "1PWP4": {
+   "e": "marketing@hamiltonjet.us",
+   "n": "HAMILTON JET, INC.",
+   "u": "https://www.hamiltonjet.com/contact",
+   "p": "425-527-3000",
+   "d": "2026-12-15",
+   "note": "HamiltonJet Americas parts/service email; regional sales reps also listed"
+  },
+  "5KQQ4": {
+   "e": "office@steyr-motors.com",
+   "n": "STEYR MOTORS NORTH AMERICA, INC.",
+   "u": "https://www.steyr-motors.com/contact/",
+   "p": "+43 7252 222-0",
+   "d": "2026-12-15",
+   "note": "Austria HQ email; US parts via dealers"
+  },
+  "3VRK3": {
+   "e": "",
+   "n": "LABORDE PRODUCTS, LLC DBA STAR POWER SERVICES",
+   "u": "https://www.labordeproducts.com/",
+   "p": "985-892-0107",
+   "d": "2026-12-15",
+   "note": "No email on site; quote via web form or call"
+  },
+  "1BEK6": {
+   "e": "",
+   "n": "NCS TECHNOLOGIES INC DBA NCS TECHNOLOGIES INC",
+   "u": "https://www.ncst.com/wp-content/uploads/2026/05/NCS-Core-Capabilities-0526.pdf",
+   "p": "703-743-8500",
+   "d": "2026-12-15",
+   "note": "No email found; call"
+  },
+  "4PNJ5": {
+   "e": "",
+   "n": "RDO AGRICULTURE EQUIPMENT CO",
+   "u": "https://www.rdoequipment.com/locations/breckenridge-mn",
+   "p": "218-643-2601",
+   "d": "2026-12-15",
+   "note": "John Deere dealer; no parts email, call store or order online"
+  },
+  "1FRK9": {
+   "e": "",
+   "n": "ACG SYSTEMS, INC. DBA ACG SYSTEMS INC",
+   "u": "https://militaryaerospace.com/directory/company/14119134/acg-systems-inc",
+   "p": "410-224-0224",
+   "d": "2026-12-15",
+   "note": "Email hidden on listing; site acgsys.com"
+  },
+  "00KH0": {
+   "e": "",
+   "n": "FURUNO USA INC",
+   "u": "https://www.marinelink.com/companies/furuno-82612",
+   "p": "360-834-9300",
+   "d": "2026-12-15",
+   "note": "No email found; call Furuno USA"
+  },
+  "0LSR0": {
+   "e": "",
+   "n": "YAESU U S A",
+   "u": "https://piperowner.org/business-directory/yaesu",
+   "p": "800-767-2450",
+   "d": "2026-12-15",
+   "note": "No email found; call"
+  },
+  "1MEG0": {
+   "e": "",
+   "n": "NATURAL GAS SOLUTIONS NORTH AMERICA LLC DIV INDUSTRIAL PRODUCTS GROUP",
+   "u": "https://app.govly.com/public/vendors/natural_gas_solutions_north_america_llc",
+   "p": "",
+   "d": "2026-12-15",
+   "note": "No email found; site ngsgi.com"
+  },
+  "09058": {
+   "e": "",
+   "n": "BROWN & SHARPE, INC. DIV PRECISION MEASURING INSTRUMENTS, TESA USA",
+   "u": "https://www.crossco.com/providers/tesa-brown-and-sharpe/",
+   "p": "855-889-0092",
+   "d": "2026-12-15",
+   "note": "TESA sells via distributors, e.g. Cross Company (form only)"
+  },
+  "7ZXR5": {
+   "e": "",
+   "n": "KEYSIGHT TECHNOLOGIES INC",
+   "u": "https://helpfiles.keysight.com/csg/n7617b/Content/Common/Licensing/additional_information.htm",
+   "p": "800-829-4444",
+   "d": "2026-12-15",
+   "note": "No email; call US line or web contact form"
+  },
+  "0XWR1": {
+   "e": "",
+   "n": "KUBOTA TRACTOR CORP",
+   "u": "https://kubotausa.com/contact",
+   "p": "888-458-2682",
+   "d": "2026-12-15",
+   "note": "No email; parts via Kubota dealers"
+  },
+  "4QX22": {
+   "e": "us-hi-digitalorders@carestream.com",
+   "n": "CARESTREAM HEALTH, INC",
+   "u": "https://www.carestream.com/contact-us",
+   "p": "800-810-0327",
+   "d": "2026-12-15",
+   "note": "NDT order support email (option 4 on phone)"
+  },
+  "0ACF4": {
+   "e": "",
+   "n": "SIEMENS ENERGY & AUTOMATION, INC. DIV SIEMENS IND SERVICES, SIEMENS SALES DIVISION",
+   "u": "https://www.siemens.com/us/en/products/energy/product-support.html",
+   "p": "800-347-6659",
+   "d": "2026-12-15",
+   "note": "No email; Siemens US support line or Industry Mall"
+  },
+  "3PSD7": {
+   "e": "",
+   "n": "JOHN DEERE SHARED SERVICES, LLC",
+   "u": "https://www.deere.com/en/government-and-military-sales/federal-and-military-purchasing/contact-us",
+   "p": "",
+   "d": "2026-12-15",
+   "note": "Deere parts via dealers (e.g. RDO); no email found"
+  },
+  "4Z5A9": {
+   "e": "",
+   "n": "HII UNMANNED SYSTEMS, INC",
+   "u": "",
+   "p": "",
+   "d": "2026-12-15",
+   "note": "HII defense prime; only media contact found, no sales email"
+  },
+  "2Y865": {
+   "e": "",
+   "n": "DIGITAL SYSTEM RESOURCES INC. DBA GENERAL DYNAMICS ADVANCED INFORMATION SYSTEMS",
+   "u": "https://gdmissionsystems.com/contact-us/faqs",
+   "p": "",
+   "d": "2026-12-15",
+   "note": "GD Mission Systems; spare parts via web contact form only"
+  },
+  "0XMT9": {
+   "e": "",
+   "n": "QUALITY POWER PRODUCTS, LTD.",
+   "u": "",
+   "p": "",
+   "d": "2026-12-15",
+   "note": "Not found online"
+  },
+  "8GFM5": {
+   "e": "mustanggsa@mustangsurvival.com",
+   "n": "MUSTANG SURVIVAL MFG, INC",
+   "u": "https://pro.mustangsurvival.com/pages/general-services-administration-gsa-federal-supply-service",
+   "p": "1-800-526-0532",
+   "d": "2026-12-16",
+   "note": "Mustang GSA/government customer service (orders, support)"
+  },
+  "30VZ5": {
+   "e": "sales@revisionmilitary.com",
+   "n": "REVISION MILITARY LIMITED",
+   "u": "https://soldiersystems.net/2021/07/26/contact-revision-for-your-eofy-needs/",
+   "p": "800-383-6049",
+   "d": "2026-12-16",
+   "note": "Revision sales team (quotes); seen in 2021 news post"
+  },
+  "KCUC6": {
+   "e": "",
+   "n": "MINISTRY OF DEFENCE, FUTURE AIRCRAFT CARRIER IPT (CVF IPT)",
+   "u": "",
+   "p": "",
+   "d": "2026-12-16",
+   "note": "UK Ministry of Defence, government CAGE"
+  },
+  "3BH04": {
+   "e": "",
+   "n": "MILLER ELECTRIC MFG. LLC",
+   "u": "https://www.millerwelds.com/en-us/support/contact-us",
+   "p": "920-734-9821",
+   "d": "2026-12-16",
+   "note": "No email on contact page; sells through welding distributors"
+  },
+  "3URA4": {
+   "e": "marketing@esab.com",
+   "n": "THE ESAB GROUP INC DBA ESAB WELDING & CUTTING PRODUCTS DIV ESAB WELDING AND CUTTING",
+   "u": "https://www.valvemagazine.com/suppliers/esab-welding-cutting",
+   "p": "800-372-2123",
+   "d": "2026-12-16",
+   "note": "General ESAB contact from supplier directory; sells via distributors"
+  },
+  "U5624": {
+   "e": "",
+   "n": "NORFOLK CAPACITORS LTD",
+   "u": "https://www.visitgreatyarmouth.co.uk/visitor-information/api-capacitors-p1385921",
+   "p": "",
+   "d": "2026-12-16",
+   "note": "No site found for Norfolk Capacitors; API Capacitors (Gt Yarmouth) +44 1493 652752 may be related, unconfirmed"
+  },
+  "06424": {
+   "e": "",
+   "n": "ALLIANT TECHSYSTEMS OPERATIONS LLC DIV DEFENSE ELECTRONIC SYSTEMS",
+   "u": "",
+   "p": "",
+   "d": "2026-12-16",
+   "note": "ATK Defense Electronic Systems Clearwater, now Northrop Grumman prime; no sales email"
+  },
+  "K0590": {
+   "e": "",
+   "n": "BAE SYSTEMS SURFACE SHIPS LIMITED",
+   "u": "",
+   "p": "",
+   "d": "2026-12-16",
+   "note": "BAE Systems Surface Ships (UK shipbuilder prime); no sales email"
+  },
+  "9DV74": {
+   "e": "",
+   "n": "EVIDENT SCIENTIFIC, INC.",
+   "u": "https://evidentscientific.com/en/contact-us",
+   "p": "",
+   "d": "2026-12-16",
+   "note": "Evident (ex-Olympus scientific): web contact form only"
+  },
+  "1KY21": {
+   "e": "",
+   "n": "OLYMPUS AMERICA INC",
+   "u": "https://evidentscientific.com/en/contact-us",
+   "p": "",
+   "d": "2026-12-16",
+   "note": "Olympus America scientific line is now Evident: web form only"
+  },
+  "3A054": {
+   "e": "sales@mcmaster.com",
+   "n": "MCMASTER-CARR SUPPLY CO",
+   "u": "https://www.mcmaster.com/llms.txt",
+   "p": "630-833-0300",
+   "d": "2026-12-16",
+   "note": "McMaster customer service/sales; buy online at mcmaster.com"
+  },
+  "6KUV2": {
+   "e": "inquiry@kyocera-avx.com",
+   "n": "KYOCERA AVX COMPONENTS CORPORATION",
+   "u": "https://www.kyocera-avx.com/products/dla-mil-spec/",
+   "p": "864-967-2150",
+   "d": "2026-12-16",
+   "note": "General inquiry email on DLA/MIL-spec page; also sold via Mouser/TTI"
+  },
+  "82TL6": {
+   "e": "info@usscseating.com",
+   "n": "USSC ACQUISITION CORP DBA USSC GROUP",
+   "u": "https://AskJAN.org/vendors/USSC-Group-Inc.cfm",
+   "p": "610-265-3610",
+   "d": "2026-12-16",
+   "note": "USSC Group general email (vendor directory)"
+  },
+  "0KDP7": {
+   "e": "",
+   "n": "KIDDE-FENWAL, LLC",
+   "u": "https://www.arcat.com/company/kidde-fire-systems-kidde-fenwal-inc-31398",
+   "p": "508-881-2000",
+   "d": "2026-12-16",
+   "note": "No email found; sells via Kidde Fire Systems distributors"
+  },
+  "1F6V9": {
+   "e": "",
+   "n": "W. W. GRAINGER INC. DIV GRAINGER INDUSTRIAL SUPPLY",
+   "u": "",
+   "p": "",
+   "d": "2026-12-16",
+   "note": "Grainger is a distributor: order at grainger.com or call local branch"
+  },
+  "1QZK3": {
+   "e": "sales@hellanstrainer.com",
+   "n": "THE HELLAN STRAINER CO DIV SISTER COMPANY OF CLEVELAND GEAR, SUBS. OF INDUSTRIAL MFG. C",
+   "u": "https://www.hellanstrainer.com/",
+   "p": "888-443-5526",
+   "d": "2026-12-16",
+   "note": "Hellan sales email on own site"
+  },
+  "46UR5": {
+   "e": "",
+   "n": "ABB MOTORS & MECHANICAL INC DIV ABB MOTORS AND MECHANICAL INC.",
+   "u": "https://new.abb.com/us/about/contact-center",
+   "p": "",
+   "d": "2026-12-16",
+   "note": "ABB/Baldor: no sales email, buy via Baldor distributors (locator on baldor.com)"
+  },
+  "0B8S3": {
+   "e": "",
+   "n": "CUMMINS INC",
+   "u": "https://buyinpower.cummins.com/contact_us.aspx",
+   "p": "",
+   "d": "2026-12-16",
+   "note": "Cummins gov contact only takes .gov/.mil email; buy via Cummins Sales & Service locator"
+  },
+  "1EPT9": {
+   "e": "sales@eldema.net",
+   "n": "ELDEMA PRODUCTS",
+   "u": "https://www.eldema.net/contact.htm",
+   "p": "619-661-5113",
+   "d": "2026-12-16",
+   "note": "Eldema quotes email on own contact page"
+  },
+  "09KL0": {
+   "e": "",
+   "n": "R & D SERVICES DBA BLACK BOX NETWORK SERVICES",
+   "u": "https://www.blackbox.com/contact-us/product-inquiry",
+   "p": "",
+   "d": "2026-12-16",
+   "note": "Black Box: product inquiry web form only"
+  },
+  "0ATV9": {
+   "e": "",
+   "n": "MICROCARE, LLC DBA MICRO CARE CORP",
+   "u": "https://www.electronicdesign.com/directory/boards-systems/boards/company/21259740/microcare",
+   "p": "800-638-0125",
+   "d": "2026-12-16",
+   "note": "No email found; phone from directory"
+  },
+  "02066": {
+   "e": "",
+   "n": "GRINDMASTER CORP",
+   "u": "",
+   "p": "",
+   "d": "2026-12-16",
+   "note": "Grindmaster-Cecilware: no email found; parts via PartsTown/Webstaurant"
+  },
+  "1K126": {
+   "e": "",
+   "n": "C&D TECHNOLOGIES, INC.",
+   "u": "https://cdtechno.com/contact-us",
+   "p": "855-523-7378",
+   "d": "2026-12-16",
+   "note": "No email on contact page; customer service phone"
+  },
+  "028X0": {
+   "e": "",
+   "n": "SUPERIOR BATTERY MANUFACTURING COMPANY, INC. DBA SUPERIOR BATTERY MANUFACTURING CO INC",
+   "u": "https://www.regionaldirectory.us/ky/1051259.htm",
+   "p": "270-866-6056",
+   "d": "2026-12-16",
+   "note": "No email found; superiorbattery.com didn't load"
+  },
+  "04055": {
+   "e": "",
+   "n": "EAST PENN MANUFACTURING CO. DBA EAST PENN MANUFACTURING CO INC",
+   "u": "",
+   "p": "",
+   "d": "2026-12-16",
+   "note": "East Penn/Deka: no email found; on GSA Advantage, sells via Deka distributors"
+  },
+  "0B7T5": {
+   "e": "",
+   "n": "HONEYWELL INTERNATIONAL INC DBA HONEYWELL INTERNATIONAL",
+   "u": "https://automation.honeywell.com/us/en/products/personal-protective-equipment/electrical-safety/electrical-protection-gloves",
+   "p": "",
+   "d": "2026-12-16",
+   "note": "Honeywell Salisbury gloves: no sales email; buy via safety distributors"
+  },
+  "4LF36": {
+   "e": "",
+   "n": "PHOENIX TRADING INC.",
+   "u": "",
+   "p": "",
+   "d": "2026-12-16",
+   "note": "Phoenix Trading is a government reseller (competitor), not a maker"
+  },
+  "7MRJ6": {
+   "e": "info@reconcraft.com",
+   "n": "RECONCRAFT, LLC",
+   "u": "https://www.reconcraft.com/",
+   "p": "877-645-7761",
+   "d": "2026-12-17",
+   "note": "General info email on own site"
+  },
+  "7Z016": {
+   "e": "sales@kampi.com",
+   "n": "KAMPI COMPONENTS CO INC",
+   "u": "https://www.kampi.com/",
+   "p": "215-736-2000",
+   "d": "2026-12-17",
+   "note": "Kampi sales email on own site"
+  },
+  "C2011": {
+   "e": "sales@kessler-co.com",
+   "n": "KESSLER & CO. GMBH & CO.KG",
+   "u": "https://kessler-co.com/en/",
+   "p": "+49 7366 81-31",
+   "d": "2026-12-17",
+   "note": "Kessler sales; spare parts parts@kessler-co.com (Germany)"
+  },
+  "6U2E1": {
+   "e": "",
+   "n": "COMPOTECH INC",
+   "u": "https://compotechinc.com/contact/",
+   "p": "866-700-7577",
+   "d": "2026-12-17",
+   "note": "No email shown; web contact form only"
+  },
+  "72VZ3": {
+   "e": "",
+   "n": "MARKFORGED INC",
+   "u": "https://markforged.com/industries/federal",
+   "p": "",
+   "d": "2026-12-17",
+   "note": "No email; 'Talk to an expert' web form; govt sales via Carahsoft"
+  },
+  "4F7L1": {
+   "e": "sales@BrothersBandE.com",
+   "n": "BROTHERS BODY AND EQUIPMENT, LLC",
+   "u": "https://www.brothersbande.com/contact-us",
+   "p": "419-462-1975",
+   "d": "2026-12-17",
+   "note": "Sales inquiries email on own site"
+  },
+  "6Z538": {
+   "e": "cpsinfo@carolinapowersystems.com",
+   "n": "CAROLINA POWER SYSTEMS OF SUMTER INC",
+   "u": "https://carolinapowersystems.com/",
+   "p": "803-773-2409",
+   "d": "2026-12-17",
+   "note": "General email on own site; site redirects to BNS Power"
+  },
+  "71HU5": {
+   "e": "sales@ara-inc.com",
+   "n": "AQYR TECHNOLOGIES INC",
+   "u": "https://www.ara-inc.com/",
+   "p": "1-877-272-7253",
+   "d": "2026-12-17",
+   "note": "AQYR is ARA's parent (ARA = CAGE 23360); ARA sales email"
+  },
+  "1QUD6": {
+   "e": "",
+   "n": "PALL CORPORATION DIV PALL TRINCOR",
+   "u": "https://pall.com/contact",
+   "p": "610-458-9500",
+   "d": "2026-12-17",
+   "note": "No US sales email; web form only"
+  },
+  "03670": {
+   "e": "",
+   "n": "TYCO FIRE PRODUCTS LP",
+   "u": "",
+   "p": "",
+   "d": "2026-12-17",
+   "note": "Tyco Fire (Johnson Controls): large corp, no public sales email; buy via distributors"
+  },
+  "0HYJ6": {
+   "e": "",
+   "n": "GENUINE PARTS COMPANY DIV AUTOMOTIVE PARTS GROUP, DBA NAPA",
+   "u": "",
+   "p": "",
+   "d": "2026-12-17",
+   "note": "NAPA: retail parts chain, no sales email; use local NAPA store"
+  },
+  "06247": {
+   "e": "",
+   "n": "GENERAL ELECTRIC CO LAMP REFRACTORY METALS PRODUCTS DEPT",
+   "u": "",
+   "p": "",
+   "d": "2026-12-17",
+   "note": "GE lamp dept (old CAGE); no sales email; buy lamps via distributors"
+  },
+  "08108": {
+   "e": "",
+   "n": "LAMP INDUSTRY FOR USE WITH INDUSTRY DESIGNATIONS AND ABBREVIATIONS FOR LAMPS",
+   "u": "",
+   "p": "",
+   "d": "2026-12-17",
+   "note": "Industry lamp designation code, not a real maker; any lamp distributor"
+  },
+  "8KP69": {
+   "e": "",
+   "n": "NORTHROP GRUMMAN SYSTEMS CORP",
+   "u": "",
+   "p": "",
+   "d": "2026-12-17",
+   "note": "Northrop Grumman: prime contractor, no public sales email"
+  },
+  "7QAK7": {
+   "e": "",
+   "n": "L3HARRIS GLOBAL COMMUNICATIONS, INC. DBA HARRIS CORP",
+   "u": "",
+   "p": "",
+   "d": "2026-12-17",
+   "note": "L3Harris: prime contractor, no public sales email"
+  },
+  "K6451": {
+   "e": "",
+   "n": "BAE SYSTEMS MARINE LIMITED",
+   "u": "",
+   "p": "",
+   "d": "2026-12-17",
+   "note": "BAE Systems Marine (UK shipyard): no public sales email"
+  },
+  "9Y805": {
+   "e": "info@cambridgevalve.com",
+   "n": "CAMBRIDGE VALVE & FITTING, INC. DBA CAMBRIDGE VALVE & FITTING INC",
+   "u": "https://cambridge.swagelok.com/en/About-Us/About-Swagelok-Cambridge",
+   "p": "",
+   "d": "2026-12-18",
+   "note": "Swagelok Cambridge (authorized Swagelok distributor); general info email"
+  },
+  "5BN34": {
+   "e": "info@sitech-us.com",
+   "n": "SUPREME INTEGRATED TECHNOLOGY, INC.",
+   "u": "https://supremeintegratedtechnology.com/contact-us",
+   "p": "504-526-1291",
+   "d": "2026-12-18",
+   "note": "General info email, HQ Harahan LA"
+  },
+  "3FM31": {
+   "e": "",
+   "n": "AEROWING INC",
+   "u": "https://www.sunaero.com/contact/",
+   "p": "855-325-3835",
+   "d": "2026-12-18",
+   "note": "Aerowing dba Sunaero; no sales email on site, phone only"
+  },
+  "0AK83": {
+   "e": "sales@high-eng.com",
+   "n": "HIGHLAND ENGINEERING, INC.",
+   "u": "https://www.high-eng.com",
+   "p": "517-548-4372",
+   "d": "2026-12-18",
+   "note": "Sales email on own site"
+  },
+  "0GAA9": {
+   "e": "service@staticcontrol.com",
+   "n": "STATIC CONTROL COMPONENTS, INC",
+   "u": "https://www.esda.org/buyers-guide/scs-formerly-3m-static-control",
+   "p": "919-718-0000",
+   "d": "2026-12-18",
+   "note": "SCS (Desco); email from ESDA buyers guide listing; also sold by Digi-Key"
+  },
+  "0EXU3": {
+   "e": "sales@aqua-chem.com",
+   "n": "AQUA-CHEM, INC. DBA AQUA-CHEM INC",
+   "u": "https://aqua-chem.com/contact-us/",
+   "p": "800-964-7035",
+   "d": "2026-12-18",
+   "note": "North American sales email on own site; parts via contact form"
+  },
+  "0B0C0": {
+   "e": "",
+   "n": "HOLMATRO INCORPORATED",
+   "u": "https://officer.com/tactical/swat/rescue-equipment/company/10031372/holmatro-inc",
+   "p": "800-654-0203",
+   "d": "2026-12-18",
+   "note": "Holmatro USA; no email found, phone only (410-768-9662)"
+  },
+  "N5183": {
+   "e": "",
+   "n": "ERTEC AS",
+   "u": "https://virksomhet.brreg.no/en/oppslag/enheter/948534053",
+   "p": "",
+   "d": "2026-12-18",
+   "note": "Ertec AS Norway; no website or public email found"
+  },
+  "6V6U1": {
+   "e": "",
+   "n": "KUS USA, INC. DBA KUS",
+   "u": "https://www.environmental-expert.com/companies/kus-usa-inc-59212",
+   "p": "",
+   "d": "2026-12-18",
+   "note": "KUS USA (KUS Americas) Davie FL; no email/phone found; sold via marine distributors e.g. Fisheries Supply"
+  },
+  "1GDM9": {
+   "e": "",
+   "n": "MORNING STAR INDUSTRIES INC",
+   "u": "",
+   "p": "",
+   "d": "2026-12-18",
+   "note": "Morning Star Industries (Stuart FL); no website or contact found"
+  },
+  "4J007": {
+   "e": "govteam@mscdirect.com",
+   "n": "MSC INDUSTRIAL DIRECT CO., INC.",
+   "u": "https://www.mscdirect.com/solutions/government-federal",
+   "p": "888-495-0626",
+   "d": "2026-12-18",
+   "note": "MSC federal government sales team email"
+  },
+  "78UL2": {
+   "e": "cs.mechanical@dometic.com",
+   "n": "SEASTAR SOLUTIONS INC",
+   "u": "https://www.dometic.com/en-us/professional/support/contact-us",
+   "p": "",
+   "d": "2026-12-18",
+   "note": "SeaStar is now Dometic Marine; Litchfield = mechanical steering/controls/cables customer service email"
+  },
+  "0BT64": {
+   "e": "",
+   "n": "BARRETT FIREARMS MANUFACTURING, INC. DBA BARRETT FIREARMS MANUFACTURING INC",
+   "u": "https://www.officer.com/tactical/firearm-accessories/ammunition/company/10028454/barrett-firearms-mfg-inc",
+   "p": "615-896-2938",
+   "d": "2026-12-18",
+   "note": "Barrett: no public sales email found, phone only"
+  },
+  "01FK3": {
+   "e": "",
+   "n": "OERLIKON METCO US INC",
+   "u": "https://oerlikon.com/metco/en/products-services/customer-support/spare-parts-support",
+   "p": "",
+   "d": "2026-12-18",
+   "note": "Oerlikon Metco US Westbury: no email; spare parts via MetcoDirect web shop (metcodirect.com)"
+  },
+  "1Q3Z9": {
+   "e": "",
+   "n": "FEDERAL RESOURCES SUPPLY COMPANY, LLC",
+   "u": "https://noblesupply.com/contact",
+   "p": "877-999-1911",
+   "d": "2026-12-18",
+   "note": "Federal Resources now Noble Supply; no sales email, use RFQ form noblesupply.com/request-for-quote"
+  },
+  "1TKG2": {
+   "e": "",
+   "n": "SAFE-TECH SOLUTIONS LLC DBA SAFE TECH SOLUTIONS LLC",
+   "u": "https://www.govconinabox.com/explore/contractors/profile/safe-tech-solutions-llc-g63amw",
+   "p": "(818) 339-6114",
+   "d": "2026-12-18",
+   "note": "Safe-Tech Solutions: no website/email found, phone only"
+  },
+  "1C6Y0": {
+   "e": "",
+   "n": "L AND G SUPPLY",
+   "u": "",
+   "p": "",
+   "d": "2026-12-18",
+   "note": "L and G Supply Sun Valley CA: no web presence found"
+  },
+  "05NC7": {
+   "e": "",
+   "n": "REPUBLIC BRASS SALES INC. DBA REPUBLIC BRASS SALES INC",
+   "u": "https://www.mapquest.com/us/california/republic-brass-sales-inc-402727568",
+   "p": "",
+   "d": "2026-12-18",
+   "note": "Republic Brass Sales: no website/email found"
+  },
+  "08748": {
+   "e": "Eldec.Spares.Crane@craneae.com",
+   "n": "ELDEC AEROSPACE CORP",
+   "u": "https://www.craneae.com/sites/default/files/documents/ca_ps_team_dir.pdf",
+   "p": "425-743-8307",
+   "d": "2026-12-18",
+   "note": "Crane A&E ELDEC Lynnwood spares team email (Crane product support directory)"
+  },
+  "1WXV7": {
+   "e": "info@twacomm.com",
+   "n": "TWACOMM.COM, INC. DBA TWACOMM COM INC",
+   "u": "https://twacomm.com",
+   "p": "714-536-4550",
+   "d": "2026-12-18",
+   "note": "Info email on own site (distributor); toll-free 877-389-0000"
+  },
+  "Z0KX4": {
+   "e": "",
+   "n": "NTT COM ICT SOLUTIONS (AUSTRALIA) PTY LTD",
+   "u": "",
+   "p": "",
+   "d": "2026-12-18",
+   "note": "NTT Com ICT Solutions Australia: IT services firm, no parts sales contact; skip"
+  },
+  "4YSV2": {
+   "e": "",
+   "n": "DELL FEDERAL SYSTEMS CORPORATION",
+   "u": "",
+   "p": "",
+   "d": "2026-12-18",
+   "note": "Dell Federal: buy via Dell federal reps/resellers, no public email found"
+  },
+  "4RV60": {
+   "e": "",
+   "n": "SMITHS INTERCONNECT AMERICAS, INC. DBA SMITHS INTERCONNECT",
+   "u": "https://www.militaryaerospace.com/directory/components-power-electronics-sensors/components-connectors/company/14116242/smiths-interconnect",
+   "p": "",
+   "d": "2026-12-18",
+   "note": "Smiths Interconnect: no readable email; distributors TTI and Arrow"
+  },
+  "07695": {
+   "e": "",
+   "n": "G.S. BLODGETT, LLC DIV BLODGETT",
+   "u": "https://www.blodgett.com/find-a-dealer/",
+   "p": "",
+   "d": "2026-12-21",
+   "note": "Blodgett (Middleby): no public email, parts via web form/dealers or Parts Town"
+  },
+  "07PR7": {
+   "e": "contact@ultraxinc.com",
+   "n": "ULTRAX AEROSPACE INC DBA ULTRAX AEROSPACE INC",
+   "u": "http://www.ultraxinc.com",
+   "p": "800-214-7971",
+   "d": "2026-12-21",
+   "note": "Ultrax general contact email on own site"
+  },
+  "35BV8": {
+   "e": "",
+   "n": "CHEMTECH DBA CHEM-TECH",
+   "u": "",
+   "p": "",
+   "d": "2026-12-21",
+   "note": "Chem-Tech Winchester CA: no company site found"
+  },
+  "8D826": {
+   "e": "",
+   "n": "MAZZELLA LIFTING TECHNOLOGIES, INC.",
+   "u": "https://www.mazzellacompanies.com/?p=46777",
+   "p": "757-460-3300",
+   "d": "2026-12-21",
+   "note": "Mazzella VA Beach: phone + rep web form only, no email shown"
+  },
+  "1FJH0": {
+   "e": "",
+   "n": "WEI INC",
+   "u": "",
+   "p": "",
+   "d": "2026-12-21",
+   "note": "WEI Inc Old Saybrook: no company site found"
+  },
+  "8Z410": {
+   "e": "info@ledtronics.com",
+   "n": "LEDTRONICS, INC. DBA LEDTRONICS INC",
+   "u": "https://www.ledtronics.com/AboutUs/mobile.aspx",
+   "p": "800-579-4875",
+   "d": "2026-12-21",
+   "note": "LEDtronics info email on own site"
+  },
+  "1NEL5": {
+   "e": "",
+   "n": "MIDWEST TRAILER INC.",
+   "u": "",
+   "p": "",
+   "d": "2026-12-21",
+   "note": "Midwest Trailer Inc Farley MO: no company site found"
+  },
+  "1EZG9": {
+   "e": "",
+   "n": "IGLOO PRODUCTS CORP DBA LEWIS & SONS",
+   "u": "https://www.igloocoolers.com/contact-us",
+   "p": "281-394-6800",
+   "d": "2026-12-21",
+   "note": "Igloo: B2B/retailer support phone; emails hidden on page"
+  },
+  "0HM39": {
+   "e": "",
+   "n": "ARC TECHNOLOGIES LLC",
+   "u": "https://www.microwavejournal.com/directories/3337-buyer-s-guide/listing/217-arc-technologies-inc",
+   "p": "978-388-2993",
+   "d": "2026-12-21",
+   "note": "ARC Technologies (Hexcel): phone only, site arc-tech.com"
+  },
+  "36MV0": {
+   "e": "",
+   "n": "THE SHYFT GROUP USA, INC DBA THE SHYFT GROUP USA, INC",
+   "u": "",
+   "p": "",
+   "d": "2026-12-21",
+   "note": "The Shyft Group: large truck body OEM, no public sales email found"
+  },
+  "5ABR1": {
+   "e": "",
+   "n": "ADVANTAGE WEST INVESTMENT ENTERPRISES, INC. DBA ADVANTAGE WEST INVESTMENT ENTERPRISES INC DIV ADVANTAGE WEST GOVERNMENT",
+   "u": "",
+   "p": "",
+   "d": "2026-12-21",
+   "note": "Advantage West Govt (Temecula): reseller, no site found"
+  },
+  "0A9J3": {
+   "e": "",
+   "n": "LENCO DBA NLC INC",
+   "u": "",
+   "p": "",
+   "d": "2026-12-21",
+   "note": "Lenco/NLC Inc Jackson MO: no company site found"
+  },
+  "02929": {
+   "e": "order@newark.com",
+   "n": "NEWARK ELECTRONICS CORPORATION DBA NEWARK",
+   "u": "https://www-eproc.newark.com/contact-us",
+   "p": "800-463-9275",
+   "d": "2026-12-21",
+   "note": "Newark (distributor) sales/order email; quotes via web form"
+  },
+  "4U744": {
+   "e": "",
+   "n": "FLUKE ELECTRONICS CORP",
+   "u": "https://fluke.com/en/support/about-us/contact-us",
+   "p": "",
+   "d": "2026-12-21",
+   "note": "Fluke: no US sales email; buy via Fluke distributors"
+  },
+  "5B0A9": {
+   "e": "",
+   "n": "ACAL UNIVERSAL GRINDING COMPANY",
+   "u": "",
+   "p": "",
+   "d": "2026-12-21",
+   "note": "Acal Universal Grinding / ACAL Precision Products: no company site found"
+  },
+  "65WK0": {
+   "e": "",
+   "n": "HARCO MANUFACTURING GROUP, LLC",
+   "u": "",
+   "p": "",
+   "d": "2026-12-21",
+   "note": "Harco Manufacturing Group Dayton: no company site found"
+  },
+  "68H58": {
+   "e": "",
+   "n": "PETERSON MANUFACTURING COMPANY",
+   "u": "",
+   "p": "",
+   "d": "2026-12-21",
+   "note": "Peterson Mfg (PM lighting): no public email found; sold via distributors"
+  },
+  "97DN1": {
+   "e": "",
+   "n": "GM DEFENSE LLC",
+   "u": "",
+   "p": "",
+   "d": "2026-12-21",
+   "note": "GM Defense: large prime, no public sales email"
+  },
+  "07482": {
+   "e": "",
+   "n": "GENERAL ELECTRIC COMPANY",
+   "u": "",
+   "p": "",
+   "d": "2026-12-21",
+   "note": "GE (Aerospace): large OEM, no public sales email"
+  },
+  "1E0F1": {
+   "e": "",
+   "n": "ROLLS ROYCE CORP",
+   "u": "",
+   "p": "",
+   "d": "2026-12-21",
+   "note": "Rolls-Royce Corp: large OEM, no public sales email"
+  },
+  "6Y440": {
+   "e": "",
+   "n": "MICRON TECHNOLOGY INC",
+   "u": "",
+   "p": "",
+   "d": "2026-12-21",
+   "note": "Micron: large OEM, buy via distributors"
+  },
+  "J4154": {
+   "e": "",
+   "n": "PANASONIC CORPORATION",
+   "u": "",
+   "p": "",
+   "d": "2026-12-21",
+   "note": "Panasonic Corp (Japan): foreign OEM, buy via distributors"
+  },
+  "K7599": {
+   "e": "",
+   "n": "JC BAMFORD EXCAVATORS LTD",
+   "u": "",
+   "p": "",
+   "d": "2026-12-21",
+   "note": "JCB (UK): buy via JCB dealers"
+  },
+  "CE653": {
+   "e": "",
+   "n": "JCB VERTRIEB & SERVICE GMBH",
+   "u": "",
+   "p": "",
+   "d": "2026-12-21",
+   "note": "JCB Germany: buy via JCB dealers"
+  },
+  "Z0DL4": {
+   "e": "",
+   "n": "JCB CONSTRUCTION EQUIPMENT AUSTRALIA",
+   "u": "",
+   "p": "",
+   "d": "2026-12-21",
+   "note": "JCB Australia: buy via JCB dealers"
+  },
+  "Z0GH5": {
+   "e": "",
+   "n": "JCB CONSTRUCTION EQUIPMENT AUST CFC HOLDINGS PTY LTD",
+   "u": "",
+   "p": "",
+   "d": "2026-12-21",
+   "note": "JCB Australia (CFC): buy via JCB dealers"
+  },
+  "7041B": {
+   "e": "",
+   "n": "URO VEHICULOS ESPECIALES SA",
+   "u": "",
+   "p": "",
+   "d": "2026-12-21",
+   "note": "URO Vehiculos Especiales (Spain): foreign OEM, no public sales email"
+  },
+  "H2987": {
+   "e": "",
+   "n": "SUN TEST SYSTEMS B.V.",
+   "u": "",
+   "p": "",
+   "d": "2026-12-21",
+   "note": "Sun Test Systems (Netherlands): no public sales email found"
+  },
+  "ZH590": {
+   "e": "",
+   "n": "CUMMINS FILTRATION",
+   "u": "",
+   "p": "",
+   "d": "2026-12-21",
+   "note": "Cummins Filtration (Australia): buy via Fleetguard distributors"
+  },
+  "02750": {
+   "e": "",
+   "n": "EATON AEROSPACE LLC DBA EATON INOAC DIV FLUID & ELECTRICAL DISTRIBUTION",
+   "u": "",
+   "p": "",
+   "d": "2026-12-21",
+   "note": "Eaton Aerospace: large OEM, no public sales email"
+  },
+  "05972": {
+   "e": "",
+   "n": "LOCTITE CORP",
+   "u": "",
+   "p": "",
+   "d": "2026-12-21",
+   "note": "Loctite (Henkel): buy via distributors (Grainger, MSC)"
+  },
+  "1QP52": {
+   "e": "",
+   "n": "HIPPO POWER, LLC DIV HIPPO MULTIPOWER",
+   "u": "https://hippomultipower.com/contact/",
+   "p": "816-718-0168",
+   "d": "2026-12-22",
+   "note": "Web form or phone only"
+  },
+  "39SU9": {
+   "e": "",
+   "n": "HONEYWELL SAFETY PRODUCTS USA, INC.",
+   "u": "https://www.honeywell.com/us/en/contact/support-center/sps/eye-wash",
+   "p": "800-589-2716",
+   "d": "2026-12-22",
+   "note": "Honeywell Safety sales line; no email shown. Also sold by distributors (Grainger, Zoro, Uline)"
+  },
+  "0S0W5": {
+   "e": "",
+   "n": "DRI-EAZ PRODUCTS INC",
+   "u": "https://www.legendbrands.com/contact",
+   "p": "800-932-3030",
+   "d": "2026-12-22",
+   "note": "Dri-Eaz is now Legend Brands; sales phone or web form"
+  },
+  "147H7": {
+   "e": "",
+   "n": "BART & ASSOCIATES, LLC",
+   "u": "https://cage.report/CAGE/147H7",
+   "p": "",
+   "d": "2026-12-22",
+   "note": "Bart & Associates: website www.bna-inc.com, no email or phone found"
+  },
+  "1X8K8": {
+   "e": "sales@corvalent.com",
+   "n": "CORVALENT CORP DIV CORVALENT",
+   "u": "https://www.militaryaerospace.com/directory/board-products/single-board-computers/company/14119862/corvalent-corp",
+   "p": "512-456-2400",
+   "d": "2026-12-22",
+   "note": "Sales email from Military Aerospace directory; own site has quote form at corvalent.com/support/quote"
+  },
+  "01121": {
+   "e": "",
+   "n": "ROCKWELL AUTOMATION, INC. DBA ROCKWELL AUTOMATION",
+   "u": "https://www.rockwellautomation.com/en-us/company/partnernetwork/authorized-distributors.html",
+   "p": "",
+   "d": "2026-12-22",
+   "note": "Buy via authorized Allen-Bradley distributors (locator link)"
+  },
+  "09BX8": {
+   "e": "",
+   "n": "LIVORSI MARINE INC",
+   "u": "https://livorsi.com/contact/",
+   "p": "847-752-2700",
+   "d": "2026-12-22",
+   "note": "Web form or phone; toll free 877-548-5900"
+  },
+  "5D7A1": {
+   "e": "",
+   "n": "BUCKET BAGGER LLC",
+   "u": "https://construction-attachments.com/product/bucket-bagger/",
+   "p": "608-295-8649",
+   "d": "2026-12-22",
+   "note": "Phone from equipment directory; no email found"
+  },
+  "0GX96": {
+   "e": "",
+   "n": "CISCO SYSTEMS INC",
+   "u": "",
+   "p": "",
+   "d": "2026-12-22",
+   "note": "Cisco: sells through resellers, no public sales email found"
+  },
+  "39RW9": {
+   "e": "powerusa@zippy.com",
+   "n": "ZIPPY USA INC",
+   "u": "https://pdf.directindustry.com/pdf/zippy-technology-corp/power-guide-book/63305-521683.html",
+   "p": "949-366-9525",
+   "d": "2026-12-22",
+   "note": "Zippy USA email in own catalog (older, lists Irvine office)"
+  },
+  "59BQ7": {
+   "e": "",
+   "n": "CPR SAVERS & FIRST AID SUPPLY, LLC",
+   "u": "https://www.firehouse.com/10181966",
+   "p": "800-480-1277",
+   "d": "2026-12-22",
+   "note": "Phone from Firehouse directory; no email found, site cpr-savers.com"
+  },
+  "4CR25": {
+   "e": "norma2u@normagroup.com",
+   "n": "AWAB LLC",
+   "u": "https://www.crimpsupply.com/2018NormaBreeze.pdf",
+   "p": "855-667-6228",
+   "d": "2026-12-22",
+   "note": "NORMA Americas (ABA clamps), 2018 brochure. Link to AWAB LLC not confirmed, ask first"
+  },
+  "6KT72": {
+   "e": "info@birdon.us",
+   "n": "BIRDON AMERICA INC",
+   "u": "https://birdongroup.com/facilities/",
+   "p": "303-373-4203",
+   "d": "2026-12-22",
+   "note": "General email, Denver head office"
+  },
+  "00843": {
+   "e": "hoffman.customerservice@nvent.com",
+   "n": "HOFFMAN ENGINEERING CO DIV OF FEDERAL CARTRIDGE CORP",
+   "u": "https://www.nvent.com/en-ca/hoffman/customer-service",
+   "p": "763-422-2211",
+   "d": "2026-12-22",
+   "note": "Now nVent HOFFMAN; US customer service"
+  },
+  "64W95": {
+   "e": "sales@rspsupply.com",
+   "n": "RSP SUPPLY LLC",
+   "u": "https://rspsupply.com/t-faq.aspx",
+   "p": "801-532-2706",
+   "d": "2026-12-22",
+   "note": "Sales team"
+  },
+  "4XB81": {
+   "e": "LIT-MarineCS@dometic.com",
+   "n": "DOMETIC ENVIRONMENTAL CORP",
+   "u": "https://www.dometic.com/en-us/professional/support/contact-us",
+   "p": "800-321-9886",
+   "d": "2026-12-22",
+   "note": "Marine customer support for dealers and distributors; phone is marine sanitation line"
+  },
+  "3DMD3": {
+   "e": "",
+   "n": "DELL MARKETING L.P.",
+   "u": "https://www.dell.com/federal",
+   "p": "",
+   "d": "2026-12-22",
+   "note": "Dell federal: named account reps only, no general sales email"
+  },
+  "2051H": {
+   "e": "bok@mtlasco.pl",
+   "n": "MTL ASCO SP. Z O.O.",
+   "u": "https://mtlasco.pl/contact.php",
+   "p": "+48 32 332 70 09",
+   "d": "2026-12-22",
+   "note": "Poland; forklift sales desk"
+  },
+  "SY294": {
+   "e": "heli@heliforkliftamerica.com",
+   "n": "ANHUI HELI CO. LTD",
+   "u": "https://www.heliforkliftamerica.com/Contact/",
+   "p": "404-975-3143",
+   "d": "2026-12-22",
+   "note": "HELI America, the US arm of Anhui Heli"
+  },
+  "C6355": {
+   "e": "",
+   "n": "BP EUROPA SE",
+   "u": "",
+   "p": "",
+   "d": "2026-12-22",
+   "note": "BP Europa (Germany): no sales email found"
+  },
+  "D3273": {
+   "e": "",
+   "n": "MAN TRUCK & BUS SE",
+   "u": "https://www.man.eu/corporate/en/general/contact.html",
+   "p": "",
+   "d": "2026-12-22",
+   "note": "MAN Truck & Bus (Germany): no sales email shown"
+  },
+  "D9524": {
+   "e": "",
+   "n": "EVERLLENCE SE",
+   "u": "https://www.everllence.com/services/contact/primeserv-marine-energy",
+   "p": "",
+   "d": "2026-12-22",
+   "note": "Everllence (ex MAN Energy Solutions): PrimeServ web form"
+  },
+  "F1537": {
+   "e": "contact@sides.fr",
+   "n": "SOCIETE INDUSTRIELLE POUR LE DEVELOPPEMENT DE LA SECURITE",
+   "u": "https://www.sides.fr/fr/contactez-nous/",
+   "p": "+33 2 40 17 18 00",
+   "d": "2026-12-22",
+   "note": "SIDES, France; general email"
+  },
+  "U06R7": {
+   "e": "",
+   "n": "BAE SYSTEMS SURFACE SHIPS LIMITED",
+   "u": "",
+   "p": "",
+   "d": "2026-12-22",
+   "note": "BAE Systems Surface Ships UK: no sales email found"
+  },
+  "U16Z7": {
+   "e": "",
+   "n": "RHEINMETALL MAN MILITARY VEHICLES UK LIMITED",
+   "u": "https://www.rheinmetall.com/en/company/subsidiaries/rheinmetall-man-military-vehicles/about-us",
+   "p": "",
+   "d": "2026-12-22",
+   "note": "RMMV UK: web form only"
+  },
+  "Z0CQ1": {
+   "e": "BDSICustomerSupport@Boeing.com",
+   "n": "BOEING DISTRIBUTION SERVICES INC",
+   "u": "https://aukus.directory/listings/listing_details/boeing-distribution-services-pty-ltd",
+   "p": "+61 7 3292 5200",
+   "d": "2026-12-22",
+   "note": "Boeing Distribution Australia, from AUKUS defence directory"
+  },
+  "52GB6": {
+   "e": "CustomerService.RMSI@thermofisher.com",
+   "n": "THERMO EBERLINE LLC DIV MEASUREMENT CONTROL AND SAMPLE IDENTIFICATION",
+   "u": "https://thermofisher.com/de/en/home/industrial/manufacturing-processing/industrial-safety-solutions/elemental-molecular-radiation-instrument-service-support.html",
+   "p": "800-274-4212",
+   "d": "2026-12-22",
+   "note": "Thermo Fisher radiation instruments customer service"
+  },
+  "0FN62": {
+   "e": "sales@mouser.com",
+   "n": "MOUSER ELECTRONICS INC",
+   "u": "https://mouser.com/contact",
+   "p": "800-346-6873",
+   "d": "2026-12-22",
+   "note": "Distributor sales and customer service"
+  },
+  "05646": {
+   "e": "",
+   "n": "KIDDE FIRE FIGHTING INC DBA KIDDE FIRE FIGHTING DIV POWHATAN/AUTOMATIC SPRINKLER",
+   "u": "",
+   "p": "",
+   "d": "2026-12-22",
+   "note": "Kidde Fire Fighting (Powhatan): no current sales email found"
+  },
+  "0UJ27": {
+   "e": "esales@zoll.com",
+   "n": "ZOLL MEDICAL CORPORATION DBA ZOLL",
+   "u": "https://www.zoll.com/service-and-support/customer-service",
+   "p": "800-348-9011",
+   "d": "2026-12-22",
+   "note": "US customer service"
+  },
+  "77VF5": {
+   "e": "",
+   "n": "OKEANUS SCIENCE & TECHNOLOGY, LLC",
+   "u": "https://okeanus.com/contact",
+   "p": "985-346-4666",
+   "d": "2026-12-23",
+   "note": "Site has no public email, web form only"
+  },
+  "5YWX2": {
+   "e": "",
+   "n": "MILPOWER SOURCE, INC. DBA MILPOWER SOURCE",
+   "u": "https://milpower.com/contact-us",
+   "p": "603-267-8865",
+   "d": "2026-12-23",
+   "note": "Site hides its email from automated readers; open the page to see it"
+  },
+  "0PTW8": {
+   "e": "sales@mouser.com",
+   "n": "MOUSER ELECTRONICS",
+   "u": "https://mouser.com/contact",
+   "p": "800-346-6873",
+   "d": "2026-12-23",
+   "note": "Distributor, customer service mailbox"
+  },
+  "56DR0": {
+   "e": "business-americas@vishay.com",
+   "n": "VISHAY AMERICAS",
+   "u": "https://www.vishay.com/en/company/contacts/tab/general/",
+   "p": "402-563-6866",
+   "d": "2026-12-23",
+   "note": "General business, Americas"
+  },
+  "6RLG6": {
+   "e": "sales@vyrian.com",
+   "n": "VYRIAN INC",
+   "u": "https://thepartsdirect.com/vyrianinc/linecard",
+   "p": "281-404-3420",
+   "d": "2026-12-23",
+   "note": "Independent distributor; email from its linecard page"
+  },
+  "1NVV8": {
+   "e": "",
+   "n": "FORD MOTOR COMPANY",
+   "u": "https://www.fordpro.com/en-us/contact-us/",
+   "p": "800-343-5338",
+   "d": "2026-12-23",
+   "note": "Fleet Sales Support phone; parts sell through Ford dealers"
+  },
+  "1TMY5": {
+   "e": "GSA@Eaton.com",
+   "n": "EATON CORPORATION",
+   "u": "https://eaton.com/content/dam/eaton/markets/government-and-military/eaton-brochure-gsa-line-card-government-pa027055en-en-us.pdf",
+   "p": "",
+   "d": "2026-12-23",
+   "note": "Eaton mailbox for GSA quotes"
+  },
+  "39SX2": {
+   "e": "",
+   "n": "L3 TECHNOLOGIES, INC. DBA HARRIS CORP DIV L3 MARITIME SYSTEMS",
+   "u": "https://www.l3harris.com/all-capabilities/marine-power-distribution",
+   "p": "",
+   "d": "2026-12-23",
+   "note": "Site has no public email, web form only; form asks for CAGE and part number"
+  },
+  "D2063": {
+   "e": "sales@de.pepperl-fuchs.com",
+   "n": "PEPPERL+FUCHS VERTRIEB DEUTSCHLAND GMBH",
+   "u": "https://pepperl-fuchs.com/germany/de/24.htm",
+   "p": "+49 621 776-1111",
+   "d": "2026-12-23",
+   "note": "Germany sales; US office is sales@us.pepperl-fuchs.com, 330-425-3555"
+  },
+  "0TZM0": {
+   "e": "info@aviationgroundequip.com",
+   "n": "AVIATION GROUND EQUIPMENT CORP",
+   "u": "http://www.AviationGroundEquip.com",
+   "p": "800-758-0044",
+   "d": "2026-12-23",
+   "note": "General mailbox on its own site"
+  },
+  "040S8": {
+   "e": "",
+   "n": "ZEBRA TECHNOLOGIES DBA ZEBRA ATLANTEK",
+   "u": "https://www.zebra.com/us/en/solutions/industry/government.html",
+   "p": "",
+   "d": "2026-12-23",
+   "note": "Site has no public email, web form only; sells through partners"
+  },
+  "7KJ69": {
+   "e": "",
+   "n": "TELEDYNE FLIR UNMANNED GROUND SYSTEMS, INC",
+   "u": "https://defense.flir.com/about/request-support-service-for-flir-defense-products/",
+   "p": "866-354-7911",
+   "d": "2026-12-23",
+   "note": "Boston service line (866-FLIR-911, option 1); Site hides its email from automated readers; open the page to see it"
+  },
+  "6Q972": {
+   "e": "",
+   "n": "ENERGY MANAGEMENT PRODUCTS, LLC DBA LED LIGHTING SOLUTIONS DIV LED LIGHTING SOLUTIONS",
+   "u": "http://www.ledlightingsolutions.com",
+   "p": "",
+   "d": "2026-12-23",
+   "note": "No email or phone seen on home page; has a contact page"
+  },
+  "0HKT4": {
+   "e": "sales@osibatteries.com",
+   "n": "OHLIN SALES, LLC DBA OSI BATTERIES",
+   "u": "https://www.osibatteries.com/about-osi",
+   "p": "800-626-4173",
+   "d": "2026-12-23",
+   "note": "General sales"
+  },
+  "6R7Q7": {
+   "e": "info@vision-batt.com",
+   "n": "VISION BATTERY USA INC",
+   "u": "https://www.vision-batt.com/en/about/contact.html",
+   "p": "417-625-4842",
+   "d": "2026-12-23",
+   "note": "Email is the China head office; phone is the Joplin MO office"
+  },
+  "KD0P9": {
+   "e": "rifles@riflecraft.co.uk",
+   "n": "RIFLECRAFT LIMITED",
+   "u": "https://www.militarysystems-tech.com/suppliers/precision-military-rifles-and-support-training/riflecraft-ltd",
+   "p": "+44 1379 853745",
+   "d": "2026-12-23",
+   "note": "UK; from a supplier directory"
+  },
+  "6L622": {
+   "e": "CS-IDT@draeger.com",
+   "n": "DRAEGER INC",
+   "u": "https://online.ogs.ny.gov/purchase/spg/pdfdocs/3870823164CI_Draeger.pdf",
+   "p": "800-437-2437",
+   "d": "2026-12-23",
+   "note": "Customer service / ordering contact on NY State contract"
+  },
+  "F3015": {
+   "e": "",
+   "n": "NAVAL GROUP SITE DE LORIENT",
+   "u": "https://www.naval-group.com/en/navygatec-your-e-commerce-and-digital-portal",
+   "p": "",
+   "d": "2026-12-23",
+   "note": "French naval shipbuilder; no email seen, spares sold through its Navygate portal"
+  },
+  "K1674": {
+   "e": "gb-customerservices@schneider-electric.com",
+   "n": "SCHNEIDER ELECTRIC LTD",
+   "u": "https://www.automate-uk.com/company-listings/schneider-electric-ltd/",
+   "p": "+44 330 587 8030",
+   "d": "2026-12-23",
+   "note": "UK customer service, from trade association listing"
+  },
+  "KA705": {
+   "e": "sales@parkburn.com",
+   "n": "PARKBURN PRECISION HANDLING SYSTEMS LIMITED",
+   "u": "https://www.nof.co.uk/supply-chain-directory/parkburn-precision-handling-systems-ltd/",
+   "p": "+44 1952 236040",
+   "d": "2026-12-23",
+   "note": "UK; from a trade directory"
+  },
+  "U7766": {
+   "e": "",
+   "n": "T E CONTROLS LTD",
+   "u": "",
+   "p": "",
+   "d": "2026-12-23",
+   "note": "No web presence found"
+  },
+  "ZC672": {
+   "e": "",
+   "n": "CUMMINS SOUTH PACIFIC PTY LTD HEAD OFFICE",
+   "u": "https://www.cummins.com/south-pacific/customer-support-centre",
+   "p": "1300 286 6467 (Australia)",
+   "d": "2026-12-23",
+   "note": "No email seen; listed as 1300 CUMMINS"
+  },
+  "6QJ87": {
+   "e": "",
+   "n": "TYCO FIRE PRODUCTS, LP DBA TYCO FIRE & BUILDING PRODUCTS",
+   "u": "https://www.arcat.com/company/johnson-controls-tyco-fire-protection-52122",
+   "p": "800-523-6512",
+   "d": "2026-12-23",
+   "note": "Now Johnson Controls; no email seen"
+  },
+  "3Q0W2": {
+   "e": "",
+   "n": "ELIXIR INTERNATIONAL LLC DBA ELIXIR INTERNATIONAL",
+   "u": "",
+   "p": "",
+   "d": "2026-12-23",
+   "note": "No page found for the Birmingham AL company"
+  },
+  "773N3": {
+   "e": "",
+   "n": "MUIRHEAD ENTERPRISES, INC. DBA MUIRHEAD ENTERPRISES INC DIV .",
+   "u": "https://naicslist.com/company-profile/muirhead-enterprises-norcross-ga-30093",
+   "p": "",
+   "d": "2026-12-23",
+   "note": "Small wholesaler; no email or phone seen"
+  },
+  "63HW9": {
+   "e": "",
+   "n": "C & K COMPONENTS, LLC DIV C & K COMPONENTS",
+   "u": "https://ckswitches.com/contact-us",
+   "p": "",
+   "d": "2026-12-24",
+   "note": "Now part of Littelfuse; contact by web form only (littelfuse.com/support)"
+  },
+  "0EYA6": {
+   "e": "info@DMSAmerica.com",
+   "n": "DEFENSE MARITIME SOLUTIONS, INC.",
+   "u": "http://www.DMSAmerica.com",
+   "p": "757-558-3625",
+   "d": "2026-12-24",
+   "note": "General email on own website (formerly Wartsila Defense)"
+  },
+  "0FHH8": {
+   "e": "",
+   "n": "STERLING HYDRAULICS INC",
+   "u": "",
+   "p": "",
+   "d": "2026-12-24",
+   "note": "No US contact page found for Sterling Hydraulics"
+  },
+  "04222": {
+   "e": "",
+   "n": "KYOCERA AVX COMPONENTS CORPORATION",
+   "u": "https://www.kyocera-avx.com/docs/techinfo/CeramicCapacitors/mlcmat.pdf",
+   "p": "864-967-2150",
+   "d": "2026-12-24",
+   "note": "No email published; North America phone from company datasheet"
+  },
+  "1N863": {
+   "e": "",
+   "n": "COMMERCIAL PARTS & SERVICE OF COLUMBUS, OHIO, INC.",
+   "u": "https://devmage.cpsohio.com/",
+   "p": "614-221-0057",
+   "d": "2026-12-24",
+   "note": "No email published; web form at cpsohio.com/contact-us"
+  },
+  "4CXB9": {
+   "e": "customerservice@partstown.com",
+   "n": "PARTS TOWN, LLC",
+   "u": "https://www.partstown.com/contact-us",
+   "p": "800-438-8898",
+   "d": "2026-12-24",
+   "note": "Customer service email on own website"
+  },
+  "6YLT6": {
+   "e": "",
+   "n": "N-TEGRITY SYSTEMS LLC DBA N-TEGRITY",
+   "u": "https://www.govconinabox.com/explore/contractors/profile/n-tegrity-systems-llc-xgbpyz",
+   "p": "304-267-4222",
+   "d": "2026-12-24",
+   "note": "No website or email found; phone from contractor directory"
+  },
+  "3DJU8": {
+   "e": "",
+   "n": "AXIS COMMUNICATIONS INC",
+   "u": "https://www.axis.com/en-us/contact-us/axis-experience-center/boston",
+   "p": "978-614-2000",
+   "d": "2026-12-24",
+   "note": "No sales email found (only a showroom mailbox); US HQ phone"
+  },
+  "3UVN5": {
+   "e": "hcpcustomer.service@husqvarna.com",
+   "n": "HUSQVARNA CONSTRUCTION PRODUCTS NORTH AMERICA, INC.",
+   "u": "https://www.husqvarnaconstruction.com/us/contact-us/",
+   "p": "800-288-5040",
+   "d": "2026-12-24",
+   "note": "Customer service email on own website"
+  },
+  "0ASY6": {
+   "e": "",
+   "n": "DERBYSHIRE MARINE PRODUCTS, LLC DBA DERBYSHIRE MARINE PRODUCTS LLC",
+   "u": "https://govconinabox.com/explore/contractors/profile/derbyshire-marine-products-llc-w2gbue",
+   "p": "267-222-8900",
+   "d": "2026-12-24",
+   "note": "No website or email found; phone from contractor directory"
+  },
+  "C7061": {
+   "e": "",
+   "n": "EBRO ARMATUREN GEBR. BROEER GMBH",
+   "u": "https://expomin.german-pavilion.com/en/exhibitors/97222",
+   "p": "+49 2331 904-0",
+   "d": "2026-12-24",
+   "note": "Germany; only a Chile branch email seen; web form at ebro-armaturen.com/kontaktformular"
+  },
+  "0LSV3": {
+   "e": "datrex@datrex.com",
+   "n": "DATREX INC",
+   "u": "https://cdn1.shipserv.com/ShipServ/pages/profiles/65511/brochures/0994SS0619w.pdf",
+   "p": "337-738-4511",
+   "d": "2026-12-24",
+   "note": "Louisiana office email on company brochure"
+  },
+  "3RTX5": {
+   "e": "",
+   "n": "POWER HAWK TECHNOLOGIES, INC.",
+   "u": "http://www.powerhawk.com",
+   "p": "973-627-4646",
+   "d": "2026-12-24",
+   "note": "No email published; form at powerhawk.com/request-information"
+  },
+  "4VZY5": {
+   "e": "",
+   "n": "NEWPORT CORPORATION",
+   "u": "https://www.newport.com/o/were-here-for-you",
+   "p": "877-835-9620",
+   "d": "2026-12-24",
+   "note": "Now MKS/Newport; no email published"
+  },
+  "0ACM6": {
+   "e": "",
+   "n": "UNITED REFRIGERATION INC DBA UNITED REFRIGERATION INC",
+   "u": "",
+   "p": "",
+   "d": "2026-12-24",
+   "note": "No email found; branch pages could not be opened"
+  },
+  "K5795": {
+   "e": "",
+   "n": "CORRINTEC LTD",
+   "u": "https://www.icorr.org/wp-content/uploads/2026/02/ICORR_Sustaining_Members_Directory_2026_LowRes.pdf",
+   "p": "+44 1246 457900",
+   "d": "2026-12-24",
+   "note": "UK; now Cathelco, part of Evac; web form at evac.com/contact-us"
+  },
+  "SPF61": {
+   "e": "support_team@jetway.com.tw",
+   "n": "JETWAY INFORMATION CO.LTD",
+   "u": "https://jetwayipc.com/?p=1019",
+   "p": "",
+   "d": "2026-12-24",
+   "note": "Taiwan; general contact email on own website; inquiry form at jetwayipc.com/support/inquiry"
+  },
+  "U0JA9": {
+   "e": "",
+   "n": "AIRCRAFT CARRIER ALLIANCE",
+   "u": "",
+   "p": "",
+   "d": "2026-12-24",
+   "note": "UK Ministry of Defence carrier-building alliance, not a commercial supplier"
+  },
+  "1BL81": {
+   "e": "sales@spectroinc.com",
+   "n": "SPECTRO SCIENTIFIC, INC DBA SPECTRO INC",
+   "u": "https://www.mining-technology.com/contractors/sensors-detectors/spectro/",
+   "p": "978-486-0123",
+   "d": "2026-12-24",
+   "note": "Sales email from industry directory listing, may be an older address; now AMETEK Spectro Scientific"
+  },
+  "5S161": {
+   "e": "dholpuch@helmerinc.com",
+   "n": "HELMER SCIENTIFIC LLC DBA HELMER",
+   "u": "https://mep.purdue.edu/made-in-indiana/company/helmer-scientific",
+   "p": "800-743-5637",
+   "d": "2026-12-24",
+   "note": "Named person's email from Indiana manufacturer directory, role not stated; phone from ARCAT"
+  },
+  "3M9W8": {
+   "e": "",
+   "n": "ID LABEL INC",
+   "u": "",
+   "p": "",
+   "d": "2026-12-25",
+   "note": "No site found for the Cranston RI company; idlabelinc.com is ID Label in Lake Villa IL, link to this CAGE not confirmed"
+  },
+  "0ABG8": {
+   "e": "",
+   "n": "GALCO INDUSTRIAL ELECTRONICS INC DBA GALCO INDUSTRIAL ELECTRONICS DIV GALCO INDUSTRIAL ELECTRONICS",
+   "u": "https://www.galco.com/contact-us",
+   "p": "800-575-5562",
+   "d": "2026-12-25",
+   "note": "No email shown; quote form at galco.com/request-quote"
+  },
+  "0XJ45": {
+   "e": "cs@panduit.com",
+   "n": "PANDUIT CORP",
+   "u": "https://www.panduit.com/en/support/contact-us.html",
+   "p": "800-777-3300",
+   "d": "2026-12-25",
+   "note": "Panduit US customer service; sells mostly through distributors"
+  },
+  "7J069": {
+   "e": "",
+   "n": "TDK CORP OF AMERICA",
+   "u": "https://www.thomasnet.com/company/tdk-corp-of-america-435710/profile",
+   "p": "847-699-2299",
+   "d": "2026-12-25",
+   "note": "No sales email found; sells through electronics distributors"
+  },
+  "R3741": {
+   "e": "usa@invisio.com",
+   "n": "INVISIO COMMUNICATIONS AS",
+   "u": "https://invisio.com/contact/usa/",
+   "p": "844-968-4746",
+   "d": "2026-12-25",
+   "note": "INVISIO US sales office; federal sales manager is dat@invisio.com"
+  },
+  "0VSH3": {
+   "e": "",
+   "n": "JDCI ENTERPRISES, INC. DBA JDCI ENTERPRISES INC",
+   "u": "https://govconinabox.com/explore/contractors/profile/jdci-enterprises-inc-x681cb",
+   "p": "239-768-2224",
+   "d": "2026-12-25",
+   "note": "No website or email found; phone from a contractor directory"
+  },
+  "07TA6": {
+   "e": "vamedsupport@cardinalhealth.com",
+   "n": "CARDINAL HEALTH 200, LLC",
+   "u": "https://www.vendorportal.ecms.va.gov/NAC/Search/Details/36F79720D0228",
+   "p": "800-444-1166",
+   "d": "2026-12-25",
+   "note": "Cardinal Health 200 ordering contact on its VA contract"
+  },
+  "6W206": {
+   "e": "",
+   "n": "WEIMAN PRODUCTS, LLC DBA BURNISHINE PRODUCTS",
+   "u": "https://purposebuiltbrands.com/contact",
+   "p": "800-837-8140",
+   "d": "2026-12-25",
+   "note": "Weiman/Burnishine is now PurposeBuilt Brands; web form only"
+  },
+  "3HRL4": {
+   "e": "Sales@OnboardSystems.com",
+   "n": "HORNET ACQUISITIONCO, LLC DBA ONBOARD SYSTEMS",
+   "u": "https://www.onboardsystems.com/company/contact",
+   "p": "800-275-0883",
+   "d": "2026-12-25",
+   "note": "Onboard Systems sales, from own website"
+  },
+  "0FA00": {
+   "e": "sales@moldex.com",
+   "n": "MOLDEX-METRIC, INC. DBA MOLDEX METRIC INC",
+   "u": "https://www.moldex.com/wp-content/uploads/Moldex-US-Sustainability-Brochure-web.pdf",
+   "p": "800-421-0668",
+   "d": "2026-12-25",
+   "note": "Moldex US sales, from own brochure"
+  },
+  "1QNQ0": {
+   "e": "sales@aztechydraulics.com",
+   "n": "LIFT TECHNOLOGIES, INC. DBA LIFT-TEK ELECAR",
+   "u": "https://aztechydraulics.com/collections/lift-technologies-lift-tek",
+   "p": "877-873-8080",
+   "d": "2026-12-25",
+   "note": "Not the maker: Aztec Hydraulics, reseller with a Lift-Tek page; confirm they can supply. No Lift-Tek email found"
+  },
+  "53JG6": {
+   "e": "",
+   "n": "MYERS CONTAINER, LLC",
+   "u": "https://www.iqsdirectory.com/profile/myers-container-62419/",
+   "p": "",
+   "d": "2026-12-25",
+   "note": "No email or phone shown; quote form on IQS Directory page"
+  },
+  "38JM6": {
+   "e": "info@connectivitycenter.com",
+   "n": "THE CONNECTIVITY CENTER, INC.",
+   "u": "https://www.connectivitycenter.com/",
+   "p": "256-771-0660",
+   "d": "2026-12-25",
+   "note": "Connectivity Center, from own website (Athens AL)"
+  },
+  "06134": {
+   "e": "",
+   "n": "MAG INSTRUMENT, INC. DBA MAG INSTRUMENT INC",
+   "u": "https://maglite.com/pages/contact",
+   "p": "800-289-6241",
+   "d": "2026-12-25",
+   "note": "Maglite sales phone; web form only"
+  },
+  "0WBG2": {
+   "e": "",
+   "n": "LG ELECTRONICS USA INC",
+   "u": "https://solutions.lg.com/us/business/vertical-markets/government",
+   "p": "",
+   "d": "2026-12-25",
+   "note": "Web form only (b2bmkt.lge.com/us-contact); sells through distributors"
+  },
+  "8P309": {
+   "e": "",
+   "n": "SHARP ELECTRONICS CORP GOVERNMENT MARKETING CTR",
+   "u": "https://business.sharpusa.com/industry-solutions/government",
+   "p": "800-237-4277",
+   "d": "2026-12-25",
+   "note": "Phone is 1-800-BE-SHARP; web form only"
+  },
+  "1GWU4": {
+   "e": "",
+   "n": "R.S. HUGHES COMPANY, INC. DBA RS HUGHES CO INC DIV SUNNYVALE",
+   "u": "https://www.rshughes.com/contact/",
+   "p": "877-774-8443",
+   "d": "2026-12-25",
+   "note": "Distributor; web form only"
+  },
+  "4TUZ9": {
+   "e": "",
+   "n": "TEQUIPMENT, INC.",
+   "u": "https://api-websites-cached.sourceesb.com/tequipmentnet/linecard",
+   "p": "732-222-7077",
+   "d": "2026-12-25",
+   "note": "TEquipment.net; no readable email found"
+  },
+  "5D6S9": {
+   "e": "",
+   "n": "POMONA ELECTRONICS",
+   "u": "https://www.vehicleservicepros.com/directory/company/10095522/pomona-electronics",
+   "p": "800-490-2361",
+   "d": "2026-12-25",
+   "note": "No email shown; sells through distributors"
+  },
+  "4CSC3": {
+   "e": "",
+   "n": "TABLECRAFT PRODUCTS COMPANY INC.",
+   "u": "https://cdn11.bigcommerce.com/s-raxt2z29l9/content/pdf/TableCraft Products_BAMK35_warranty.pdf",
+   "p": "847-855-9000",
+   "d": "2026-12-25",
+   "note": "No email found; sells through restaurant supply dealers"
+  },
+  "6P246": {
+   "e": "",
+   "n": "BLAKE MFG CO",
+   "u": "",
+   "p": "",
+   "d": "2026-12-25",
+   "note": "No company website or contact found"
+  },
+  "6TJC3": {
+   "e": "",
+   "n": "VICTOR TECHNOLOGIES INTERNATIONAL LLC",
+   "u": "https://esab.com/us/nam_en/support/contact-us/",
+   "p": "800-372-2123",
+   "d": "2026-12-25",
+   "note": "Victor is now ESAB; phone is 1-800-ESAB-123, web form only"
+  },
+  "0ZJZ0": {
+   "e": "",
+   "n": "AMERICAN ENGINEERED COMPONENTS",
+   "u": "",
+   "p": "",
+   "d": "2026-12-25",
+   "note": "No company website or contact found"
+  },
+  "8V613": {
+   "e": "",
+   "n": "THE BOEING COMPANY",
+   "u": "https://boeing.com/services/Government/customer-support",
+   "p": "",
+   "d": "2026-12-25",
+   "note": "No sales email shown; web contact only"
+  },
+  "04687": {
+   "e": "michelle_dunn@baxter.com",
+   "n": "BAXTER HEALTHCARE CORP IV SYSTEMS/GOV SALES",
+   "u": "https://www.vendorportal.ecms.va.gov/NAC/Search/Details/36F79720D0141",
+   "p": "224-948-4649",
+   "d": "2026-12-25",
+   "note": "Baxter ordering contact on its VA contract; customer service 800-777-2298"
+  },
+  "00853": {
+   "e": "CustomerService-NB@knowles.com",
+   "n": "CORNELL-DUBILIER MARKETING INC",
+   "u": "https://www.knowles.com/contact-us/locations",
+   "p": "864-843-2626",
+   "d": "2026-12-25",
+   "note": "Cornell Dubilier is now Knowles; Liberty SC plant customer service"
+  }
+ },
+ "updated": "2026-12-25T10:27:23.773Z"
+}
