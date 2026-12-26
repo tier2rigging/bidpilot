@@ -1,1 +1,1 @@
-window.AW_LOAD&&AW_LOAD("8540",[["SPE3SE27PF003","","","","1R7Z2",69714.24,"2026-12-21","2026-12-21","8540011699010","TOWEL, PAPER","7018437366","","https://dibbs2.bsm.dla.mil/Downloads/Awards/21DEC26/SPE3SE27PF003.PDF",null,"",null,null]]);
+window.AW_LOAD&&AW_LOAD("8540",[["SPE3SE27PF003","","","","1R7Z2",69714.24,"2026-12-21","2026-12-21","8540011699010","TOWEL, PAPER","7018437366","","https://dibbs2.bsm.dla.mil/Downloads/Awards/21DEC26/SPE3SE27PF003.PDF",636,"BX",24.24,"2027-01-20"]]);
