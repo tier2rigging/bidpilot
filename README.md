@@ -106,6 +106,18 @@ Not exported (quote these on DIBBS directly): foreign-origin items, hazmat items
 - Pipeline RFQs flip to **Won** when an award to your CAGE matches their purchase request number. RFQs you marked **Bid** flip to **Lost** when the award for that PR goes to someone else. Open the RFQ to see who won and at what price.
 - Orders track status, due date, supplier, supplier PO and cost, ship date, tracking, invoice/WAWF, and paid date. Orders due within 10 days and not yet shipped are flagged, with a reminder to file a PAR in time.
 
+## To-do (☑ To-do)
+
+A daily list and month calendar for calls, emails, follow-ups and anything else that needs doing. It syncs like the pipeline, and everyone in the workspace shares it.
+
+- **Check off** an item when it's finished. **Follow up** is for when it isn't: note what happened ("left a voicemail"), pick a day, and the item moves there with its history.
+- Items can have a time, a phone number, a solicitation or contract number (tap it to open the RFQ), notes, and a repeat (every day, weekday, week, month or 3 months). Checking off a repeating item moves it to its next date.
+- Anything not finished shows under **Overdue** until you check it off or move it. The number on the tab is what's due today plus overdue. Finished items are kept for 120 days.
+- **Reminders:** click **Turn on reminders** once on each device (Chrome or Edge). You get a pop-up when a timed item is due, plus a list each morning at the time you pick, even with BidPilot closed, as long as the browser is running. The API checks every 5 minutes (`worker/src/reminders.js`). It needs no keys or accounts.
+- **Add to calendar app** (inside an item) downloads it for Outlook, Google or phone calendars, with an alert. Later changes in BidPilot don't update that copy.
+- A `#todo-add=` link opens a list of items to add. Nothing is added until you confirm. The value is base64url JSON: `[{t,d,tm,type,rep,ph,sol,note}]`.
+- For other parts of BidPilot: `BP_TODO.add({id,t,type,d,sol,note})` adds or updates an item, and `BP_TODO.finish(id)` checks it off.
+
 ## Tracker (Manage → 📋 Tracker)
 
 One list with a line per solicitation or contract: every RFQ in your bid pipeline plus every order, in the same columns as the old RFQ/contract tracker sheet (status, next step, delivery due, NSN, item, qty, bid, total, supplier cost, margin, supplier, supplier P/N, supplier order / PO, RFQ close, FOB, buyer, award date, notes). A won RFQ and its order share one line. Tap a line to edit it: RFQs open in their drawer, orders open the order form. Both now have a **Next step** and **Supplier part #** field, RFQs have a **DLA buyer** field, and orders have **FOB**.

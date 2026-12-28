@@ -633,7 +633,7 @@ const CFG=Object.assign({repo:'',token:'',sig:'Tier2 Rigging LLC\nCAGE: 175A8\nM
 CFG.qp=Object.assign({cage:'175A8',disc:'1',mfg:'DD',fobCity:'Manorville',fobState:'NY',fobCountry:'US'},CFG.qp||{});
 if(!Array.isArray(CFG.myfsc))CFG.myfsc=store.get('t2_myfsc',[])||[];
 let CRM=store.get('bp_crm',null)||{pipeline:store.get('t2_pipe',{}),suppliers:{},deleted:{}};
-CRM.pipeline=CRM.pipeline||{};CRM.suppliers=CRM.suppliers||{};CRM.orders=CRM.orders||{};CRM.viewed=CRM.viewed||{};CRM.views=CRM.views||{};CRM.watch=CRM.watch||{};CRM.picks=CRM.picks||{};CRM.deleted=CRM.deleted||{};
+CRM.pipeline=CRM.pipeline||{};CRM.suppliers=CRM.suppliers||{};CRM.orders=CRM.orders||{};CRM.viewed=CRM.viewed||{};CRM.views=CRM.views||{};CRM.watch=CRM.watch||{};CRM.picks=CRM.picks||{};CRM.todos=CRM.todos||{};CRM.deleted=CRM.deleted||{};
 const pickSettings=()=>({saved:CFG.settingsSaved||'',sig:CFG.sig,tpl:CFG.tpl,poBuyer:CFG.poBuyer,mtarget:CFG.mtarget,qp:{...CFG.qp},myfsc:[...(CFG.myfsc||[])],picks:CFG.picks||null,statOrder:CFG.statOrder||null,pipeSort:CFG.pipeSort||null});
 if(!CRM.settings)CRM.settings=pickSettings();
 function applySettings(){const st=CRM.settings;if(!st||!st.saved||(st.saved<=(CFG.settingsSaved||'')))return;if(st.sig!=null)CFG.sig=st.sig;if(st.poBuyer!=null)CFG.poBuyer=st.poBuyer;if(st.tpl)CFG.tpl=st.tpl;if(st.mtarget)CFG.mtarget=st.mtarget;if(st.picks)CFG.picks=st.picks;if(Array.isArray(st.statOrder))CFG.statOrder=st.statOrder;if(st.pipeSort)CFG.pipeSort=st.pipeSort;if(st.qp)CFG.qp=Object.assign({},CFG.qp,st.qp);if(Array.isArray(st.myfsc))try{const had=CFG.myfsc||[];CFG.myfsc=st.myfsc;if(typeof fscSel!=='undefined'&&(!fscSel.size||canon([...fscSel].sort())===canon([...had].sort()))){fscSel=new Set(CFG.myfsc);chips();run()}}catch{}CFG.settingsSaved=st.saved;store.set('bp_cfg',CFG)}
@@ -641,14 +641,15 @@ let pipe=CRM.pipeline;
 const nowIso=()=>new Date().toISOString();
 function canon(o){return JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v)}
 function mergeCRM(a,b){
-  const out={pipeline:{},suppliers:{},orders:{},viewed:{},views:{},watch:{},picks:{},deleted:{...(a.deleted||{})}};
+  const out={pipeline:{},suppliers:{},orders:{},viewed:{},views:{},watch:{},picks:{},todos:{},deleted:{...(a.deleted||{})}};
   for(const[k,t]of Object.entries(b.deleted||{}))if(!out.deleted[k]||t>out.deleted[k])out.deleted[k]=t;
-  for(const col of['pipeline','suppliers','orders','viewed','views','watch','picks']){
-    const A=a[col]||{},B=b[col]||{},pre={pipeline:'p:',orders:'o:',viewed:'v:',views:'w:',watch:'n:',picks:'k:'}[col]||'s:';
+  for(const col of['pipeline','suppliers','orders','viewed','views','watch','picks','todos']){
+    const A=a[col]||{},B=b[col]||{},pre={pipeline:'p:',orders:'o:',viewed:'v:',views:'w:',watch:'n:',picks:'k:',todos:'t:'}[col]||'s:';
     for(const id of new Set([...Object.keys(A),...Object.keys(B)])){
       const x=A[id],y=B[id];let w=!x?y:!y?x:((y.saved||'')>(x.saved||'')?y:x);
       if(col==='pipeline'&&x&&y&&w){const q={...(x.quotes||{})};for(const[s,v]of Object.entries(y.quotes||{}))if(!q[s]||(v.date||'')>(q[s].date||''))q[s]=v;w={...w,quotes:q}}
       if(col==='viewed'&&typeof D!=='undefined'&&D.rows&&!openSet().has(id)&&seenOld(w))continue;
+      if(col==='todos'&&w&&w.done&&Date.now()-Date.parse(w.done)>120*864e5)continue;   // finished to-dos are kept 120 days
       const del=out.deleted[pre+id];if(w&&!(del&&del>=(w.saved||'')))out[col][id]=w;
     }
   }
@@ -673,7 +674,7 @@ async function sync(){
       else if(g.status!==404)throw new Error(g.status===401?'bad token':g.status===404?'repo not found':'GitHub '+g.status);
       const merged=mergeCRM(remote,CRM);
       CRM=merged;pipe=CRM.pipeline;store.set('bp_crm',CRM);
-      if(canon(merged)===canon({pipeline:remote.pipeline||{},suppliers:remote.suppliers||{},orders:remote.orders||{},viewed:remote.viewed||{},views:remote.views||{},watch:remote.watch||{},picks:remote.picks||{},deleted:remote.deleted||{},settings:remote.settings||null}))break;
+      if(canon(merged)===canon({pipeline:remote.pipeline||{},suppliers:remote.suppliers||{},orders:remote.orders||{},viewed:remote.viewed||{},views:remote.views||{},watch:remote.watch||{},picks:remote.picks||{},todos:remote.todos||{},deleted:remote.deleted||{},settings:remote.settings||null}))break;
       const p=await gh('PUT',{message:'BidPilot CRM update',content:b64e(JSON.stringify(merged,null,1)),...(sha?{sha}:{})});
       if(p.status===409||p.status===422)continue;
       if(!p.ok)throw new Error(p.status===403||p.status===404?'token needs Contents read/write on this repo':'GitHub '+p.status);
@@ -688,7 +689,7 @@ async function sync(){
 // SERVER is null until /api/me answers; without the API (old setup, or opened as a file) BidPilot
 // keeps working the old way: this browser + optional GitHub sync.
 let SERVER=null, SRV_VER=0;
-const EMPTY_CRM=()=>({pipeline:{},suppliers:{},orders:{},viewed:{},views:{},watch:{},picks:{},deleted:{}});
+const EMPTY_CRM=()=>({pipeline:{},suppliers:{},orders:{},viewed:{},views:{},watch:{},picks:{},todos:{},deleted:{}});
 async function api(method,path,body){const r=await fetch('/api/'+path,{method,cache:'no-store',credentials:'same-origin',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});const ct=r.headers.get('content-type')||'';const j=ct.includes('json')?await r.json().catch(()=>({})):{};return{status:r.status,ok:r.ok,json:j,isApi:ct.includes('json')}}
 async function serverSync(){
   if(syncing){scheduleSync();return}
@@ -866,7 +867,7 @@ function markSeen(r,on=true){const k=vkey(r);if(on){if(CRM.viewed[k])return;CRM.
   CRM.pipeline=pipe;store.set('bp_crm',CRM);scheduleSync()}
 const seenOld=v=>!v||!v.saved||Date.now()-Date.parse(v.saved)>30*864e5; // marks on lines not in today's list are kept 30 days (past-due lines load later)
 function pruneSeen(){const open=new Set(D.rows.map(vkey));for(const k of Object.keys(CRM.viewed))if(!open.has(k)&&seenOld(CRM.viewed[k]))delete CRM.viewed[k]}
-function refreshViews(){refreshWatch();if(typeof renderPicks==='function'&&!$('#picksView').classList.contains('hidden'))renderPicks();renderViews();pipeCount();renderTable();ordBadge();if(!$('#pipeView').classList.contains('hidden')){renderPipe();renderSup();renderOrd();if(!$('#trkPane').classList.contains('hidden'))renderTrk()}}
+function refreshViews(){refreshWatch();if(window.BP_TODO)BP_TODO.refresh();if(typeof renderPicks==='function'&&!$('#picksView').classList.contains('hidden'))renderPicks();renderViews();pipeCount();renderTable();ordBadge();if(!$('#pipeView').classList.contains('hidden')){renderPipe();renderSup();renderOrd();if(!$('#trkPane').classList.contains('hidden'))renderTrk()}}
 
 let fscSel=new Set(store.get('t2_fscSel',[]).length?store.get('t2_fscSel',[]):(CFG.myfsc||[])), sortK=8, sortDir=1, page=0, PER=100, filtered=[];
 
@@ -2743,8 +2744,9 @@ if(location.hash==='#picks')setTimeout(()=>$('#tabPicks').click(),0);
 
 try{if(window.BP_BIDS)BP_BIDS.install()}catch(e){console.error('bids install',e)}
 pruneSeen(); sugRefresh(); renderViews(); chips(); pipeCount(); run(); syncBadge('Local only'); ordBadge(); try{pkCompute()}catch{}
-initServer().then(m=>{if(m==='blocked')return;if(m){pruneSeen();refreshViews();return sync().then(autoOutcomes).then(watchStartup)}return (CFG.repo&&CFG.token?sync():Promise.resolve()).then(autoOutcomes).then(watchStartup)});
+window.BP_READY=initServer().then(m=>{if(m==='blocked')return;if(m){pruneSeen();refreshViews();return sync().then(autoOutcomes).then(watchStartup)}return (CFG.repo&&CFG.token?sync():Promise.resolve()).then(autoOutcomes).then(watchStartup)});
 </script>
+<script src="todo.js?v=20261228a"></script>
 <script src="sam-view.js?v=20261209a"></script>
 </body>
 </html>
