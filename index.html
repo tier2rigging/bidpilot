@@ -460,7 +460,8 @@ tbody tr:hover td{background:var(--hov)!important}
 <script src="data/reqcodes.js"></script>
 <script src="rfqreader.js"></script>
 <script src="picks-core.js?v=20261211b"></script>
-<script src="bids.js?v=20261211a"></script>
+<script src="bids.js?v=20261228a"></script>
+<script src="emails.js?v=20261228a"></script>
 <script>
 const D = window.RFQ_DATA || {rows:[]}, FSC = window.FSC_NAMES || {}, AS_SUM=(window.AWARD_SUMMARY||{}).n||{};
 const AWC={}; window.AW_LOAD=(f,rows)=>{AWC[f]=rows};
@@ -647,7 +648,7 @@ function mergeCRM(a,b){
     const A=a[col]||{},B=b[col]||{},pre={pipeline:'p:',orders:'o:',viewed:'v:',views:'w:',watch:'n:',picks:'k:'}[col]||'s:';
     for(const id of new Set([...Object.keys(A),...Object.keys(B)])){
       const x=A[id],y=B[id];let w=!x?y:!y?x:((y.saved||'')>(x.saved||'')?y:x);
-      if(col==='pipeline'&&x&&y&&w){const q={...(x.quotes||{})};for(const[s,v]of Object.entries(y.quotes||{}))if(!q[s]||(v.date||'')>(q[s].date||''))q[s]=v;w={...w,quotes:q}}
+      if(col==='pipeline'&&x&&y&&w){const q={...(x.quotes||{})};for(const[s,v]of Object.entries(y.quotes||{}))if(!q[s]||(v.date||'')>(q[s].date||''))q[s]=v;w={...w,quotes:q};if(x.emails||y.emails)w.emails=BP_EMAIL.merge(x.emails,y.emails)}
       if(col==='viewed'&&typeof D!=='undefined'&&D.rows&&!openSet().has(id)&&seenOld(w))continue;
       const del=out.deleted[pre+id];if(w&&!(del&&del>=(w.saved||'')))out[col][id]=w;
     }
@@ -2742,6 +2743,7 @@ $('#tabPicks').onclick=()=>{$('#picksView').classList.remove('hidden');$('#findV
 if(location.hash==='#picks')setTimeout(()=>$('#tabPicks').click(),0);
 
 try{if(window.BP_BIDS)BP_BIDS.install()}catch(e){console.error('bids install',e)}
+try{BP_EMAIL.install()}catch(e){console.error('emails install',e)}
 pruneSeen(); sugRefresh(); renderViews(); chips(); pipeCount(); run(); syncBadge('Local only'); ordBadge(); try{pkCompute()}catch{}
 initServer().then(m=>{if(m==='blocked')return;if(m){pruneSeen();refreshViews();return sync().then(autoOutcomes).then(watchStartup)}return (CFG.repo&&CFG.token?sync():Promise.resolve()).then(autoOutcomes).then(watchStartup)});
 </script>

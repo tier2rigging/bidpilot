@@ -90,6 +90,15 @@ When the token expires, the badge shows **Sync error**. Generate a new token and
 
 In an RFQ's drawer, under **Suppliers & quotes**: add approved-source CAGEs as suppliers (with their email), then click **Draft RFQ email**. It opens a pre-filled draft in your email app (Thunderbird). Choose purchasing@ in the From box before you send. To quote several RFQs at once, tick them in **Manage → Bid pipeline** and click **Draft RFQ emails for selected**. That makes one email per supplier. Log each reply's price, lead time, and origin with **Save quote**, then click **Use** to copy it into the bid calculator.
 
+## Email log on each RFQ
+
+Each RFQ's drawer has a **📧 Emails** list: who, when, sent or received, and when to follow up. Quote requests and follow-ups drafted from BidPilot appear there on their own. "Drafted" means BidPilot opened the draft; it can't see whether you pressed Send.
+
+- **Add anything else** with **+ Add email**: paste the email, choose a saved `.eml` file, or type it in. In Thunderbird, save an email with **File → Save As → File**. You can also drop `.eml` files on the list.
+- **Several at once:** **Manage → 📧 Emails** takes many `.eml` files and finds the RFQ for each by solicitation number, NSN, part number, or an address you already emailed. You confirm before anything is saved.
+- **Follow-ups:** a sent email gets a follow-up date 3 days out (moved off weekends), which you can change or clear. A newer email to or from the same person closes it. Due ones are counted on the Emails button and flagged in the pipeline, and they go on the To-do list when that is installed. A logged supplier reply also stops the "hasn't answered" reminder for that RFQ.
+- BidPilot doesn't connect to your mailbox. Files are read in your browser, and only the details plus the first 1,500 characters of text are saved with the RFQ. Attachments are not kept.
+
 ## DIBBS batch quote export
 
 1. In **⚙ Settings → DIBBS batch quote: company answers**, set each answer once: business type, affirmative action, previous contracts, ADR, packaging, hazmat, material, dealer/manufacturer, and your quality system. These are your certifications. BidPilot never picks them for you.
