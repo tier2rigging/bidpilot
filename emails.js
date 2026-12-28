@@ -83,12 +83,20 @@ function addZoho(k,m){
   const old=live(k).filter(x=>x.fu&&fuOpen(x)&&sameParty(x,e)&&before(x));
   if(e.dir==='out'&&old.length)e.fu=[inDays(3,e.date),...old.map(fuDue)].sort().pop();   // you wrote again: the follow-up moves along
   E[id]=e;old.forEach(closeFu);if(e.fu)todoAdd(k,e);return true}
+// A mail app can save its own copy in Sent next to Zoho's, so one email arrives as two messages. Keep one line:
+// same person, subject and text, within 5 minutes. The one with an open follow-up stays, else the first.
+function fold(k){
+  const L=live(k).filter(e=>e.ts&&(e.z||/^z\d/.test(e.id))).sort((a,b)=>a.ts-b.ts),same=(a,b)=>a.dir===b.dir&&b.ts-a.ts<5*60e3&&sameParty(a,b)&&subj(a.subject)===subj(b.subject)&&(plain(a.note)===plain(b.note)||a.app||b.app),drop=new Set();
+  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length&&!drop.has(L[i]);j++)if(!drop.has(L[j])&&same(L[i],L[j]))drop.add(fuOpen(L[j])&&!fuOpen(L[i])?L[i]:L[j]);
+  for(const e of drop){todoFinish(e);pipe[k].emails[e.id]={id:e.id,del:true,saved:nowIso(),...(e.z?{z:e.z}:{})}}
+  return drop.size>0}
 let ZO=null,zoT=0;
 async function pullZoho(force){
   if(!SERVER||(!force&&Date.now()-zoT<60e3))return;zoT=Date.now();
   let g;try{g=await api('GET','zoho')}catch{return}
   if(!g.ok)return;const was=ZO&&ZO.send;ZO=g.json;if(CUR_KEY&&pipe[CUR_KEY]&&was!==ZO.send&&(ZO.send||was!=null))drawer(pipe[CUR_KEY].row);const hit=new Set();
   for(const m of ZO.items||[])if(m.kind==='match')for(const k of m.keys)if(addZoho(k,m))hit.add(k);
+  for(const k of Object.keys(pipe))if(pipe[k]&&pipe[k].emails&&fold(k))hit.add(k);
   if(hit.size){crmSave();if(CUR_KEY&&hit.has(CUR_KEY))drawer(pipe[CUR_KEY].row);if(!$('#pipeView').classList.contains('hidden')&&!$('#pipePane').classList.contains('hidden'))G.renderPipe()}
   badge()}
 const picks=()=>((ZO&&ZO.items)||[]).filter(m=>m.kind==='pick');
@@ -205,6 +213,12 @@ const reMail=(e,r)=>`mailto:${encodeURIComponent(e.addr)}?subject=${encodeURICom
 function rowHtml(k,e){const r=pipe[k].row,o=fuOpen(e);
   return `<div class="emRow" data-k="${esc(k)}" data-id="${esc(e.id||'')}"><div class="emTop"><div class="emWho">${arrow(e)} <b>${esc(e.who||e.addr||'Unknown')}</b> <span class="small">${mon(e.date)}${e.who&&e.addr?' · '+esc(e.addr):''}</span></div><div class="emAct">${e.auto?'':`${G.BP_MAILER?BP_MAILER.rowButtons(e):''}${o&&e.addr?`<a class="btn emFu" href="${esc(reMail(e,r))}">✉ Follow up</a>`:''}${o?'<button class="btn emDone">Done</button>':''}<button class="btn emEd">Edit</button>`}</div></div>
   <div class="emSub">${esc(e.subject||'(no subject)')} ${fuTag(e)}</div>${e.note?`<details><summary class="small">${esc(e.note.replace(/\s+/g,' ').slice(0,110))}${e.note.length>110?'…':''}</summary><div class="emNote">${esc(e.note)}</div></details>`:''}</div>`}
+// The same email as one short line; a click opens the rest. `head` is the RFQ or the subject.
+function shortHtml(k,e,head,sub){
+  const full=rowHtml(k,e).replace(/<details>.*<\/details>/s,e.note?`<div class="emNote">${esc(e.note)}</div>`:''),t=e.ts?new Date(e.ts).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}):'';
+  if(e.auto)return `<div class="emShort emAuto">${head}<div>${full.match(/<div class="emWho">(.*?)<\/div>/s)[1]}</div></div>`;
+  return `<details class="emShort"><summary>${head}<div>${arrow(e)} <b>${esc(e.who||e.addr||'Unknown')}</b> <span class="small">${mon(e.date)}${e.who&&e.addr?' · '+esc(e.addr):''}</span> ${fuTag(e)}</div></summary>
+  ${full.replace(/<div class="emWho">.*?<\/div>/s,`<div class="emWho small">${esc([mon(e.date),t].filter(Boolean).join(', '))}</div>`).replace(/<div class="emSub">.*?<\/div>/s,sub?`<div class="emSub">${esc(e.subject||'(no subject)')}</div>`:'')}</details>`}
 function wireRows(el,again){
   el.querySelectorAll('.emRow').forEach(row=>{const k=row.dataset.k,id=row.dataset.id,e=id&&((pipe[k]||{}).emails||{})[id];if(!e)return;
     const f=row.querySelector('.emFu'),d=row.querySelector('.emDone'),x=row.querySelector('.emEd');
@@ -260,19 +274,35 @@ function form(r,e0,after){
   if($('#emX'))$('#emX').onclick=()=>{remove(key(r),e.id);toast('Email removed from the log.');refresh(r);back()}}
 
 // All RFQs: follow-ups, recent emails, and adding several saved emails at once.
+let PICK='',QRY='',MORE=false;   // the Emails window: chosen RFQ, search text, whole list
+function openAll(){PICK=QRY='';MORE=false;overview()}
 function overview(){
-  const F=followUps(),A=Object.keys(pipe).filter(k=>pipe[k]&&pipe[k].row).flatMap(k=>timeline(k).map(e=>({k,e}))).sort((a,b)=>(b.e.date||'').localeCompare(a.e.date||''));
-  const line=x=>`<div class="emGrp"><a href="#" class="emOpen" data-k="${esc(x.k)}">${esc(pipe[x.k].row[0])} · ${esc(pipe[x.k].row[4])}</a>${rowHtml(x.k,x.e)}</div>`;
+  if(PICK&&!(pipe[PICK]&&pipe[PICK].row))PICK='';
+  const ks=Object.keys(pipe).filter(k=>pipe[k]&&pipe[k].row),name=k=>`${pipe[k].row[0]} · ${pipe[k].row[4]}`,n=new Map();
+  const all=ks.flatMap(k=>timeline(k).map(e=>({k,e}))).sort((a,b)=>(b.e.date||'').localeCompare(a.e.date||'')||(b.e.ts||0)-(a.e.ts||0));for(const x of all)n.set(x.k,(n.get(x.k)||0)+1);
+  ks.sort((a,b)=>name(a).localeCompare(name(b)));const rest=ks.filter(k=>!n.get(k)),opt=k=>`<option value="${esc(k)}"${k===PICK?' selected':''}>${esc(name(k))}${n.get(k)?` (${n.get(k)})`:''}</option>`;
+  // Every word has to be in the email or its RFQ. Numbers also match without their dashes.
+  const flat=t=>t.replace(/[-\s]/g,''),hay=new Map(),text=x=>{let h=hay.get(x);if(!h){const p=pipe[x.k],w=p.won||{},t=[x.e.who,x.e.addr,x.e.subject,x.e.note,mon(x.e.date),x.e.date,p.row[0],p.row[1],p.row[4],w.contract,w.order].filter(Boolean).join('\n').toLowerCase();hay.set(x,h=t+'\n'+t.split('\n').map(flat).join('\n'))}return h};
+  const found=x=>QRY.toLowerCase().split(/\s+/).filter(Boolean).every(w=>text(x).includes(w)||(/\d/.test(w)&&flat(w).length>4&&text(x).includes(flat(w))));
+  const line=x=>`<div class="emGrp"><a href="#" class="emOpen" data-k="${esc(x.k)}">${esc(name(x.k))}</a>${rowHtml(x.k,x.e)}</div>`;
+  const short=x=>shortHtml(x.k,x.e,`<div class="emHead">${PICK?esc(x.e.subject||'(no subject)'):`<a href="#" class="emOpen" data-k="${esc(x.k)}">${esc(name(x.k))}</a>${QRY?`<div class="emFound">${esc(x.e.subject||'(no subject)')}</div>`:''}`}</div>`,!PICK&&!QRY);
   modal(`<div class="bar"><strong>📧 Emails</strong><button class="btn" id="mX">✕</button></div>
-  <label class="emDrop" for="emFiles"><b>Add saved emails (.eml)</b><span>Drop them here or click to choose. BidPilot finds the RFQ for each one.</span><input type="file" id="emFiles" accept=".eml,message/rfc822" multiple></label>
-  ${zohoHtml()}${pickHtml()}
-  <h3 class="bbH">Follow-ups (${F.length})</h3>${F.map(line).join('')||'<div class="small">No follow-ups set.</div>'}
-  <h3 class="bbH">Recent emails (${A.length})</h3>${A.slice(0,40).map(line).join('')||'<div class="small">No emails logged yet.</div>'}`);
-  const box=$('#modalBox');box.classList.add('wide');$('#mX').onclick=closeModal;
+  <div class="emFind"><input id="emQ" type="search" placeholder="Search name, subject, text or number" aria-label="Search emails" value="${esc(QRY)}"><select id="emRfq" aria-label="Show emails for one RFQ"><option value="">All RFQs (${all.length})</option><optgroup label="With emails">${ks.filter(k=>n.get(k)).map(opt).join('')}</optgroup>${rest.length?`<optgroup label="No emails yet">${rest.map(opt).join('')}</optgroup>`:''}</select></div>
+  <div id="emRest"><label class="emDrop" for="emFiles"><b>Add saved emails (.eml)</b><span>Drop them here or click to choose. BidPilot finds the RFQ for each one.</span><input type="file" id="emFiles" accept=".eml,message/rfc822" multiple></label>
+  ${zohoHtml()}${pickHtml()}</div><div id="emList"></div>`);
+  const box=$('#modalBox'),list=$('#emList'),again=()=>{refresh(CUR_KEY&&pipe[CUR_KEY]&&pipe[CUR_KEY].row);overview()};box.classList.add('wide');$('#mX').onclick=closeModal;
+  function draw(){
+    QRY=$('#emQ').value.trim();PICK=$('#emRfq').value;const on=!!(QRY||PICK),A=all.filter(x=>(!PICK||x.k===PICK)&&found(x)),F=QRY?[]:followUps().filter(x=>!PICK||x.k===PICK),max=MORE?A.length:40;
+    $('#emRest').classList.toggle('hidden',on);   // while looking for an email, only the results
+    list.innerHTML=`${PICK?`<div style="margin-top:8px"><button class="btn emOpen" data-k="${esc(PICK)}">Open this RFQ</button></div>`:''}
+    ${QRY||(PICK&&!F.length)?'':`<h3 class="bbH">Follow-ups (${F.length})</h3>${F.map(line).join('')||'<div class="small">No follow-ups set.</div>'}`}
+    <h3 class="bbH">${QRY?'Found':PICK?'Emails':'Recent emails'} (${A.length})</h3>${A.slice(0,max).map(short).join('')||`<div class="small">${QRY?'No emails found. This searches the emails saved on your RFQs, up to the first 800 characters of each.':'No emails logged yet.'}</div>`}${A.length>max?`<button class="btn" id="emMore" style="margin-top:8px">Show all ${A.length}</button>`:''}`;
+    if($('#emMore'))$('#emMore').onclick=()=>{MORE=true;draw()};
+    list.querySelectorAll('.emOpen').forEach(a=>a.onclick=ev=>{ev.preventDefault();closeModal();openDrawer(pipe[a.dataset.k].row)});
+    wireRows(list,again)}
+  $('#emQ').oninput=()=>{MORE=false;draw()};$('#emRfq').onchange=()=>{MORE=false;draw()};draw();
   wireZoho(box);
-  $('#emFiles').onchange=ev=>importFiles([...ev.target.files]);
-  box.querySelectorAll('.emOpen').forEach(a=>a.onclick=ev=>{ev.preventDefault();closeModal();openDrawer(pipe[a.dataset.k].row)});
-  wireRows(box,()=>{refresh(CUR_KEY&&pipe[CUR_KEY]&&pipe[CUR_KEY].row);overview()})}
+  $('#emFiles').onchange=ev=>importFiles([...ev.target.files])}
 async function importFiles(files,r0){
   const L=[];for(const f of files.slice(0,50)){let g;try{g=await readFile(f)}catch{g={err:'Couldn\'t read this file.'}}
     if(g.e){g.m=match(g.e);if(r0&&!g.m.some(x=>key(x.r)===key(r0)))g.m.unshift({r:r0,why:'the RFQ you have open',rank:0,on:!g.m.some(x=>x.on&&x.rank<3)});
@@ -309,6 +339,7 @@ function install(){
 .emPk{display:flex;gap:6px;margin-top:6px}.emPk select{flex:1;min-width:0}
 .emHint{border-top:1px solid var(--line);padding-top:6px}.emGrp{border-top:1px solid var(--line);padding-top:8px}.emGrp .emRow{border-top:0;padding-top:3px}.emGrp .emOpen{font-weight:700;font-size:13px}
 label.emDrop,label.emPick{letter-spacing:normal}#emBox .bar h3{border:0;padding:0}label.emDrop{display:block;border:1px dashed var(--mute);border-radius:10px;padding:14px;text-align:center;text-transform:none;font-size:13px;font-weight:400;cursor:pointer}.emDrop b,.emDrop span{display:block}.emDrop input{width:auto;margin-top:8px;max-width:100%}
+.emShort{border-top:1px solid var(--line);padding:8px 0;font-size:13px}.emShort>summary{cursor:pointer;list-style:none;overflow-wrap:anywhere}.emShort>summary::-webkit-details-marker{display:none}.emShort>summary:hover{background:rgba(29,53,87,.04)}.emHead{font-weight:700;margin-bottom:4px}.emFound{font-weight:400;margin-top:2px}.emFind{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.emFind #emQ{flex:1 1 280px;min-width:0}.emFind select{flex:1 1 220px;min-width:0;width:auto}#emRest .emDrop{margin-top:10px}.emShort .emRow{border-top:0;padding:6px 0 0}
 .emOver{outline:2px dashed var(--acc);outline-offset:4px;border-radius:8px}
 label.emPick{display:flex;gap:8px;align-items:flex-start;text-transform:none;font-size:13px;font-weight:400;color:var(--ink);margin:6px 0}.emPick input{width:auto;margin-top:2px}
 @media (max-width:760px){.emAct{width:100%}.emAct .btn{flex:1;text-align:center;padding:7px}}`;document.head.appendChild(css);
@@ -317,7 +348,7 @@ label.emPick{display:flex;gap:8px;align-items:flex-start;text-transform:none;fon
   wrap('renderQuotes',r=>{if(CUR_KEY===key(r))drawer(r)});
   wrap('renderPipe',pipeFlags);
   wrap('refreshViews',()=>{badge();backfill()});
-  const tabs=document.querySelector('#pipeView .subtabs');if(tabs&&!document.getElementById('emTab')){tabs.insertAdjacentHTML('beforeend',' <button class="btn" id="emTab">📧 Emails <span id="emBadge"></span></button>');$('#emTab').onclick=overview}
+  const tabs=document.querySelector('#pipeView .subtabs');if(tabs&&!document.getElementById('emTab')){tabs.insertAdjacentHTML('beforeend',' <button class="btn" id="emTab">📧 Emails <span id="emBadge"></span></button>');$('#emTab').onclick=openAll}
   // Dropping saved emails on the drawer's list or the Emails window.
   const zone=t=>t.closest&&(t.closest('#emBox')||t.closest('.emDrop')),clear=()=>document.querySelectorAll('.emOver').forEach(x=>x.classList.remove('emOver'));
   document.addEventListener('dragover',e=>{const z=zone(e.target);clear();if(z){e.preventDefault();z.classList.add('emOver')}});
