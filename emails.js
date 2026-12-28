@@ -75,10 +75,10 @@ const subj=s=>plain(s).replace(/^((re|fw|fwd)\s*:\s*)+/,'');
 function addZoho(k,m){
   const p=pipe[k];if(!p)return false;const id='z'+m.id,E=p.emails=p.emails||{};
   if(E[id]||Object.values(E).some(x=>x.z===m.id))return false;
-  const e={id,dir:m.dir,date:m.date,ts:m.ts,...(m.th?{th:m.th}:{}),who:m.who,addr:m.addr,subject:m.subject,note:m.note||'',fu:'',saved:nowIso()};
+  const e={id,dir:m.dir,date:m.date,ts:m.ts,...(m.th?{th:m.th}:{}),...(m.att!=null?{att:m.att?1:0}:{}),who:m.who,addr:m.addr,subject:m.subject,note:m.note||'',fu:'',saved:nowIso()};
   // Already logged by hand, or as a draft that has now been sent: keep that entry.
   const dup=live(k).find(x=>!x.ts&&!x.z&&x.dir===e.dir&&sameParty(x,e)&&subj(x.subject)===subj(e.subject)&&(x.app?Math.abs(gap(x.date,e.date))<=1:x.draft?gap(x.date,e.date)>=0&&gap(x.date,e.date)<=3:x.date===e.date));
-  if(dup){dup.z=m.id;if(m.th)dup.th=m.th;dup.ts=m.ts;dup.date=e.date;dup.note=dup.note||e.note;delete dup.draft;dup.saved=nowIso();return true}
+  if(dup){dup.z=m.id;if(m.th)dup.th=m.th;dup.ts=m.ts;if(m.att!=null)dup.att=m.att?1:0;dup.date=e.date;dup.note=dup.note||e.note;delete dup.draft;dup.saved=nowIso();return true}
   const before=x=>x.date<e.date||(x.date===e.date&&(x.ts||Date.parse(x.saved))<e.ts);
   const old=live(k).filter(x=>x.fu&&fuOpen(x)&&sameParty(x,e)&&before(x));
   if(e.dir==='out'&&old.length)e.fu=[inDays(3,e.date),...old.map(fuDue)].sort().pop();   // you wrote again: the follow-up moves along
@@ -98,6 +98,7 @@ async function pullZoho(force){
   for(const m of ZO.items||[])if(m.kind==='match')for(const k of m.keys)if(addZoho(k,m))hit.add(k);
   for(const k of Object.keys(pipe))if(pipe[k]&&pipe[k].emails&&fold(k))hit.add(k);
   if(hit.size){crmSave();if(CUR_KEY&&hit.has(CUR_KEY)){const r=pipe[CUR_KEY].row,b=document.getElementById('fqBox');drawer(r);if(G.BP_QUOTES&&!(b&&b.contains(document.activeElement)))BP_QUOTES.drawer(r)}if(!$('#pipeView').classList.contains('hidden')&&!$('#pipePane').classList.contains('hidden'))G.renderPipe()}
+  if(G.BP_QUOTES)BP_QUOTES.readFiles();
   badge()}
 const picks=()=>((ZO&&ZO.items)||[]).filter(m=>m.kind==='pick');
 function zohoHtml(){
@@ -170,12 +171,16 @@ function finish(from,to,subject,date,text,id){
 // .eml source (byte string) -> email
 function parseEml(raw){raw=raw.replace(/^From [^\n]*\n/,'');const p=split(raw),h=p.h;if(!h.from&&!h.subject&&!h.date)return null;
   const b=bodyText(p);return finish(h.from,h.to,h.subject,whenOf(h.date),b.text&&b.text.trim()?b.text:b.html||'',hash(h['message-id']||[h.from,h.date,h.subject].join('|')))}
+// An attachment's name, also when it's in the long "filename*=" form. No folders.
+function fileName(cd,n){const m=/filename\*\s*=\s*([\w-]*)'[^']*'([^;\s]+)/i.exec(cd);let s=n||'';if(m)try{s=/utf-?8/i.test(m[1]||'utf-8')?decodeURIComponent(m[2]):s||unescape(m[2])}catch{/* keep the plain name */}
+  return words(s).replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').slice(0,120)}
 // The whole message, for reading and replying.
 function parseFull(raw){const p=split(raw.replace(/^From [^\n]*\n/,'')),h=p.h,b=bodyText(p),files=[];
   (function walk(x,d){const ct=x.h['content-type']||'',bd=(/boundary\s*=\s*(?:"([^"]*)"|([^;\s]+))/i.exec(ct)||[]).slice(1).find(Boolean);
     if(/^multipart\//i.test(ct)&&bd&&d<8){for(const y of ('\n'+x.body).split('\n--'+bd).slice(1)){if(y.startsWith('--'))break;walk(split(y.replace(/^[^\n]*\n/,'')),d+1)}return}
     const cd=x.h['content-disposition']||'',n=(/filename\s*=\s*(?:"([^"]*)"|([^;\s]+))/i.exec(cd)||/name\s*=\s*(?:"([^"]*)"|([^;\s]+))/i.exec(ct)||[]).slice(1).find(Boolean);
-    if(/attachment/i.test(cd)||(n&&!/^text\//i.test(ct)&&!/inline/i.test(cd)))files.push(words(n||'attachment'))})(p,0);
+    if(/attachment/i.test(cd)||(n&&!/^text\//i.test(ct)&&!/inline/i.test(cd))||/^application\/pdf/i.test(ct))files.push({name:fileName(cd,n)||'attachment',type:ct.split(';')[0].trim().toLowerCase(),
+      bytes(){const enc=plain(x.h['content-transfer-encoding']);return bytes(enc==='base64'?un64(x.body):enc==='quoted-printable'?unQP(x.body):x.body)}})})(p,0);
   const f=x=>words(h[x]||'');return{from:f('from'),to:f('to'),cc:f('cc'),replyTo:f('reply-to'),subject:f('subject'),date:h.date||'',text:tidy(b.text&&b.text.trim()?b.text:b.html||''),files}}
 // Text copied out of a mail app: "From: / Sent: / To: / Subject:" lines when they were copied too.
 function parsePaste(s){s=String(s||'').trim();if(!s)return null;
@@ -210,14 +215,15 @@ function match(e){
 const arrow=e=>e.dir==='in'?'<span class="tag t-ok">↙ Received</span>':`<span class="tag t-acc">↗ ${e.auto||e.draft?'Drafted':'Sent'}</span>`;
 function fuTag(e){if(!e.fu)return '';if(!fuOpen(e))return '<span class="small">follow-up done ✓</span>';const d=fuDue(e),n=daysLeft(d);return `<span class="tag ${n<=0?'t-warn':''}">${n<0?'Follow-up overdue since':n===0?'Follow up today,':'Follow up'} ${mon(d)}</span>`}
 const reMail=(e,r)=>`mailto:${encodeURIComponent(e.addr)}?subject=${encodeURIComponent(/^re:/i.test(e.subject||'')?e.subject:'Re: '+(e.subject||r[4]))}&body=${encodeURIComponent(`Hello,\n\nFollowing up on my email from ${mon(e.date)}. Do you have an update?\n\nThank you,\n${sig()}`)}`;
+const clip=e=>e.att?' <span title="Has an attachment. Click Open to see it.">📎</span>':'';
 function rowHtml(k,e){const r=pipe[k].row,o=fuOpen(e);
-  return `<div class="emRow" data-k="${esc(k)}" data-id="${esc(e.id||'')}"><div class="emTop"><div class="emWho">${arrow(e)} <b>${esc(e.who||e.addr||'Unknown')}</b> <span class="small">${mon(e.date)}${e.who&&e.addr?' · '+esc(e.addr):''}</span></div><div class="emAct">${e.auto?'':`${G.BP_MAILER?BP_MAILER.rowButtons(e):''}${o&&e.addr?`<a class="btn emFu" href="${esc(reMail(e,r))}">✉ Follow up</a>`:''}${o?'<button class="btn emDone">Done</button>':''}<button class="btn emEd">Edit</button>`}</div></div>
+  return `<div class="emRow" data-k="${esc(k)}" data-id="${esc(e.id||'')}"><div class="emTop"><div class="emWho">${arrow(e)} <b>${esc(e.who||e.addr||'Unknown')}</b> <span class="small">${mon(e.date)}${e.who&&e.addr?' · '+esc(e.addr):''}${clip(e)}</span></div><div class="emAct">${e.auto?'':`${G.BP_MAILER?BP_MAILER.rowButtons(e):''}${o&&e.addr?`<a class="btn emFu" href="${esc(reMail(e,r))}">✉ Follow up</a>`:''}${o?'<button class="btn emDone">Done</button>':''}<button class="btn emEd">Edit</button>`}</div></div>
   <div class="emSub">${esc(e.subject||'(no subject)')} ${fuTag(e)}</div>${e.note?`<details><summary class="small">${esc(e.note.replace(/\s+/g,' ').slice(0,110))}${e.note.length>110?'…':''}</summary><div class="emNote">${esc(e.note)}</div></details>`:''}</div>`}
 // The same email as one short line; a click opens the rest. `head` is the RFQ or the subject.
 function shortHtml(k,e,head,sub){
   const full=rowHtml(k,e).replace(/<details>.*<\/details>/s,e.note?`<div class="emNote">${esc(e.note)}</div>`:''),t=e.ts?new Date(e.ts).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}):'';
   if(e.auto)return `<div class="emShort emAuto">${head}<div>${full.match(/<div class="emWho">(.*?)<\/div>/s)[1]}</div></div>`;
-  return `<details class="emShort"><summary>${head}<div>${arrow(e)} <b>${esc(e.who||e.addr||'Unknown')}</b> <span class="small">${mon(e.date)}${e.who&&e.addr?' · '+esc(e.addr):''}</span> ${fuTag(e)}</div></summary>
+  return `<details class="emShort"><summary>${head}<div>${arrow(e)} <b>${esc(e.who||e.addr||'Unknown')}</b> <span class="small">${mon(e.date)}${e.who&&e.addr?' · '+esc(e.addr):''}${clip(e)}</span> ${fuTag(e)}</div></summary>
   ${full.replace(/<div class="emWho">.*?<\/div>/s,`<div class="emWho small">${esc([mon(e.date),t].filter(Boolean).join(', '))}</div>`).replace(/<div class="emSub">.*?<\/div>/s,sub?`<div class="emSub">${esc(e.subject||'(no subject)')}</div>`:'')}</details>`}
 function wireRows(el,again){
   el.querySelectorAll('.emRow').forEach(row=>{const k=row.dataset.k,id=row.dataset.id,e=id&&((pipe[k]||{}).emails||{})[id];if(!e)return;

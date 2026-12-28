@@ -33,12 +33,12 @@ function readQuote(text,o){
   const out={options:[],qty:0,lead:null,origin:'',notes:[],warn:[]};let m;
 
   // ---- money, each with the words around it on the same line
-  const M=[],re=/(?:US ?)?\$ ?(\d[\d,]*(?:\.\d+)?|\.\d+)(k\b)?|(?<![\d.,$/-])(\d[\d,]*\.\d{2,4})(?= ?(?:usd\b|dollars\b|\/|each\b|ea\b|per\b))/gi;
+  const M=[],re=o.pdf?/(?:US ?)?\$ ?(\d[\d,]*(?:\.\d+)?|\.\d+)(k\b)?|(?<![\w.,$/-])(\d[\d,]*\.\d{2,4})(?![\w%/-]|\.\d)/gi:/(?:US ?)?\$ ?(\d[\d,]*(?:\.\d+)?|\.\d+)(k\b)?|(?<![\d.,$/-])(\d[\d,]*\.\d{2,4})(?= ?(?:usd\b|dollars\b|\/|each\b|ea\b|per\b))/gi;
   while(m=re.exec(T)){
     const v=num(m[1]||m[3])*(m[2]?1000:1);if(!(v>0))continue;
     const s=m.index,e=re.lastIndex,ls=T.lastIndexOf('\n',s-1)+1,le=T.indexOf('\n',e)<0?T.length:T.indexOf('\n',e);
     // only up to the neighbouring price
-    const b=T.slice(Math.max(ls,s-60),s).replace(/^[\s\S]*\$ ?[\d,.]+/,'').toLowerCase(),a=T.slice(e,Math.min(le,e+50)).replace(/\$[\s\S]*$/,'').toLowerCase();
+    const b=T.slice(Math.max(ls,s-60),s).replace(o.pdf?/^[\s\S]*(?:\$ ?[\d,.]+|\d\.\d{2,4}(?!\d))/:/^[\s\S]*\$ ?[\d,.]+/,'').toLowerCase(),a=T.slice(e,Math.min(le,e+50)).replace(/\$[\s\S]*$/,'').toLowerCase();
     // a heading alone on the line before, as in a pasted table
     const above=!b.trim()&&!a.trim()?T.slice(0,ls).trimEnd().split('\n').pop().toLowerCase().slice(0,40):'',B=/\d/.test(above)?b:above+' '+b;
     let kind='plain',per='';
@@ -62,9 +62,9 @@ function readQuote(text,o){
   const add=x=>{const d=opt.find(y=>y.unit===x.unit&&(x.unit!=null||y.total===x.total));if(d){d.total=d.total||x.total;return d}opt.push(x);return x};
   // A price and what it comes to for a whole number of pieces, as in a table row.
   const pairs=(U,V)=>{for(const u of U)for(const t of V){if(u===t||used.has(t)||used.has(u)&&u.kind!=='each'||u.per)continue;const k=Math.round(t.v/u.v);
-    if(k>1&&near(u.v*k,t.v)&&(k===need||qs.includes(k)||new RegExp('(^|[^\\d.,$])'+k+'(?![\\d.,]*\\d)').test(plain))){add({unit:u.v,total:t.v,qty:k});used.add(t);used.add(u)}}};
+    if(k>1&&near(u.v*k,t.v)&&(k===need||o.pdf&&M.some(x=>x.v===k)||qs.includes(k)||new RegExp('(^|[^\\d.,$])'+k+'(?![\\d.,]*\\d)').test(plain))){add({unit:u.v,total:t.v,qty:k,s:u.s});used.add(t);used.add(u)}}};
   pairs(each,[...tot,...pl]);pairs(pl,[...tot,...pl]);
-  for(const u of each)if(!used.has(u)){const x=add({unit:u.v,total:null,qty:out.qty});if(u.per){const w=u.per,same=UI[w]&&UI[w]===String(o.ui||'').toUpperCase();if(!same){x.per=w;x.warn=`This price is per ${w}, and the RFQ is in ${o.ui||'EA'}.`}}}
+  for(const u of each)if(!used.has(u)){const x=add({unit:u.v,total:null,qty:out.qty,s:u.s});if(u.per){const w=u.per,same=UI[w]&&UI[w]===String(o.ui||'').toUpperCase();if(!same){x.per=w;x.warn=`This price is per ${w}, and the RFQ is in ${o.ui||'EA'}.`}}}
   for(const t of tot)if(!used.has(t)){
     const am=/^ ?(?:usd|dollars)? ?(?:in )?(?:total )?for (?:all |the |qty\.? ?|quantity (?:of )?)*(\d[\d,]*)\b/.exec(t.a),n=(am&&num(am[1]))||out.qty||(each.length?0:need);
     if(opt.some(x=>x.unit!=null))continue;   // with a unit price in hand, a total that doesn't divide evenly includes freight or tax
@@ -75,8 +75,13 @@ function readQuote(text,o){
     if(need===1||/(?:price|quote|cost|offer|sell|run you|do (?:it|them|these|those)|come to|at|for|be|is)\b[^.;\d]{0,30}$/.test(p.b)||/lead|deliver|ship|stock|day|week/.test(p.a)){
       if(need===1)add({unit:p.v,total:null,qty:out.qty});else add({unit:null,total:null,plain:p.v})}}
   if(!opt.length)return null;
+  // Several items in one quote: keep the one on the line (or next to it) that has this RFQ's part number or NSN.
+  if(opt.length>1&&(o.parts||[]).length){
+    const flat=x=>String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,''),P=o.parts.map(flat).filter(x=>x.length>3),line=(s,n)=>{let a=T.lastIndexOf('\n',s-1)+1,b=T.indexOf('\n',s);if(b<0)b=T.length;for(let i=0;i<n;i++){a=a>0?T.lastIndexOf('\n',a-2)+1:0;b=b<T.length?T.indexOf('\n',b+1):b;if(b<0)b=T.length}return flat(T.slice(a,b))};
+    for(const n of [0,1]){const hit=opt.filter(x=>x.s!=null&&P.some(p=>line(x.s,n).includes(p)));if(hit.length===1){opt.splice(0,opt.length,hit[0]);break}if(hit.length)break}}
   out.options=opt.slice(0,4);
   const got=opt.map(x=>x.qty).filter(Boolean),q=got.length&&got.every(x=>x===got[0])?got[0]:0;if(q)out.qty=q;
+  for(const x of opt)delete x.s;
   if(opt.length>1&&opt.some(x=>x.unit!=null))out.warn.push('This email has more than one price. Pick the one for this RFQ.');
   else if(need&&out.qty&&out.qty!==need)out.warn.push(`They quoted ${out.qty}, and the RFQ is for ${need}.`);
 
@@ -122,15 +127,18 @@ const at=e=>e.ts||Date.parse(e.saved)||Date.parse(e.date+'T12:00');
 const dom=a=>low(a).split('@')[1]||'';
 // The supplier an email address belongs to: same address, else someone at the same company already on this RFQ.
 function supOf(r,addr){const a=low(addr);return sups().find(s=>low(s.email)===a)||(FREE.test(dom(a))?null:candSups(r).find(s=>dom(s.email)&&dom(s.email)===dom(a)))||null}
+const opts=(r,e)=>({qty:r[5],ui:r[6],date:e.date,parts:[r[1],...(r[15]||[]).map(a=>a[1])]});
 // The newest quote from each sender that you haven't saved or dismissed: [{k,e,q,s}]
 function found(k){
   const p=pipe[k];if(!p||!p.row||CLOSED.includes(p.status))return [];const seen=new Set(),out=[],r=p.row;
   for(const e of Object.values(p.emails||{}).filter(e=>e&&!e.del&&e.dir==='in'&&e.addr&&!/\.(mil|gov)$/i.test(e.addr)).sort((a,b)=>at(b)-at(a))){
     const who=low(e.addr);if(seen.has(who))continue;
-    const q=readQuote(FULL.get(e.id)||e.note,{qty:r[5],ui:r[6],date:e.date});if(!q)continue;seen.add(who);
+    let q=readQuote(FULL.get(e.id)||e.note,opts(r,e)),f='';
+    if(e.pq&&e.pq.q){const b=q;q={...e.pq.q,notes:[...e.pq.q.notes]};f=e.pq.f;if(b){if(q.lead==null)q.lead=b.lead;q.origin=q.origin||b.origin;for(const n of b.notes)if(!q.notes.includes(n))q.notes.push(n)}}   // the attached quote counts before the email around it
+    if(!q)continue;seen.add(who);
     if(e.qd)continue;const s=supOf(r,e.addr),old=s&&(p.quotes||{})[s.id];
     if(old&&old.price!=null&&Date.parse(old.date)>=at(e))continue;   // you logged a price after this email came
-    out.push({k,e,q,s,old:old&&old.price!=null?old.price:null})}
+    out.push({k,e,q,s,f,old:old&&old.price!=null?old.price:null})}
   return out}
 const all=()=>Object.keys(pipe).flatMap(k=>{try{return found(k)}catch(x){console.error('quote',x);return []}});
 function done(k,id){const e=((pipe[k]||{}).emails||{})[id];if(!e)return;e.qd=today;e.saved=nowIso();pipe[k].saved=nowIso()}
@@ -138,14 +146,14 @@ const day=d=>new Date(d+'T12:00').toLocaleDateString(undefined,{month:'short',da
 const nice=a=>{const d=dom(a);if(!d||FREE.test(d))return '';const n=d.split('.').slice(-2)[0];return n[0].toUpperCase()+n.slice(1)};
 
 function card(x){
-  const {k,e,q,s,old}=x,r=pipe[k].row,one=q.options.length===1&&q.options[0].unit!=null?q.options[0]:null,need=+r[5]||0,C=candSups(r);
+  const {k,e,q,s,f,old}=x,r=pipe[k].row,one=q.options.length===1&&q.options[0].unit!=null?q.options[0]:null,need=+r[5]||0,C=candSups(r);
   const what=o=>o.unit!=null?`${usd(o.unit)}${o.per?' per '+o.per:' each'}`:'',also=Object.values(pipe).filter(p=>p&&p.emails&&p.emails[e.id]&&!p.emails[e.id].del).length;
   const btn=(p,t)=>`<button class="btn fqP" data-p="${p}">${esc(t)}</button>`;
   const pick=one?'':`<div class="fqPick">${q.options.map(o=>o.unit!=null?btn(o.unit,what(o)+(o.qty?` for ${o.qty}`:'')):need>1?btn(o.plain,usd(o.plain)+' is each')+btn(Math.round(o.plain/need*1e4)/1e4,`${usd(o.plain)} is for all ${need}`):btn(o.plain,usd(o.plain))).join('')}</div>`;
   const W=[...q.warn,...q.options.map(o=>o.warn).filter(Boolean),...(also>1?[`This email is on ${also} RFQs. Check that the price is for this item.`]:[]),...(q.valid&&q.valid<today?['This quote has expired.']:[])];
   const opts=`${s?`<option value="${esc(s.id)}">${esc(s.name||s.cage||s.email)}</option>`:'<option value="">New supplier</option>'}${C.filter(c=>c!==s).map(c=>`<option value="${esc(c.id)}">${esc(c.name||c.cage)}</option>`).join('')}`;
   return `<div class="fq" data-k="${esc(k)}" data-id="${esc(e.id)}">
-  <div><b>💲 ${old!=null?'New price':'Quote'} in an email from ${esc((s&&s.name)||e.who||e.addr)}</b> <span class="small">${day(e.date)}${old!=null?` · you have ${usd(old)} saved`:''}</span></div>
+  <div><b>💲 ${old!=null?'New price':'Quote'} in an email from ${esc((s&&s.name)||e.who||e.addr)}</b> <span class="small">${day(e.date)}${old!=null?` · you have ${usd(old)} saved`:''}${f?` · 📎 ${esc(f)}`:''}</span></div>
   ${one?`<div class="small">${what(one)}${one.why?` (${esc(one.why)})`:one.total?` · ${usd(one.total)} for ${one.qty}`:''}</div>`:`<div class="small">${q.options.some(o=>o.unit!=null)?'Which price?':'Is this the price each, or for the whole order?'}</div>${pick}`}
   ${W.map(w=>`<div class="tag t-warn fqW">${esc(w)}</div>`).join('')}
   <div class="qgrid"><input class="fqU" type="number" step="0.0001" min="0" placeholder="$/ea" aria-label="Price each" value="${one&&!one.per?one.unit:''}"><input class="fqL" type="number" min="0" placeholder="Lead days" aria-label="Lead days" value="${q.lead??''}"><input class="fqO" placeholder="Origin (e.g. USA)" aria-label="Origin" value="${esc(q.origin)}"></div>
@@ -179,6 +187,20 @@ async function readLong(r){
     const id=e.z||(/^z\d+$/.test(e.id)?e.id.slice(1):'');if(!id)continue;FULL.set(e.id,'');
     try{const m=await BP_MAILER.original(id);FULL.set(e.id,BP_EMAIL.newest(m.text||''));got++}catch{/* the saved part is used */}}
   if(got&&CUR_KEY===k&&document.getElementById('fqBox')&&!document.getElementById('fqBox').contains(document.activeElement))drawer(r)}
+// Prices in attached PDFs. Read here in the browser with the same PDF reader as the RFQs; only the numbers found are kept.
+let reading=false;
+async function readFiles(){
+  const Z=BP_EMAIL.zoho();if(reading||!Z||!Z.owner||typeof RfqReader==='undefined')return;reading=true;let n=0;const hit=new Set();
+  try{
+    const L=Object.entries(pipe).filter(([,p])=>p&&p.row&&p.emails&&!CLOSED.includes(p.status)).flatMap(([k,p])=>Object.values(p.emails).filter(e=>e&&!e.del&&!e.qd&&!e.pr&&e.dir==='in'&&!/\.(mil|gov)$/i.test(e.addr||'')&&(e.z||/^z\d+$/.test(e.id))&&(e.att!=null?e.att:/attach|quot|pdf|enclos/i.test(e.subject+' '+e.note))).map(e=>({k,e}))).sort((a,b)=>at(b.e)-at(a.e));
+    for(const {k,e} of L){if(n++>=4)break;let m;
+      try{m=await BP_MAILER.original(e.z||e.id.slice(1))}catch(x){if(!/find this email/.test(x.message))break}
+      let best=null;const pdf=((m&&m.files)||[]).filter(f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name)).slice(0,3),r=pipe[k]&&pipe[k].row;
+      for(const f of pdf)try{const b=f.bytes();if(b.length>10e6)continue;const lines=await RfqReader.pdfToLines(await loadPdfJs(),b),q=readQuote(lines.join('\n').slice(0,60000),{...opts(r,e),pdf:true});if(q&&(!best||q.options[0].unit!=null&&best.q.options[0].unit==null))best={f:f.name,q}}catch(x){console.error('quote pdf',x)}
+      const now=((pipe[k]||{}).emails||{})[e.id];if(!now||now.del)continue;now.pr=1;now.att=m&&m.files.length?1:0;if(best){now.pq=best;hit.add(k)}now.saved=nowIso()}
+    if(n)crmSave();
+    if(hit.size){if(CUR_KEY&&hit.has(CUR_KEY)){const b=document.getElementById('fqBox');if(!(b&&b.contains(document.activeElement)))drawer(pipe[CUR_KEY].row)}if(!document.getElementById('pipeView').classList.contains('hidden'))G.renderPipe()}
+  }finally{reading=false}}
 // In Manage > Emails: one line per quote; the RFQ is where it's checked and saved.
 function section(){const L=all();return L.length?`<h3 class="bbH">Quotes to check (${L.length})</h3>${L.map(({k,e,q,s})=>`<div class="fqLine"><div><div class="emHead">${esc(pipe[k].row[0])} · ${esc(pipe[k].row[4])}</div>💲 <b>${esc((s&&s.name)||e.who||e.addr)}</b> <span class="small">${day(e.date)} · ${q.options.map(o=>o.unit!=null?usd(o.unit)+(o.per?' per '+o.per:' each'):usd(o.plain)).join(', ')}</span></div><button class="btn p" data-k="${esc(k)}">Check</button></div>`).join('')}`:''}
 function wireSection(el){el.querySelectorAll('.fqLine .btn').forEach(b=>b.onclick=()=>{closeModal();openDrawer(pipe[b.dataset.k].row);setTimeout(()=>{const x=document.getElementById('fqBox');if(x)x.scrollIntoView({block:'end'})},200)})}
@@ -189,5 +211,5 @@ function install(){
 .fqPick,.fqAct{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.fqPick .btn{font-size:12px;padding:4px 9px}.fqW{display:block;white-space:normal;border-radius:8px;margin-top:4px}.fq .fqWho{grid-template-columns:1fr 1fr}
 @media (max-width:760px){.fqAct .btn,.fqPick .btn{flex:1;padding:9px}}`;document.head.appendChild(css);
   const old=G.renderQuotes;G.renderQuotes=function(r){const x=old.apply(this,arguments);try{drawer(r)}catch(e){console.error('quotes from email',e)}return x}}
-G.BP_QUOTES={install,drawer,found,section,wireSection,readQuote};
+G.BP_QUOTES={install,drawer,found,section,readFiles,wireSection,readQuote};
 })();
