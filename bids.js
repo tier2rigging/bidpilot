@@ -300,5 +300,5 @@ function install(){
   const cs=G.crmSave;G.crmSave=function(){HIST=null;return cs.apply(this,arguments)};
   fuBar();
 }
-G.BP_BIDS={install,myHist,waiting,trackerModal,quoteModal,ptwOf,renderResults,FU_DAYS};
+G.BP_BIDS={install,saveQuote,myHist,waiting,trackerModal,quoteModal,ptwOf,renderResults,FU_DAYS};
 })();
