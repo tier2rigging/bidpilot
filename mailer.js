@@ -133,5 +133,5 @@ function install(){
   document.addEventListener('click',catchLink,true);
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&CLOSE){e.stopPropagation();CLOSE()}},true);
   addEventListener('beforeunload',e=>{const t=document.getElementById('mlSend');if(t&&/…/.test(t.textContent))e.preventDefault()})}
-G.BP_MAILER={install,on,rowButtons,wireRow,compose,follow,open};
+G.BP_MAILER={install,original,on,rowButtons,wireRow,compose,follow,open};
 })();

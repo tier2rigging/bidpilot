@@ -97,7 +97,7 @@ async function pullZoho(force){
   if(!g.ok)return;const was=ZO&&ZO.send;ZO=g.json;if(CUR_KEY&&pipe[CUR_KEY]&&was!==ZO.send&&(ZO.send||was!=null))drawer(pipe[CUR_KEY].row);const hit=new Set();
   for(const m of ZO.items||[])if(m.kind==='match')for(const k of m.keys)if(addZoho(k,m))hit.add(k);
   for(const k of Object.keys(pipe))if(pipe[k]&&pipe[k].emails&&fold(k))hit.add(k);
-  if(hit.size){crmSave();if(CUR_KEY&&hit.has(CUR_KEY))drawer(pipe[CUR_KEY].row);if(!$('#pipeView').classList.contains('hidden')&&!$('#pipePane').classList.contains('hidden'))G.renderPipe()}
+  if(hit.size){crmSave();if(CUR_KEY&&hit.has(CUR_KEY)){const r=pipe[CUR_KEY].row,b=document.getElementById('fqBox');drawer(r);if(G.BP_QUOTES&&!(b&&b.contains(document.activeElement)))BP_QUOTES.drawer(r)}if(!$('#pipeView').classList.contains('hidden')&&!$('#pipePane').classList.contains('hidden'))G.renderPipe()}
   badge()}
 const picks=()=>((ZO&&ZO.items)||[]).filter(m=>m.kind==='pick');
 function zohoHtml(){
@@ -289,7 +289,7 @@ function overview(){
   modal(`<div class="bar"><strong>📧 Emails</strong><button class="btn" id="mX">✕</button></div>
   <div class="emFind"><input id="emQ" type="search" placeholder="Search name, subject, text or number" aria-label="Search emails" value="${esc(QRY)}"><select id="emRfq" aria-label="Show emails for one RFQ"><option value="">All RFQs (${all.length})</option><optgroup label="With emails">${ks.filter(k=>n.get(k)).map(opt).join('')}</optgroup>${rest.length?`<optgroup label="No emails yet">${rest.map(opt).join('')}</optgroup>`:''}</select></div>
   <div id="emRest"><label class="emDrop" for="emFiles"><b>Add saved emails (.eml)</b><span>Drop them here or click to choose. BidPilot finds the RFQ for each one.</span><input type="file" id="emFiles" accept=".eml,message/rfc822" multiple></label>
-  ${zohoHtml()}${pickHtml()}</div><div id="emList"></div>`);
+  ${zohoHtml()}${G.BP_QUOTES?BP_QUOTES.section():''}${pickHtml()}</div><div id="emList"></div>`);
   const box=$('#modalBox'),list=$('#emList'),again=()=>{refresh(CUR_KEY&&pipe[CUR_KEY]&&pipe[CUR_KEY].row);overview()};box.classList.add('wide');$('#mX').onclick=closeModal;
   function draw(){
     QRY=$('#emQ').value.trim();PICK=$('#emRfq').value;const on=!!(QRY||PICK),A=all.filter(x=>(!PICK||x.k===PICK)&&found(x)),F=QRY?[]:followUps().filter(x=>!PICK||x.k===PICK),max=MORE?A.length:40;
@@ -301,6 +301,7 @@ function overview(){
     list.querySelectorAll('.emOpen').forEach(a=>a.onclick=ev=>{ev.preventDefault();closeModal();openDrawer(pipe[a.dataset.k].row)});
     wireRows(list,again)}
   $('#emQ').oninput=()=>{MORE=false;draw()};$('#emRfq').onchange=()=>{MORE=false;draw()};draw();
+  if(G.BP_QUOTES)BP_QUOTES.wireSection(box);
   wireZoho(box);
   $('#emFiles').onchange=ev=>importFiles([...ev.target.files])}
 async function importFiles(files,r0){
@@ -328,7 +329,7 @@ function badge(){const b=document.getElementById('emBadge');if(!b)return;const n
 function pipeFlags(){badge();
   document.querySelectorAll('#pb tr[data-k]').forEach(tr=>{const k=tr.dataset.k,T=live(k),td=tr.children[7];if(!T.length||!td||td.querySelector('.emFlag'))return;
     const l=T.sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0],due=!CLOSED.includes(pipe[k].status)&&T.some(e=>fuOpen(e)&&fuDue(e)<=today);
-    td.insertAdjacentHTML('beforeend',` <span class="tag emFlag ${due?'t-warn':''}" title="${T.length} logged, last ${l.dir==='in'?'from':'to'} ${esc(l.who||l.addr)} on ${mon(l.date)}${due?'. Follow-up due':''}">📧 ${T.length}${due?' follow up':''}</span>`)})}
+    td.insertAdjacentHTML('beforeend',` <span class="tag emFlag ${due?'t-warn':''}" title="${T.length} logged, last ${l.dir==='in'?'from':'to'} ${esc(l.who||l.addr)} on ${mon(l.date)}${due?'. Follow-up due':''}">📧 ${T.length}${due?' follow up':''}</span>${G.BP_QUOTES&&BP_QUOTES.found(k).length?' <span class="tag t-ok" title="A price came by email. Open the RFQ to check and save it.">💲 check quote</span>':''}`)})}
 
 function install(){
   const css=document.createElement('style');css.textContent=`
@@ -362,5 +363,5 @@ label.emPick{display:flex;gap:8px;align-items:flex-start;text-transform:none;fon
   const z=/^#zoho=(\w+)$/.exec(location.hash);if(z)history.replaceState(null,'',location.pathname+location.search);
   addEventListener('load',()=>Promise.resolve(G.BP_READY).then(()=>pullZoho(true)).then(()=>{if(z&&SERVER){$('#tabPipe').click();overview();toast(ZO_MSG[z[1]]||ZO_MSG.failed)}}).catch(e=>console.error('zoho',e)));
   setInterval(()=>{if(!document.hidden)pullZoho()},3*60e3)}
-G.BP_EMAIL={save,refresh,overview,inDays,parseFull,mon,zoho:()=>ZO,install,pull:pullZoho,merge,repliedAt,timeline,followUps,parseEml,parsePaste,match};
+G.BP_EMAIL={save,refresh,overview,inDays,parseFull,newest,mon,zoho:()=>ZO,install,pull:pullZoho,merge,repliedAt,timeline,followUps,parseEml,parsePaste,match};
 })();
