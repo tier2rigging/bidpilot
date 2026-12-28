@@ -108,6 +108,7 @@ With Zoho connected, BidPilot checks the mailbox about every 10 minutes and puts
 - **Who sees it:** everyone in the workspace, like the rest of the pipeline.
 - **Follow-ups:** a reply closes the open follow-up with that person, and a new email from you moves it 3 days on. Emails without an open follow-up don't get one by themselves.
 - The first run goes back 30 days. The connection uses `ZOHO_CLIENT_ID` and `ZOHO_CLIENT_SECRET`, added as Secrets on the `bidpilot-api` Worker in Cloudflare, never in this repo. Zoho's tokens are stored encrypted. US Zoho accounts only.
+- **Mail between your own addresses** shows on its RFQ as sent and as received. Notes to yourself that name no RFQ are ignored.
 - **Sending** (`mailer.js`) is off until the administrator clicks **Allow sending** and approves it at Zoho. Then an RFQ has **Write email**, and logged emails have **Open**, **Reply**, **Reply all** and **Forward**. The supplier "Draft email" and follow-up buttons open in BidPilot, and mark the RFQ as asked only after Zoho accepts the email. Only the person who connected the mailbox can open full messages or send, and only with the **Send** button. Each send is tried once. If Zoho doesn't confirm it, BidPilot says to check the Sent folder. Attachments and PO emails still go through the mail app.
 - **Turn it off** with **Disconnect**, or under Connected Apps at accounts.zoho.com. Emails already on RFQs stay.
 
