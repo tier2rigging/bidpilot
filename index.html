@@ -1664,10 +1664,14 @@ async function flisShow(q){
     const k=lkNorm(q),H=await flisHelp();let html='';
     if(flisNiin(q)&&/^[\d\s-]+$/.test(q)){const it=await flisItem(q);html=it?flisItemHtml(it,H):`<p>No catalog record for ${esc(q)}.</p>`}
     else{
-      let cg=null;if(/^[A-Z0-9]{5}$/.test(k)){cg=await flisCage(k);if(cg)html+=flisCageHtml(cg)}
+      let cg=null;if(/^[A-Z0-9]{5}$/.test(k)){cg=await flisCage(k);if(cg)html+=flisCageHtml(cg)+flisCageParts(k,await loadCageIdx(k).catch(()=>({})))}
       const pr=await flisParts(q);
-      if(pr.rows.length&&(pr.exact||!cg)){html+=`<h3 style="margin:12px 0 6px;font-size:15px">${pr.exact?'Part number '+esc(q):'Part numbers starting with '+esc(k)}</h3>
-        <table class="aw"><thead><tr><th>Part number</th><th>CAGE</th><th>NSN</th><th>Item</th></tr></thead><tbody>${pr.rows.slice(0,60).map(f=>`<tr><td><a href="#" class="flPn" data-p="${esc(f[1])}" data-c="${esc(f[2])}" data-f="" title="Deep search this part number">🔍 ${esc(f[1])}</a></td><td><a href="#" class="flCage" data-c="${esc(f[2])}">${esc(f[2])}</a></td><td><a href="#" class="flNiin" data-n="${f[3]}">${f[3]}</a></td><td class="flNm" data-n="${f[3]}"></td></tr>`).join('')}</tbody></table>`}
+      if(pr.rows.length&&(pr.exact||!cg)){
+        // A CAGE can also be some other company's part number: keep those folded away so they don't read as this company's parts.
+        const n=pr.rows.length;
+        html+=(cg?`<details class="flOther" style="margin-top:14px"><summary class="small" style="cursor:pointer;padding:6px 0">Looking for a <b>part number</b> ${esc(q)} instead? ${n} catalog listing${n===1?' uses':'s use'} it as a part number${pr.rows.some(f=>f[2]===k)?'':` (not CAGE ${esc(k)}'s parts)`}</summary>`
+          :`<h3 style="margin:12px 0 6px;font-size:15px">${pr.exact?'Part number '+esc(q):'Part numbers starting with '+esc(k)}</h3>`)+`
+        <table class="aw"><thead><tr><th>Part number</th><th>CAGE</th><th>NSN</th><th>Item</th></tr></thead><tbody>${pr.rows.slice(0,60).map(f=>`<tr><td><a href="#" class="flPn" data-p="${esc(f[1])}" data-c="${esc(f[2])}" data-f="" title="Deep search this part number">🔍 ${esc(f[1])}</a></td><td><a href="#" class="flCage" data-c="${esc(f[2])}">${esc(f[2])}</a></td><td><a href="#" class="flNiin" data-n="${f[3]}">${f[3]}</a></td><td class="flNm" data-n="${f[3]}"></td></tr>`).join('')}</tbody></table>${cg?'</details>':''}`}
       if(!html)html=`<p>Nothing found for ${esc(q)}. Try the full NSN, the part number as printed, or a 5-character CAGE.</p>`}
     out.innerHTML=html;flisWire(out);pnDecorate(out);
     const awEl=out.querySelector('#flAw');if(awEl)flisAwards(awEl.dataset.n,awEl);
@@ -1679,11 +1683,21 @@ function flisWire(el){
   el.querySelectorAll('.flNiin').forEach(a=>a.onclick=e=>{e.preventDefault();flisShow(a.textContent.length===9?a.dataset.n:a.textContent)});
   el.querySelectorAll('.flCage').forEach(a=>a.onclick=e=>{e.preventDefault();flisShow(a.dataset.c)});
   el.querySelectorAll('.flPn').forEach(a=>a.onclick=e=>{e.preventDefault();const f=a.dataset.f;flisPnDeep(a.dataset.p,a.dataset.c,f&&f.length===13?f:'')});
+  el.querySelectorAll('.flCgR').forEach(b=>b.onclick=()=>cageRfqs(b.dataset.c));
   el.querySelectorAll('.flFind').forEach(b=>b.onclick=()=>{closeModal();$('#tabFind').click();$('#q').value=b.dataset.q;$('#q').dispatchEvent(new Event('input'))});
 }
 function flisCageHtml(c){return `<div class="flisBox"><h3 style="margin:0 0 4px;font-size:15px">CAGE ${esc(c.cage)}: ${esc(c.name)}</h3>
   <div class="small">${esc([c.street,[c.city,c.state,c.zip].filter(Boolean).join(' '),c.ctry].filter(Boolean).join(' · '))}${c.st?` · status ${esc(c.st)}${c.st==='A'?' (active)':c.st==='H'?' (historical)':''}`:''}</div>
   <div style="margin-top:6px"><a class="btn" target="_blank" rel="noopener" href="${cageUrl(c.cage)}" style="font-size:12px;padding:4px 8px">cage.dla.mil</a></div></div>`}
+// The company's own part numbers, from every RFQ BidPilot has seen that lists this CAGE as an approved source. Open ones first.
+function flisCageParts(c,d){
+  const rank={O:0,P:1,C:2},G=new Map();
+  for(const e of(d&&d[c])||[]){if(!e[9])continue;const k=e[2]+'|'+e[9],g=G.get(k);if(!g||rank[e[10]]<rank[g[10]])G.set(k,e)}
+  const L=[...G.values()].sort((a,b)=>rank[a[10]]-rank[b[10]]||(b[8]||'').localeCompare(a[8]||'')),N=8;
+  if(!L.length)return `<p class="small" style="margin:12px 0 0">No RFQ BidPilot has collected lists a part from CAGE ${esc(c)}.</p>`;
+  return `<h3 style="margin:12px 0 6px;font-size:15px">Parts from CAGE ${esc(c)} on DLA RFQs</h3>
+    <div style="overflow-x:auto"><table class="aw"><thead><tr><th>Part number</th><th>NSN</th><th>Item · RFQ</th></tr></thead><tbody>${L.slice(0,N).map(e=>`<tr><td><a href="#" class="flPn" data-p="${esc(e[9])}" data-c="${esc(c)}" data-f="${esc(e[2])}" title="Deep search this part number">🔍 ${esc(e[9])}</a></td><td>${/^\d{13}$/.test(e[2])?`<a href="#" class="flNiin" data-n="${esc(e[2])}">${fmtNsn(e[2])}</a>`:esc(e[2]||'')}</td><td>${esc(e[4]||'')} ${e[10]==='O'?'<span class="tag t-ok">Open</span>':e[10]==='P'?'<span class="tag t-warn" title="Return-by date passed, but DIBBS still showed it Open">Past due</span>':'<span class="tag">Closed</span>'}</td></tr>`).join('')}</tbody></table></div>
+    <button class="btn flCgR" data-c="${esc(c)}" style="font-size:12px;padding:4px 8px;margin-top:6px">${L.length>N?`Showing ${N} of ${L.length} parts. `:''}See all RFQs for CAGE ${esc(c)}</button>`}
 // ---------- Part-number deep search (click a P/N in the catalog) ----------
 // Everything BidPilot knows about one part number + maker CAGE: every NSN that carries it, every other
 // maker/distributor CAGE cataloged on those NSNs, similar P/Ns, DLA demand (RFQs + awards) and targeted catalog links.
