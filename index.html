@@ -258,6 +258,10 @@ tbody tr:hover td{background:var(--hov)!important}
 @media (max-width:760px){#drawer{--dpt:14px;--dpx:14px}#drawer .drhead h2{font-size:17px;margin:0 0 4px}
   #drawer .drhead .bar{flex-wrap:nowrap;gap:6px}#drawer .drhead .bar>span{display:flex;gap:6px;flex:none}#drawer .drhead .bar .btn{font-size:12.5px;padding:5px 9px;white-space:nowrap}
   #drawer .drhead .iteminfo>.small{display:none}#drawer .drhead .iteminfo{margin:0 0 6px!important}}
+/* Pipeline status is pinned too: compact buttons, and one swipeable row on a phone so it adds little height */
+#drawer .drhead .stLbl{margin:8px 0 4px}#drawer .drhead .status{display:flex;flex-wrap:wrap;gap:4px}
+#drawer .drhead .status button{margin:0;flex:none;white-space:nowrap;font-size:12.5px;padding:5px 8px}
+@media (max-width:760px){#drawer .drhead .stLbl{display:none}#drawer .drhead .status{position:relative;margin-top:6px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}}
 </style>
 </head>
 <body>
@@ -1146,9 +1150,9 @@ function openDrawer(r){
     <a class="btn" target="_blank" rel="noopener" href="${DIBBS}/rfq/rfqrec.aspx?sn=${r[0]}">Solicitation page</a>
     ${/^\d{13}$/.test(r[1])?`<a class="btn" target="_blank" rel="noopener" href="${DIBBS}/RFQ/RFQNsn.aspx?value=${r[1]}&category=nsn&Scope=all">NSN history on DIBBS</a>`:''}
     <a class="btn" target="_blank" rel="noopener" href="${DIBBS}/RA/Quote/QuoteFrm.aspx?sn=${r[0]}">Quote form</a>
-  </div></div>
-  <label>Pipeline status</label>
-  <div class="status">${STAT.map(s=>`<button class="btn ${p.status===s?'on':''}" data-s="${s}">${s}</button>`).join('')}${p.status?'<button class="btn" data-s="">Remove</button>':''}</div>
+  </div>
+  <label class="stLbl">Pipeline status</label>
+  <div class="status" role="group" aria-label="Pipeline status">${STAT.map(s=>`<button class="btn ${p.status===s?'on':''}" data-s="${s}">${s}</button>`).join('')}${p.status?'<button class="btn" data-s="">Remove</button>':''}</div></div>
   ${p.lostTo?`<div class="verdict v-no">Lost to CAGE ${cageA(p.lostTo.cage)} on ${esc(p.lostTo.date)}${p.lostTo.unit?` at $${(+p.lostTo.unit).toFixed(2)}/ea`:''}${p.bid?` (you bid $${(+p.bid).toFixed(2)})`:''}.</div>`:''}
   ${p.won?`<div class="verdict v-go">Won: ${esc(p.won.order||p.won.contract)} on ${esc(p.won.date)}. Track delivery in Manage → Orders.</div>`:''}
   <div class="kv" style="margin:10px 0">
@@ -1248,6 +1252,7 @@ function openDrawer(r){
     if(status==='')delPipe(k);else{pipe[k]=cur;autoSuppliers(r);crmSave()} pipeCount(); renderTable(); openDrawer(r);
   };
   dr.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>save(b.dataset.s));
+  const stRow=dr.querySelector('.drhead .status'),stOn=stRow.querySelector('.on');if(stOn)stRow.scrollLeft=stOn.offsetLeft-(stRow.clientWidth-stOn.offsetWidth)/2;   // phone: bring the current status into view
   $('#psave').onclick=()=>save();
   dr.querySelectorAll('.relGo').forEach(t=>t.onclick=()=>{const x=D.rows.find(y=>key(y)===t.dataset.k);if(x)openDrawer(x)});
   if(p.req)wireReq(r,p.req);else autoReq(r);
