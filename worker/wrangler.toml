@@ -11,7 +11,7 @@ routes = [
 
 # Starts the daily DIBBS update on time, weekends included (UTC 11:17 / 17:17 = 6:17am / 12:17pm EST, an hour later in EDT).
 [triggers]
-crons = ["17 11,17 * * *"]
+crons = ["17 11,17 * * *", "*/5 * * * *"]   # the second one sends To-do reminders (src/reminders.js)
 
 [vars]
 GH_REPO = "tier2rigging/bidpilot"
