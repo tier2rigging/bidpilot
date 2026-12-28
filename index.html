@@ -461,7 +461,7 @@ tbody tr:hover td{background:var(--hov)!important}
 <script src="rfqreader.js"></script>
 <script src="picks-core.js?v=20261211b"></script>
 <script src="bids.js?v=20261228a"></script>
-<script src="emails.js?v=20261228b"></script>
+<script src="emails.js?v=20261228c"></script>
 <script>
 const D = window.RFQ_DATA || {rows:[]}, FSC = window.FSC_NAMES || {}, AS_SUM=(window.AWARD_SUMMARY||{}).n||{};
 const AWC={}; window.AW_LOAD=(f,rows)=>{AWC[f]=rows};
@@ -2280,6 +2280,8 @@ async function autoOutcomes(){
   let changed=false;const lost=[];const myPr=new Map((MY.rows||[]).map(a=>[a[10],a]));
   const bids=Object.entries(pipe).filter(([,p])=>p.row&&p.status!=='Won'&&p.status!=='Pass');
   for(const[k,p]of bids){const a=myPr.get(p.row[2]);if(a){p.status='Won';p.won={contract:a[0],order:a[1],date:a[6]};p.saved=nowIso();changed=true}}
+  // Marked Won by hand: note the contract number, so emails and POs that name it can be matched.
+  for(const p of Object.values(pipe)){if(!p||!p.row||p.status!=='Won'||p.won)continue;const a=myPr.get(p.row[2])||(MY.rows||[]).find(x=>solKey(x[11])===p.row[0]&&x[8]===p.row[1]);if(a){p.won={contract:a[0],order:a[1],date:a[6]};p.saved=nowIso();changed=true}}
   for(const[k,p]of bids.filter(([,p])=>p.status==='Bid')){
     const f=/^\d{13}$/.test(p.row[1])?p.row[1].slice(0,4):'other';
     const hit=(await loadAwards(f)).find(a=>a[10]===p.row[2]&&!(MY.cages||[]).includes(String(a[4]).toUpperCase()));
