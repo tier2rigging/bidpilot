@@ -1,0 +1,279 @@
+// BidPilot — read-only Zoho Mail connection. Puts emails on the RFQ they are about.
+// Every few minutes (cron in wrangler.toml) this lists new mail in the connected mailbox, reads each message once, and
+//   - keeps it for the RFQ when it names a solicitation or contract number, NSN or part number in the bid pipeline
+//   - keeps only sender, subject and date when just the address is known, or it can't tell which RFQ; a person picks
+//   - otherwise keeps nothing but the message's id, so it isn't read again
+// The website (emails.js) moves kept emails into the RFQ's record; rows here are deleted once they are there.
+//
+// Access: OAuth with three READ scopes, so this can't send, delete or change mail. Set up by the administrator.
+// Secrets (Cloudflare → Worker → Settings → Variables and Secrets): ZOHO_CLIENT_ID, ZOHO_CLIENT_SECRET.
+// Zoho's tokens are stored encrypted in D1 with a key derived from ZOHO_CLIENT_SECRET.
+
+const ACCOUNTS = 'https://accounts.zoho.com', MAIL = 'https://mail.zoho.com/api';   // US data center
+const SCOPES = 'ZohoMail.messages.READ,ZohoMail.accounts.READ,ZohoMail.folders.READ';
+const DAY = 864e5;
+const BACKFILL_DAYS = 30;      // how far back the first run looks
+const OVERLAP_DAYS = 3;        // later runs re-list this many days, so a late or moved message isn't missed
+const EVERY_MS = 8 * 60e3;     // time between checks once caught up
+const PER_RUN = 8;             // messages read per run, and
+const MAX_CALLS = 38;          // calls to Zoho per run (Cloudflare allows 50 on the free plan)
+const NOTE_MAX = 800;
+const CRM_FULL = 1_500_000;    // stop adding emails before the workspace's 1.8 MB limit
+const SKIP_FOLDERS = new Set(['drafts', 'templates', 'spam', 'trash', 'outbox', 'snoozed']);
+const DONE = ['Lost', 'Pass'];
+
+const now = () => new Date().toISOString();
+const low = (s) => String(s || '').toLowerCase().trim();
+const squash = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const nyDate = (ms) => new Date(ms).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+
+let schemaReady = false;
+async function ensureZohoSchema(db) {
+  if (schemaReady) return;
+  await db.batch([
+    db.prepare('CREATE TABLE IF NOT EXISTS zoho_conn (workspace TEXT PRIMARY KEY, refresh TEXT NOT NULL, access TEXT, access_exp INTEGER NOT NULL DEFAULT 0, account TEXT NOT NULL, address TEXT NOT NULL, own TEXT NOT NULL, since INTEGER NOT NULL, last_run INTEGER NOT NULL DEFAULT 0, last_ok TEXT, busy INTEGER NOT NULL DEFAULT 1, error TEXT, by_email TEXT NOT NULL, created TEXT NOT NULL)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS zoho_state (state TEXT PRIMARY KEY, email TEXT NOT NULL, exp INTEGER NOT NULL)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS zoho_seen (workspace TEXT NOT NULL, id TEXT NOT NULL, at INTEGER NOT NULL, tries INTEGER NOT NULL, PRIMARY KEY (workspace, id))'),
+    db.prepare('CREATE TABLE IF NOT EXISTS zoho_mail (workspace TEXT NOT NULL, id TEXT NOT NULL, kind TEXT NOT NULL, folder TEXT NOT NULL, at INTEGER NOT NULL, data TEXT NOT NULL, PRIMARY KEY (workspace, id))'),
+  ]);
+  schemaReady = true;
+}
+
+// ---------- tokens ----------
+const enc = new TextEncoder();
+const b64 = (u) => btoa(String.fromCharCode(...u)), unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+async function sealKey(env) {
+  const k = await crypto.subtle.importKey('raw', enc.encode(env.ZOHO_CLIENT_SECRET), 'HKDF', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(32), info: enc.encode('bidpilot zoho tokens') }, k, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function seal(env, text) {
+  const iv = crypto.getRandomValues(new Uint8Array(12)), ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await sealKey(env), enc.encode(text));
+  return b64(iv) + '.' + b64(new Uint8Array(ct));
+}
+async function unseal(env, s) {
+  const [iv, ct] = s.split('.').map(unb64);
+  return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, await sealKey(env), ct));
+}
+class ZohoError extends Error { constructor(message, status, reconnect) { super(message); this.status = status; this.reconnect = !!reconnect; } }
+async function tokenCall(env, params) {
+  const r = await fetch(ACCOUNTS + '/oauth/v2/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ client_id: env.ZOHO_CLIENT_ID, client_secret: env.ZOHO_CLIENT_SECRET, ...params }) });
+  const j = await r.json().catch(() => ({}));
+  if (!j.access_token) {
+    const bad = ['invalid_code', 'invalid_client', 'invalid_client_secret', 'access_denied'].includes(j.error);
+    throw new ZohoError(bad ? 'Zoho no longer accepts this connection. Connect Zoho again.' : `Zoho sign-in is not answering (${j.error || 'HTTP ' + r.status}).`, r.status, bad);
+  }
+  return j;
+}
+async function accessToken(env, conn) {
+  if (conn.access && conn.access_exp > Date.now() + 60e3) try { return await unseal(env, conn.access); } catch { /* secret was changed: get a new one */ }
+  let refresh; try { refresh = await unseal(env, conn.refresh); } catch { throw new ZohoError('The Zoho secret in Cloudflare was changed. Connect Zoho again.', 401, true); }
+  const j = await tokenCall(env, { grant_type: 'refresh_token', refresh_token: refresh });
+  await env.DB.prepare('UPDATE zoho_conn SET access = ?, access_exp = ? WHERE workspace = ?').bind(await seal(env, j.access_token), Date.now() + (Number(j.expires_in) || 3600) * 1000, conn.workspace).run();
+  return j.access_token;
+}
+// Reads only: every call here is a GET.
+function mailApi(token) {
+  const api = async (path) => {
+    api.calls++;
+    const r = await fetch(MAIL + path, { headers: { Authorization: 'Zoho-oauthtoken ' + token, Accept: 'application/json' } });
+    // Ids are longer than a JavaScript number can hold, so keep them as text.
+    const text = (await r.text()).replace(/"(messageId|folderId|accountId)"\s*:\s*(\d+)/g, '"$1":"$2"');
+    if (!r.ok) throw new ZohoError(`Zoho Mail answered HTTP ${r.status}.`, r.status);
+    return JSON.parse(text).data;
+  };
+  api.calls = 0;
+  return api;
+}
+
+// ---------- reading a message ----------
+const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ndash: '–', mdash: '—', rsquo: '’', lsquo: '‘', ldquo: '“', rdquo: '”', bull: '•', hellip: '…', trade: '™', reg: '®' };
+const chr = (n) => (n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : '');
+export const unent = (s) => String(s || '').replace(/&(?:#x([0-9a-f]{1,6})|#(\d{1,7})|([a-z]{2,8}));/gi, (m, h, d, n) => (h ? chr(parseInt(h, 16)) : d ? chr(+d) : ENT[n.toLowerCase()] ?? m));
+export function htmlText(s) {
+  return unent(String(s || '').slice(0, 150_000).replace(/<(style|script|head|title)\b[\s\S]*?<\/\1\s*>/gi, ' ').replace(/<!--[\s\S]*?-->/g, ' ').replace(/[\r\n]+/g, ' ')
+    .replace(/<br\b[^>]*>|<\/(p|div|tr|li|h\d|blockquote)\s*>/gi, '\n').replace(/<\/t[dh]\s*>/gi, ' ').replace(/<[^>]*>/g, ''))
+    .replace(/[ \t\u00a0]+/g, ' ').replace(/ ?\n ?/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+// What this email says, without the earlier emails quoted under it.
+export function newest(s) {
+  const m = /\n(?:>|On [^\n]{5,120}(?:\n[^\n]{0,80})?wrote:|-{2,} ?(?:Original|Forwarded) Message|_{10,}|From: ?[^\n]+\n(?:Sent|Date): ?|---- On )/i.exec('\n' + s);
+  return (m && s.slice(0, Math.max(0, m.index - 1)).trim()) || s;
+}
+const addrs = (s) => unent(s).match(/[A-Z0-9._%+'-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || [];
+const nameOf = (s) => { const t = unent(s), n = t.split('<')[0].replace(/["']/g, '').trim(); return t.includes('<') && !n.includes('@') ? n : ''; };
+
+// Which pipeline RFQs is this about? {kind:'match', keys, why} | {kind:'pick', keys, sols, why} | null (keep nothing)
+export function matchMail(subject, text, addr, crm) {
+  const raw = ` ${subject}\n${text} `.toUpperCase(), sq = squash(raw), P = Object.entries(crm.pipeline || {}).filter(([, p]) => p && p.row && p.row[0]);
+  const num = P.filter(([, p]) => [p.row[0], p.won && p.won.order, p.won && p.won.contract].some((x) => squash(x).length >= 10 && sq.includes(squash(x))));
+  if (num.length) return { kind: 'match', keys: num.map((x) => x[0]), why: 'solicitation number' };
+  const open = P.filter(([, p]) => !DONE.includes(p.status)), one = (l, why) => (l.length === 1 ? { kind: 'match', keys: [l[0][0]], why } : l.length ? { kind: 'pick', keys: l.map((x) => x[0]), why } : null);
+  const nsns = new Set((raw.match(/\b\d{4}-?\d{2}-?\d{3}-?\d{4}\b/g) || []).map(squash));
+  const word = (pn) => { pn = String(pn || '').toUpperCase().trim(); if (pn.length < 5 || !/\d/.test(pn) || (pn.length < 7 && !/[A-Z]/.test(pn))) return false;   // short plain numbers turn up everywhere
+    for (let i = raw.indexOf(pn); i >= 0; i = raw.indexOf(pn, i + 1)) if (!/[A-Z0-9]/.test(raw[i - 1]) && !/[A-Z0-9]/.test(raw[i + pn.length] || ' ')) return true; return false; };
+  const strong = one(open.filter(([, p]) => nsns.has(String(p.row[1]))), 'NSN') || one(open.filter(([, p]) => (p.row[15] || []).some((a) => word(a[1])) || word(p.supPn)), 'part number');
+  if (strong) return strong;
+  const S = crm.suppliers || {}, a = low(addr), known = a && Object.values(S).some((s) => s && low(s.email) === a);
+  const linked = a ? open.filter(([, p]) => Object.values(p.emails || {}).some((e) => e && low(e.addr) === a) || Object.entries(p.quotes || {}).some(([sid, q]) => q && q.requested && S[sid] && low(S[sid].email) === a)) : [];
+  if (known || linked.length) return { kind: 'pick', keys: linked.map((x) => x[0]), why: 'address' };
+  // An RFQ that isn't in the pipeline yet. Long lists of solicitations are bulk notices.
+  const sols = [...new Set((raw.match(/\bSP[A-Z0-9]{4}[- ]?\d{2}[- ]?[A-Z][- ]?[A-Z0-9]{4}\b/g) || []).map(squash))];
+  return sols.length && sols.length < 4 ? { kind: 'pick', keys: [], sols, why: 'solicitation number' } : null;
+}
+
+// ---------- checking the mailbox ----------
+async function readMessage(api, conn, folder, id) {
+  const d = await api(`/accounts/${conn.account}/folders/${folder}/messages/${id}/content?includeBlockContent=true`);
+  return htmlText(d && d.content);
+}
+async function poll(env, conn) {
+  const db = env.DB, W = conn.workspace, api = mailApi(await accessToken(env, conn)), own = new Set(JSON.parse(conn.own));
+  const folders = ((await api(`/accounts/${conn.account}/folders`)) || []).filter((f) => !SKIP_FOLDERS.has(low(f.folderType)) && !SKIP_FOLDERS.has(low(f.folderName)))
+    .sort((a, b) => (low(b.folderName) === 'inbox') - (low(a.folderName) === 'inbox') || (low(b.folderType) === 'sent') - (low(a.folderType) === 'sent'));
+  const seen = new Map((await db.prepare('SELECT id, tries FROM zoho_seen WHERE workspace = ?').bind(W).all()).results.map((r) => [r.id, r.tries]));
+  const fresh = new Map(), room = () => api.calls < MAX_CALLS - PER_RUN;
+  let missed = false;
+  for (const f of folders) for (let start = 1; ; start += 200) {
+    if (!room()) { missed = true; break; }
+    const L = (await api(`/accounts/${conn.account}/messages/view?folderId=${encodeURIComponent(f.folderId)}&start=${start}&limit=200&includeto=true`)) || [];
+    for (const m of L) if (+m.receivedTime > conn.since && !((seen.get(m.messageId) ?? 0) < 0 || (seen.get(m.messageId) ?? 0) >= 3)) fresh.set(m.messageId, { ...m, folderId: f.folderId });
+    if (L.length < 200 || !L.some((m) => +m.receivedTime > conn.since)) break;
+  }
+  const todo = [...fresh.values()].sort((a, b) => a.receivedTime - b.receivedTime), batch = todo.slice(0, PER_RUN); let kept = 0;
+  if (batch.length) {
+    const row = await db.prepare('SELECT data FROM crm WHERE workspace = ?').bind(W).first(), crm = row ? JSON.parse(row.data) : {};
+    // Counted before reading, so a message that crashes the run is given up after 3 tries instead of blocking the rest.
+    const count = (l, n) => l.map((m) => ({ id: m.messageId, at: +m.receivedTime, tries: (seen.get(m.messageId) || 0) + n }));
+    await store(db, W, count(batch, 1), []);
+    for (const [i, m] of batch.entries()) {
+      const id = m.messageId, at = +m.receivedTime, from = addrs(m.fromAddress)[0] || '', out = own.has(low(from));
+      const to = addrs(m.toAddress).filter((a) => !own.has(low(a))), addr = out ? to[0] : from;
+      if (!addr) { await store(db, W, [{ id, at, tries: -1 }], []); continue; }
+      let text; try { text = await readMessage(api, conn, m.folderId, id); }
+      catch (e) { if (!(e instanceof ZohoError) || [401, 403, 429].includes(e.status) || e.status >= 500) { await store(db, W, count(batch.slice(i), 0), []); throw e; } continue; }
+      const subject = unent(m.subject).slice(0, 200), hit = matchMail(subject, text, addr, crm);
+      if (!hit) { await store(db, W, [{ id, at, tries: -1 }], []); continue; }
+      const sup = Object.values(crm.suppliers || {}).find((s) => s && low(s.email) === low(addr));
+      const who = (sup && sup.name) || nameOf(out ? unent(m.toAddress).split(/,(?=[^,]*@)/).find((x) => x.includes(addr)) || '' : m.fromAddress) || (!out && !String(m.sender || '').includes('@') ? unent(m.sender) : '');
+      kept++;
+      await store(db, W, [{ id, at, tries: -1 }], [{ id, at, kind: hit.kind, folder: m.folderId, data: { dir: out ? 'out' : 'in', date: nyDate(at), ts: at, who: String(who || '').slice(0, 120), addr, subject, keys: hit.keys.slice(0, 20), why: hit.why,
+        ...(hit.sols ? { sols: hit.sols } : {}), ...(hit.kind === 'match' ? { note: newest(text).slice(0, NOTE_MAX) } : {}) } }]);
+    }
+  }
+  // Caught up: from now on only the last few days are listed again.
+  const left = todo.length - batch.length, since = left || missed ? conn.since : Math.max(conn.since, Date.now() - OVERLAP_DAYS * DAY);
+  await db.batch([
+    db.prepare('UPDATE zoho_conn SET since = ?, last_run = ?, last_ok = ?, busy = ?, error = ? WHERE workspace = ?').bind(since, Date.now(), now(), left ? 1 : 0, missed ? 'This mailbox has more folders or mail than one check can list, so some emails may be missing.' : null, W),
+    db.prepare('DELETE FROM zoho_seen WHERE workspace = ? AND at < ?').bind(W, since - DAY),
+  ]);
+  return { read: batch.length, kept, left };
+}
+// Nothing is stored if the mailbox was disconnected while a check was running.
+async function store(db, W, mark, keep) {
+  const S = [], still = 'EXISTS (SELECT 1 FROM zoho_conn WHERE workspace = ?1)';
+  if (keep.length) S.push(db.prepare(`INSERT OR IGNORE INTO zoho_mail (workspace, id, kind, folder, at, data) SELECT ?1, value->>'id', value->>'kind', value->>'folder', value->>'at', value->>'data' FROM json_each(?2) WHERE ${still}`).bind(W, JSON.stringify(keep.map((k) => ({ ...k, data: JSON.stringify(k.data) })))));
+  if (mark.length) S.push(db.prepare(`INSERT OR REPLACE INTO zoho_seen (workspace, id, at, tries) SELECT ?1, value->>'id', value->>'at', value->>'tries' FROM json_each(?2) WHERE ${still}`).bind(W, JSON.stringify(mark)));
+  if (S.length) await db.batch(S);
+}
+async function runOne(env, conn) {
+  // Claim the run first, so the timer and "Check now" don't read the same mail at the same time.
+  const c = await env.DB.prepare('UPDATE zoho_conn SET last_run = ? WHERE workspace = ? AND last_run = ?').bind(Date.now(), conn.workspace, conn.last_run).run();
+  if (!c.meta.changes) return { read: 0, kept: 0, left: 0 };
+  try { return await poll(env, conn); }
+  catch (e) { await env.DB.prepare('UPDATE zoho_conn SET error = ?, busy = ? WHERE workspace = ?').bind(String(e.message || e).slice(0, 300), e.reconnect ? -1 : conn.busy, conn.workspace).run(); throw e; }
+}
+export async function zohoCron(env) {
+  if (!env.ZOHO_CLIENT_ID || !env.ZOHO_CLIENT_SECRET) return;
+  await ensureZohoSchema(env.DB);
+  const { results } = await env.DB.prepare('SELECT z.* FROM zoho_conn z JOIN workspaces w ON w.id = z.workspace WHERE w.locked = 0 AND z.busy >= 0 AND (z.busy = 1 OR z.last_run < ?) ORDER BY z.last_run LIMIT 1').bind(Date.now() - EVERY_MS).all();
+  for (const conn of results) try { const r = await runOne(env, conn); console.log(`Zoho: read ${r.read}, kept ${r.kept}, ${r.left} to go.`); } catch (e) { console.log('Zoho check failed: ' + e.message); }
+}
+
+// ---------- API for the website ----------
+// Kept emails still to be put on an RFQ. Ones already in the workspace's data (or whose RFQs are gone) are deleted here.
+async function waiting(db, W) {
+  const { results } = await db.prepare('SELECT id, kind, data FROM zoho_mail WHERE workspace = ? ORDER BY at DESC LIMIT 200').bind(W).all();
+  const items = results.map((r) => ({ id: r.id, kind: r.kind, ...JSON.parse(r.data) }));
+  if (!items.some((x) => x.kind === 'match')) return { items };
+  const row = await db.prepare('SELECT data FROM crm WHERE workspace = ?').bind(W).first(), text = row ? row.data : '{}', P = JSON.parse(text).pipeline || {};
+  const on = (k, id) => { const E = (P[k] || {}).emails || {}; return !!E['z' + id] || Object.values(E).some((e) => e && e.z === id); };
+  const gone = items.filter((x) => x.kind === 'match' && x.keys.every((k) => on(k, x.id) || (!P[k] && !x.picked))).map((x) => x.id);
+  if (gone.length) await db.prepare('DELETE FROM zoho_mail WHERE workspace = ? AND id IN (SELECT value FROM json_each(?))').bind(W, JSON.stringify(gone)).run();
+  const full = text.length > CRM_FULL;
+  return { items: items.filter((x) => !gone.includes(x.id) && !(full && x.kind === 'match')), full };
+}
+export async function zohoApi(request, env, me, path, h) {
+  const db = env.DB, { json, err, audit } = h, W = me.ws.id, url = new URL(request.url), ready = !!(env.ZOHO_CLIENT_ID && env.ZOHO_CLIENT_SECRET), redirect = url.origin + '/api/zoho/callback';
+  await ensureZohoSchema(db);
+  const post = request.method === 'POST';
+  if (post && request.headers.get('Origin') !== url.origin) return err(403, 'bad_origin', 'Use the BidPilot website for this.');
+  const adminOnly = () => err(403, 'admin_only', 'Only the administrator can change the Zoho connection.');
+  const conn = await db.prepare('SELECT * FROM zoho_conn WHERE workspace = ?').bind(W).first();
+
+  if (path === '' && request.method === 'GET') {
+    const st = { ready, admin: me.isAdmin, connected: !!conn, ...(me.isAdmin ? { redirect } : {}) };
+    return json(conn ? { ...st, address: conn.address, last: conn.last_ok, busy: conn.busy === 1, error: conn.error, reconnect: conn.busy === -1, ...(await waiting(db, W)) } : { ...st, items: [] });
+  }
+  if (path === 'connect' && post) {
+    if (!me.isAdmin) return adminOnly();
+    if (!ready) return err(400, 'not_ready', 'Add the two Zoho secrets in Cloudflare first.');
+    const state = b64(crypto.getRandomValues(new Uint8Array(24))).replace(/\+/g, '-').replace(/\//g, '_');
+    await db.batch([db.prepare('DELETE FROM zoho_state WHERE exp < ?').bind(Date.now()), db.prepare('INSERT INTO zoho_state (state, email, exp) VALUES (?,?,?)').bind(state, me.email, Date.now() + 10 * 60e3)]);
+    return json({ url: `${ACCOUNTS}/oauth/v2/auth?` + new URLSearchParams({ response_type: 'code', client_id: env.ZOHO_CLIENT_ID, scope: SCOPES, redirect_uri: redirect, access_type: 'offline', prompt: 'consent', state }) });
+  }
+  if (path === 'callback' && request.method === 'GET') {
+    const back = (r) => new Response(null, { status: 302, headers: { Location: url.origin + '/#zoho=' + r, 'Cache-Control': 'no-store' } });
+    if (!me.isAdmin || !ready) return back('failed');
+    const st = await db.prepare('DELETE FROM zoho_state WHERE state = ? AND email = ? AND exp > ? RETURNING state').bind(url.searchParams.get('state') || '', me.email, Date.now()).first();
+    if (!st) return back('expired');
+    const code = url.searchParams.get('code'); if (!code) return back('denied');
+    // Always finish on the US servers named above; a server named in the link is never trusted with the secret.
+    if ((url.searchParams.get('location') || 'us') !== 'us') return back('region');
+    try {
+      const t = await tokenCall(env, { grant_type: 'authorization_code', code, redirect_uri: redirect });
+      if (!t.refresh_token) return back('failed');
+      const acc = ((await mailApi(t.access_token)('/accounts')) || [])[0]; if (!acc || !acc.accountId) return back('nomail');
+      const address = acc.primaryEmailAddress || acc.mailboxAddress || '', own = [...new Set([address, acc.mailboxAddress, ...(acc.emailAddress || []).map((x) => x && x.mailId)].filter(Boolean).map(low))];
+      await db.batch([
+        ...['zoho_seen', 'zoho_mail'].map((x) => db.prepare(`DELETE FROM ${x} WHERE workspace = ?1 AND NOT EXISTS (SELECT 1 FROM zoho_conn WHERE workspace = ?1 AND account = ?2)`).bind(W, String(acc.accountId))),
+        db.prepare('INSERT OR REPLACE INTO zoho_conn (workspace, refresh, access, access_exp, account, address, own, since, by_email, created) VALUES (?,?,?,?,?,?,?,?,?,?)')
+          .bind(W, await seal(env, t.refresh_token), await seal(env, t.access_token), Date.now() + (Number(t.expires_in) || 3600) * 1000, String(acc.accountId), address, JSON.stringify(own),
+            conn && conn.account === String(acc.accountId) ? conn.since : Date.now() - BACKFILL_DAYS * DAY, me.email, now()),
+      ]);
+      await audit('zoho_connect', { address });
+      return back('ok');
+    } catch (e) { console.log('Zoho connect failed: ' + e.message); return back('failed'); }
+  }
+  if (path === 'disconnect' && post) {
+    if (!me.isAdmin) return adminOnly(); if (!conn) return json({ ok: true, revoked: true });
+    let revoked = false;
+    try { revoked = (await fetch(ACCOUNTS + '/oauth/v2/token/revoke', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ token: await unseal(env, conn.refresh) }) })).ok; } catch { /* told to the user below */ }
+    await db.batch(['zoho_conn', 'zoho_mail', 'zoho_seen'].map((t) => db.prepare(`DELETE FROM ${t} WHERE workspace = ?`).bind(W)));
+    await audit('zoho_disconnect', { address: conn.address, revoked });
+    return json({ ok: true, revoked });
+  }
+  if (path === 'check' && post) {
+    if (!me.isAdmin) return adminOnly(); if (!conn || !ready) return err(400, 'not_connected', 'Zoho is not connected.');
+    if (Date.now() - conn.last_run < 20e3) return json({ ok: true, read: 0, kept: 0, left: 0 });
+    try { return json({ ok: true, ...(await runOne(env, conn)) }); } catch (e) { return err(502, 'zoho', e.message); }
+  }
+  if ((path === 'pick' || path === 'dismiss') && post) {
+    const body = await request.json().catch(() => ({})) || {};
+    if (path === 'dismiss') {
+      const ids = (Array.isArray(body.ids) ? body.ids : []).map(String).slice(0, 200);
+      await db.prepare(`DELETE FROM zoho_mail WHERE workspace = ? AND kind = 'pick' AND id IN (SELECT value FROM json_each(?))`).bind(W, JSON.stringify(ids)).run();
+      return json({ ok: true });
+    }
+    const keys = (Array.isArray(body.keys) ? body.keys : []).filter((k) => typeof k === 'string' && k.length < 200).slice(0, 20), row = await db.prepare('SELECT * FROM zoho_mail WHERE workspace = ? AND id = ?').bind(W, String(body.id || '')).first();
+    if (!row || !keys.length) return err(400, 'bad_request', 'That email is no longer waiting. Refresh the list.');
+    if (!conn || !ready) return err(400, 'not_connected', 'Zoho is not connected.');
+    let text = '', missing = false;
+    try { text = await readMessage(mailApi(await accessToken(env, conn)), conn, row.folder, row.id); }
+    catch (e) { if (e.status !== 404 && e.status !== 400) return err(502, 'zoho', e.message); missing = true; }   // moved or deleted in Zoho: keep what we have
+    const data = { ...JSON.parse(row.data), keys, picked: true, note: newest(text).slice(0, NOTE_MAX) };
+    await db.prepare(`UPDATE zoho_mail SET kind = 'match', data = ? WHERE workspace = ? AND id = ?`).bind(JSON.stringify(data), W, row.id).run();
+    return json({ ok: true, missing, item: { id: row.id, kind: 'match', ...data } });
+  }
+  return err(404, 'not_found', 'Unknown API path.');
+}
