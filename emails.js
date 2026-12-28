@@ -2,8 +2,10 @@
 //   - Every RFQ's drawer lists the emails about it: who, when, which way, and when to follow up.
 //   - Quote requests and follow-ups drafted from BidPilot show up on their own (read from the quote records).
 //   - Anything else is added from a saved .eml file, by pasting the email, or by typing it in.
-// Nothing is sent from here and no mailbox is read. Files are parsed inside the browser.
+//   - With Zoho connected (worker/src/zoho.js), emails that match an RFQ are added on their own; unclear ones wait for a pick.
+// Nothing is sent from here. Files are parsed inside the browser.
 // Stored on the RFQ's pipeline record as emails: {id: {id, dir:'out'|'in', date, who, addr, subject, note, fu, fuDone, del, saved}}.
+// Emails from Zoho have the id 'z'+message id and ts (time sent); z is the Zoho id of an entry that was logged by hand first.
 // Follow-up dates are also added to the To-do list (todo.js) when it is loaded.
 // Loaded before the main script; BP_EMAIL.install() runs at the end of it.
 (function(){
@@ -16,7 +18,8 @@ const squash=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const mon=d=>d?new Date(d.slice(0,10)+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}):'';
 const nyDate=d=>d.toLocaleDateString('en-CA',{timeZone:'America/New_York'});
 // n days after today; a weekend moves to Monday.
-function inDays(n){const d=new Date(today+'T12:00');d.setDate(d.getDate()+n);while(d.getDay()%6===0)d.setDate(d.getDate()+1);return d.toLocaleDateString('en-CA')}
+function inDays(n,from=today){const d=new Date(from+'T12:00');d.setDate(d.getDate()+n);while(d.getDay()%6===0)d.setDate(d.getDate()+1);return d.toLocaleDateString('en-CA')}
+const gap=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function hash(s){let a=5381,b=52711;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=(a*33^c)>>>0;b=(b*31^c)>>>0}return 'm'+a.toString(36)+b.toString(36)}
 
@@ -25,9 +28,11 @@ const live=k=>Object.values((pipe[k]||{}).emails||{}).filter(e=>e&&!e.del);
 const supByAddr=a=>a?sups().find(s=>plain(s.email)===plain(a)):null;
 // Logged emails plus the quote requests and follow-ups BidPilot already recorded, newest first.
 function timeline(k){
-  const out=live(k).map(e=>({...e}));
+  const L=live(k),out=L.map(e=>({...e}));
+  // The email itself replaces its "Drafted" line once Zoho shows it was sent.
+  const wasSent=(s,d)=>L.some(e=>e.dir==='out'&&(e.ts||e.z)&&plain(e.addr)===plain(s.email)&&gap(d,e.date)>=0&&gap(d,e.date)<=3);
   for(const[sid,q]of Object.entries((pipe[k]||{}).quotes||{})){const s=CRM.suppliers[sid];if(!q||!s)continue;
-    const add=(date,subject)=>out.push({auto:true,dir:'out',date,subject,who:s.name||s.cage,addr:s.email||''});
+    const add=(date,subject)=>wasSent(s,date)||out.push({auto:true,dir:'out',date,subject,who:s.name||s.cage,addr:s.email||''});
     if(q.requested)add(q.requested,'Quote request');for(const d of q.fu||[])add(d,'Follow-up on the quote request')}
   return out.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.saved||'').localeCompare(a.saved||''))}
 // Last date this supplier emailed back about this RFQ ('' if never). bids.js uses it to stop "hasn't answered" reminders.
@@ -51,7 +56,7 @@ function save(r,e){
   p.emails[e.id]=e;p.saved=nowIso();pipe[k]=p;
   if(e.fu&&!e.fuDone&&(!old||old.fu!==e.fu))todoAdd(k,e);
   crmSave();pipeCount();return e}
-function remove(k,id){const e=((pipe[k]||{}).emails||{})[id];if(!e)return;closeFu(e);pipe[k].emails[id]={id,del:true,saved:nowIso()};pipe[k].saved=nowIso();crmSave()}
+function remove(k,id){const e=((pipe[k]||{}).emails||{})[id];if(!e)return;closeFu(e);pipe[k].emails[id]={id,del:true,saved:nowIso(),...(e.z?{z:e.z}:{})};pipe[k].saved=nowIso();crmSave()}
 function doneFu(k,id){const e=((pipe[k]||{}).emails||{})[id];if(!e)return;closeFu(e);pipe[k].saved=nowIso();crmSave()}
 // Every open follow-up on RFQs still in play, soonest first.
 function followUps(){const out=[];
@@ -63,6 +68,58 @@ function backfill(){if(!G.BP_TODO)return;let n=0;for(const x of followUps())if(!
 
 // Used when two devices saved the same RFQ: keep the newest copy of each email.
 function merge(a,b){const o={...(a||{})};for(const[id,e]of Object.entries(b||{}))if(!o[id]||(e.saved||'')>(o[id].saved||''))o[id]=e;return o}
+
+// ---------- Zoho ----------
+// One matched email onto one RFQ. The RFQ's own "saved" time is left alone, so this can't win over edits made on another device.
+const subj=s=>plain(s).replace(/^((re|fw|fwd)\s*:\s*)+/,'');
+function addZoho(k,m){
+  const p=pipe[k];if(!p)return false;const id='z'+m.id,E=p.emails=p.emails||{};
+  if(E[id]||Object.values(E).some(x=>x.z===m.id))return false;
+  const e={id,dir:m.dir,date:m.date,ts:m.ts,who:m.who,addr:m.addr,subject:m.subject,note:m.note||'',fu:'',saved:nowIso()};
+  // Already logged by hand, or as a draft that has now been sent: keep that entry.
+  const dup=live(k).find(x=>!x.ts&&!x.z&&x.dir===e.dir&&sameParty(x,e)&&subj(x.subject)===subj(e.subject)&&(x.draft?gap(x.date,e.date)>=0&&gap(x.date,e.date)<=3:x.date===e.date));
+  if(dup){dup.z=m.id;dup.ts=m.ts;dup.date=e.date;dup.note=dup.note||e.note;delete dup.draft;dup.saved=nowIso();return true}
+  const before=x=>x.date<e.date||(x.date===e.date&&(x.ts||Date.parse(x.saved))<e.ts);
+  const old=live(k).filter(x=>x.fu&&fuOpen(x)&&sameParty(x,e)&&before(x));
+  if(e.dir==='out'&&old.length)e.fu=[inDays(3,e.date),...old.map(fuDue)].sort().pop();   // you wrote again: the follow-up moves along
+  E[id]=e;old.forEach(closeFu);if(e.fu)todoAdd(k,e);return true}
+let ZO=null,zoT=0;
+async function pullZoho(force){
+  if(!SERVER||(!force&&Date.now()-zoT<60e3))return;zoT=Date.now();
+  let g;try{g=await api('GET','zoho')}catch{return}
+  if(!g.ok)return;ZO=g.json;const hit=new Set();
+  for(const m of ZO.items||[])if(m.kind==='match')for(const k of m.keys)if(addZoho(k,m))hit.add(k);
+  if(hit.size){crmSave();if(CUR_KEY&&hit.has(CUR_KEY))drawer(pipe[CUR_KEY].row);if(!$('#pipeView').classList.contains('hidden')&&!$('#pipePane').classList.contains('hidden'))G.renderPipe()}
+  badge()}
+const picks=()=>((ZO&&ZO.items)||[]).filter(m=>m.kind==='pick');
+function zohoHtml(){
+  if(!ZO||(!ZO.connected&&!ZO.admin))return '';
+  const box=h=>`<div class="emZo">${h}</div>`;
+  if(!ZO.connected)return ZO.ready?box(`<div><b>Zoho Mail isn't connected.</b> <span class="small">Connect it (read only) and emails land on their RFQ by themselves.</span></div><button class="btn p" id="zoC">Connect Zoho</button>`)
+    :box(`<details><summary><b>Set up Zoho Mail (read only)</b></summary><ol><li>In the Zoho API Console (api-console.zoho.com), signed in as the mailbox you want to connect, add a client and choose <b>Server-based Applications</b>.</li><li>Client name: <b>BidPilot</b>. Homepage URL: <b>${esc(location.origin)}</b>. Authorized redirect URI: <b class="emSel1">${esc(ZO.redirect||'')}</b></li><li>In Cloudflare, open <b>Workers &amp; Pages → bidpilot-api → Settings → Variables and Secrets</b>. Add two entries of type <b>Secret</b>: <b>ZOHO_CLIENT_ID</b> and <b>ZOHO_CLIENT_SECRET</b>, with the two codes Zoho shows. Deploy.</li><li>Reload BidPilot and click <b>Connect Zoho</b> here.</li></ol></details>`);
+  const t=ZO.last?new Date(ZO.last).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+  return box(`<div><b>Zoho connected:</b> ${esc(ZO.address)} <span class="small">read only · ${t?'checked '+t:'first check within 5 minutes'}${ZO.busy&&t?' · still reading the last 30 days':''}</span>${ZO.error?`<div class="tag t-warn" style="white-space:normal">${esc(ZO.error)}</div>`:''}${ZO.full?'<div class="tag t-warn" style="white-space:normal">Your workspace is almost full, so new emails are on hold. Remove old RFQs from the pipeline to make room.</div>':''}</div>${ZO.admin?`<div class="emAct">${ZO.reconnect?'<button class="btn p" id="zoC">Connect again</button>':'<button class="btn" id="zoK">Check now</button>'}<button class="btn" id="zoX">Disconnect</button></div>`:''}`)}
+function pickHtml(){const L=picks();if(!L.length)return '';
+  return `<div class="bar" style="margin-top:14px"><h3 class="bbH" style="margin:0">Choose the RFQ (${L.length})</h3><button class="btn" id="zoDA">Dismiss all</button></div><div class="small">BidPilot knows the sender or an RFQ number, but can't tell which RFQ these belong to. The text is only saved once you choose.</div>
+  ${L.slice(0,40).map(m=>`<div class="emRow" data-z="${esc(m.id)}"><div class="emTop"><div class="emWho">${arrow(m)} <b>${esc(m.who||m.addr)}</b> <span class="small">${mon(m.date)}${m.who?' · '+esc(m.addr):''}</span></div></div><div class="emSub">${esc(m.subject||'(no subject)')}</div>
+    <div class="emPk"><select aria-label="RFQ for this email">${pickOpts(m)}</select><button class="btn p zoP">Add</button><button class="btn zoD">Dismiss</button></div></div>`).join('')}`}
+function pickOpts(m){const o=r=>`<option value="${esc(key(r))}">${esc(r[4])} · ${esc(r[0])}</option>`,near=m.keys.filter(k=>pipe[k]).map(k=>pipe[k].row),found=(m.sols||[]).flatMap(s=>D.rows.filter(r=>r[0]===s&&!pipe[key(r)])).slice(0,20);
+  const rest=Object.entries(pipe).filter(([k,p])=>p&&p.row&&!m.keys.includes(k)).map(([,p])=>p.row).sort((a,b)=>(a[4]||'').localeCompare(b[4]||''));
+  return `<option value="">Choose…</option>${near.length?`<optgroup label="Likely">${near.map(o).join('')}</optgroup>`:''}${found.length?`<optgroup label="Named in the email, not in your pipeline yet">${found.map(o).join('')}</optgroup>`:''}<optgroup label="Your pipeline">${rest.map(o).join('')}</optgroup>`}
+function wireZoho(box){
+  const on=(s,f)=>{const b=box.querySelector(s);if(b)b.onclick=async()=>{b.disabled=true;try{await f(b)}finally{b.disabled=false}}},shown=()=>!$('#modalBg').classList.contains('hidden')&&!!document.querySelector('#modalBox .emDrop');
+  const redo=async()=>{await pullZoho(true);if(shown())overview()},fail=g=>toast(esc((g.json&&g.json.message)||'That didn\'t work. Try again.'));
+  on('#zoC',async()=>{const g=await api('POST','zoho/connect',{});if(g.ok&&/^https:\/\/accounts\.zoho\.com\//.test(g.json.url))location.href=g.json.url;else fail(g)});
+  on('#zoK',async b=>{b.textContent='Checking…';const g=await api('POST','zoho/check',{});if(!g.ok)fail(g);else toast(g.json.read?`Read ${g.json.read} new email${g.json.read===1?'':'s'}, ${g.json.kept} matched.${g.json.left?` ${g.json.left} more to read.`:''}`:'No new emails.');await redo()});
+  on('#zoX',async()=>{if(!confirm('Disconnect Zoho? BidPilot stops reading your mailbox. Emails already on your RFQs stay.'))return;const g=await api('POST','zoho/disconnect',{});if(!g.ok)return fail(g);toast(g.json.revoked?'Zoho disconnected.':'Disconnected here, but Zoho didn\'t confirm. Also remove BidPilot under Connected Apps at accounts.zoho.com.');await redo()});
+  const drop=async ids=>{const g=await api('POST','zoho/dismiss',{ids});if(!g.ok)return fail(g);await redo()};
+  on('#zoDA',()=>drop(picks().map(m=>m.id)));
+  box.querySelectorAll('[data-z]').forEach(el=>{const id=el.dataset.z;el.querySelector('.zoD').onclick=()=>drop([id]);
+    el.querySelector('.zoP').onclick=async ev=>{const k=el.querySelector('select').value;if(!k)return toast('Choose the RFQ first.');const b=ev.currentTarget;b.disabled=true;
+      const g=await api('POST','zoho/pick',{id,keys:[k]});if(!g.ok){b.disabled=false;return fail(g)}
+      if(!pipe[k]){const r=D.rows.find(x=>key(x)===k);if(r)addToPipe(r,'Watching')}
+      addZoho(k,g.json.item);crmSave();pipeCount();toast(g.json.missing?'Added. The text couldn\'t be read because the email was moved or deleted in Zoho.':'Email added.');refresh(CUR_KEY&&pipe[CUR_KEY]&&pipe[CUR_KEY].row);await redo()}})}
+const ZO_MSG={ok:'Zoho connected. Emails start showing on your RFQs within a few minutes.',denied:'Zoho wasn\'t connected because the request was declined.',expired:'That sign-in took too long. Click Connect Zoho again.',region:'This Zoho account isn\'t on Zoho\'s US servers, which this connection needs.',nomail:'That Zoho login has no mailbox. Sign in to Zoho as the mailbox you want, then connect again.',failed:'Zoho didn\'t connect. Check the two secrets in Cloudflare, then try again.'};
 
 // ---------- reading an email ----------
 const bytes=s=>Uint8Array.from(s,c=>c.charCodeAt(0)&255);
@@ -195,9 +252,11 @@ function overview(){
   const line=x=>`<div class="emGrp"><a href="#" class="emOpen" data-k="${esc(x.k)}">${esc(pipe[x.k].row[0])} · ${esc(pipe[x.k].row[4])}</a>${rowHtml(x.k,x.e)}</div>`;
   modal(`<div class="bar"><strong>📧 Emails</strong><button class="btn" id="mX">✕</button></div>
   <label class="emDrop" for="emFiles"><b>Add saved emails (.eml)</b><span>Drop them here or click to choose. BidPilot finds the RFQ for each one.</span><input type="file" id="emFiles" accept=".eml,message/rfc822" multiple></label>
+  ${zohoHtml()}${pickHtml()}
   <h3 class="bbH">Follow-ups (${F.length})</h3>${F.map(line).join('')||'<div class="small">No follow-ups set.</div>'}
   <h3 class="bbH">Recent emails (${A.length})</h3>${A.slice(0,40).map(line).join('')||'<div class="small">No emails logged yet.</div>'}`);
   const box=$('#modalBox');box.classList.add('wide');$('#mX').onclick=closeModal;
+  wireZoho(box);
   $('#emFiles').onchange=ev=>importFiles([...ev.target.files]);
   box.querySelectorAll('.emOpen').forEach(a=>a.onclick=ev=>{ev.preventDefault();closeModal();openDrawer(pipe[a.dataset.k].row)});
   wireRows(box,()=>{refresh(CUR_KEY&&pipe[CUR_KEY]&&pipe[CUR_KEY].row);overview()})}
@@ -222,7 +281,7 @@ async function importFiles(files,r0){
     if(!n)return toast('Choose an RFQ first.');
     toast(`${n} email${n===1?'':'s'} saved.${skip?` ${skip} had no RFQ chosen and ${skip===1?'was':'were'} not saved.`:''}`);closeModal();refresh(r0||(CUR_KEY&&pipe[CUR_KEY]&&pipe[CUR_KEY].row))}}
 
-function badge(){const b=document.getElementById('emBadge');if(!b)return;const n=followUps().filter(x=>x.due<=today).length;b.innerHTML=n?`<span class="tag t-warn">${n}</span>`:''}
+function badge(){const b=document.getElementById('emBadge');if(!b)return;const n=followUps().filter(x=>x.due<=today).length;const c=picks().length;b.innerHTML=(n?`<span class="tag t-warn" title="Follow-ups due">${n}</span>`:'')+(c?` <span class="tag t-acc" title="Emails waiting for you to choose the RFQ">${c} to sort</span>`:'')}
 function pipeFlags(){badge();
   document.querySelectorAll('#pb tr[data-k]').forEach(tr=>{const k=tr.dataset.k,T=live(k),td=tr.children[7];if(!T.length||!td||td.querySelector('.emFlag'))return;
     const l=T.sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0],due=!CLOSED.includes(pipe[k].status)&&T.some(e=>fuOpen(e)&&fuDue(e)<=today);
@@ -233,6 +292,8 @@ function install(){
 .emRow{border-top:1px solid var(--line);padding:8px 0;font-size:13px}.emTop{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}.emWho{min-width:0;overflow-wrap:anywhere}
 .emAct{display:flex;gap:4px}.emAct .btn{font-size:12px;padding:3px 8px;text-decoration:none}.emSub{margin-top:3px;overflow-wrap:anywhere}.emRow summary{cursor:pointer;margin-top:3px;overflow-wrap:anywhere}
 .emNote{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px;padding:8px;border:1px solid var(--line);border-radius:8px;max-height:260px;overflow:auto}
+.emZo{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px;font-size:13px}.emZo summary{cursor:pointer}.emZo ol{margin:8px 0 0;padding-left:20px}.emZo li{margin:6px 0;overflow-wrap:anywhere}.emSel1{user-select:all}
+.emPk{display:flex;gap:6px;margin-top:6px}.emPk select{flex:1;min-width:0}
 .emHint{border-top:1px solid var(--line);padding-top:6px}.emGrp{border-top:1px solid var(--line);padding-top:8px}.emGrp .emRow{border-top:0;padding-top:3px}.emGrp .emOpen{font-weight:700;font-size:13px}
 label.emDrop,label.emPick{letter-spacing:normal}#emBox .bar h3{border:0;padding:0}label.emDrop{display:block;border:1px dashed var(--mute);border-radius:10px;padding:14px;text-align:center;text-transform:none;font-size:13px;font-weight:400;cursor:pointer}.emDrop b,.emDrop span{display:block}.emDrop input{width:auto;margin-top:8px;max-width:100%}
 .emOver{outline:2px dashed var(--acc);outline-offset:4px;border-radius:8px}
@@ -251,6 +312,10 @@ label.emPick{display:flex;gap:8px;align-items:flex-start;text-transform:none;fon
   document.addEventListener('drop',e=>{const z=zone(e.target);clear();if(!z)return;e.preventDefault();const f=[...e.dataTransfer.files];
     if(!f.length)return toast('That didn\'t come through as a file. Save the email as .eml first, then drop the file.');
     importFiles(f,z.id==='emBox'&&CUR_KEY?((pipe[CUR_KEY]||{}).row||D.rows.find(x=>key(x)===CUR_KEY)):null)});
-  addEventListener('load',()=>setTimeout(backfill,0));badge()}
-G.BP_EMAIL={install,merge,repliedAt,timeline,followUps,overview,parseEml,parsePaste,match};
+  addEventListener('load',()=>setTimeout(backfill,0));badge();
+  // Zoho: look after the first sync, then every few minutes while the page is in view.
+  const z=/^#zoho=(\w+)$/.exec(location.hash);if(z)history.replaceState(null,'',location.pathname+location.search);
+  addEventListener('load',()=>Promise.resolve(G.BP_READY).then(()=>pullZoho(true)).then(()=>{if(z&&SERVER){$('#tabPipe').click();overview();toast(ZO_MSG[z[1]]||ZO_MSG.failed)}}).catch(e=>console.error('zoho',e)));
+  setInterval(()=>{if(!document.hidden)pullZoho()},3*60e3)}
+G.BP_EMAIL={install,pull:pullZoho,merge,repliedAt,timeline,followUps,overview,parseEml,parsePaste,match};
 })();

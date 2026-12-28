@@ -97,7 +97,18 @@ Each RFQ's drawer has a **📧 Emails** list: who, when, sent or received, and w
 - **Add anything else** with **+ Add email**: paste the email, choose a saved `.eml` file, or type it in. In Thunderbird, save an email with **File → Save As → File**. You can also drop `.eml` files on the list.
 - **Several at once:** **Manage → 📧 Emails** takes many `.eml` files and finds the RFQ for each by solicitation number, NSN, part number, or an address you already emailed. You confirm before anything is saved.
 - **Follow-ups:** a sent email gets a follow-up date 3 days out (moved off weekends), which you can change or clear. A newer email to or from the same person closes it. Due ones are counted on the Emails button and flagged in the pipeline, and they go on the To-do list when that is installed. A logged supplier reply also stops the "hasn't answered" reminder for that RFQ.
-- BidPilot doesn't connect to your mailbox. Files are read in your browser, and only the details plus the first 1,500 characters of text are saved with the RFQ. Attachments are not kept.
+- Saved files are read in your browser, and only the details plus the first 1,500 characters of text are saved with the RFQ. Attachments are not kept.
+
+### Zoho Mail connection (optional, read only)
+
+With Zoho connected, BidPilot checks the mailbox about every 10 minutes and puts emails, sent and received, on their RFQ. The administrator sets it up from **Manage → 📧 Emails**, where the steps are listed.
+
+- **Access:** three read-only Zoho permissions (messages, folder names, account address). BidPilot can't send, delete or change mail. The permission covers the whole mailbox, so each new email is read once to look for a match. Spam, Trash and Drafts are skipped.
+- **Saved:** emails that name a solicitation or contract number, NSN or part number in the pipeline, with up to 800 characters of text. If only the address is known, or it could be several RFQs, BidPilot keeps the sender, subject and date and asks you under **Choose the RFQ**. For everything else it keeps only Zoho's message number.
+- **Who sees it:** everyone in the workspace, like the rest of the pipeline.
+- **Follow-ups:** a reply closes the open follow-up with that person, and a new email from you moves it 3 days on. Emails without an open follow-up don't get one by themselves.
+- The first run goes back 30 days. The connection uses `ZOHO_CLIENT_ID` and `ZOHO_CLIENT_SECRET`, added as Secrets on the `bidpilot-api` Worker in Cloudflare, never in this repo. Zoho's tokens are stored encrypted. US Zoho accounts only.
+- **Turn it off** with **Disconnect**, or under Connected Apps at accounts.zoho.com. Emails already on RFQs stay.
 
 ## DIBBS batch quote export
 

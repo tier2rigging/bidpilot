@@ -7,6 +7,7 @@
 // Storage: Cloudflare D1 (SQLite). Tables are created on first use.
 
 import { sendReminders, pushApi } from './reminders.js';
+import { zohoCron, zohoApi } from './zoho.js';
 
 const JSONH = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: JSONH });
@@ -310,7 +311,7 @@ async function startDailyUpdate(env) {
 
 export default {
   async scheduled(event, env) {
-    if (event.cron === '*/5 * * * *') { await ensureSchema(env.DB); await sendReminders(env); return; }
+    if (event.cron === '*/5 * * * *') { await ensureSchema(env.DB); try { await sendReminders(env); } finally { await zohoCron(env); } return; }
     await startDailyUpdate(env);
   },
   async fetch(request, env) {
@@ -381,6 +382,7 @@ export default {
         return json({ ok: true, companySaved: !!body.company });
       }
 
+      if (path === 'zoho' || path.startsWith('zoho/')) return zohoApi(request, env, { email, ws, isAdmin }, path.slice(5), { json, err, audit: (action, detail) => audit(db, email, action, detail) });
       if (path.startsWith('push/')) return pushApi(request, db, email, path.slice(5));
 
       if (path.startsWith('admin/')) {
