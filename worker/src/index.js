@@ -6,6 +6,8 @@
 //
 // Storage: Cloudflare D1 (SQLite). Tables are created on first use.
 
+import { sendReminders, pushApi } from './reminders.js';
+
 const JSONH = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: JSONH });
 const err = (status, code, message) => json({ error: code, message }, status);
@@ -307,7 +309,10 @@ async function startDailyUpdate(env) {
 }
 
 export default {
-  async scheduled(event, env) { await startDailyUpdate(env); },
+  async scheduled(event, env) {
+    if (event.cron === '*/5 * * * *') { await ensureSchema(env.DB); await sendReminders(env); return; }
+    await startDailyUpdate(env);
+  },
   async fetch(request, env) {
     const url = new URL(request.url);
     if (!url.pathname.startsWith('/api/')) return fetch(request); // static site passes through
@@ -345,6 +350,10 @@ export default {
       if (path === 'crm' && request.method === 'PUT') {
         const body = await request.json().catch(() => null);
         if (!body || typeof body.data !== 'object' || typeof body.version !== 'number') return err(400, 'bad_request', 'Expected {version, data}.');
+        if (!('todos' in body.data)) {   // a browser tab still running the version from before the To-do list: keep the list
+          const kept = await db.prepare(`SELECT json_extract(data, '$.todos') AS t FROM crm WHERE workspace = ?`).bind(ws.id).first();
+          if (kept && kept.t) body.data.todos = JSON.parse(kept.t);
+        }
         const text = JSON.stringify(body.data);
         if (text.length > MAX_CRM_BYTES) return err(413, 'too_large', 'This workspace’s data is over the 1.8 MB limit.');
         let res;
@@ -371,6 +380,8 @@ export default {
         }
         return json({ ok: true, companySaved: !!body.company });
       }
+
+      if (path.startsWith('push/')) return pushApi(request, db, email, path.slice(5));
 
       if (path.startsWith('admin/')) {
         if (!isAdmin) return err(403, 'admin_only', 'Administrator only.');
