@@ -75,10 +75,10 @@ const subj=s=>plain(s).replace(/^((re|fw|fwd)\s*:\s*)+/,'');
 function addZoho(k,m){
   const p=pipe[k];if(!p)return false;const id='z'+m.id,E=p.emails=p.emails||{};
   if(E[id]||Object.values(E).some(x=>x.z===m.id))return false;
-  const e={id,dir:m.dir,date:m.date,ts:m.ts,who:m.who,addr:m.addr,subject:m.subject,note:m.note||'',fu:'',saved:nowIso()};
+  const e={id,dir:m.dir,date:m.date,ts:m.ts,...(m.th?{th:m.th}:{}),who:m.who,addr:m.addr,subject:m.subject,note:m.note||'',fu:'',saved:nowIso()};
   // Already logged by hand, or as a draft that has now been sent: keep that entry.
   const dup=live(k).find(x=>!x.ts&&!x.z&&x.dir===e.dir&&sameParty(x,e)&&subj(x.subject)===subj(e.subject)&&(x.draft?gap(x.date,e.date)>=0&&gap(x.date,e.date)<=3:x.date===e.date));
-  if(dup){dup.z=m.id;dup.ts=m.ts;dup.date=e.date;dup.note=dup.note||e.note;delete dup.draft;dup.saved=nowIso();return true}
+  if(dup){dup.z=m.id;if(m.th)dup.th=m.th;dup.ts=m.ts;dup.date=e.date;dup.note=dup.note||e.note;delete dup.draft;dup.saved=nowIso();return true}
   const before=x=>x.date<e.date||(x.date===e.date&&(x.ts||Date.parse(x.saved))<e.ts);
   const old=live(k).filter(x=>x.fu&&fuOpen(x)&&sameParty(x,e)&&before(x));
   if(e.dir==='out'&&old.length)e.fu=[inDays(3,e.date),...old.map(fuDue)].sort().pop();   // you wrote again: the follow-up moves along
@@ -100,7 +100,7 @@ function zohoHtml(){
   const t=ZO.last?new Date(ZO.last).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
   return box(`<div><b>Zoho connected:</b> ${esc(ZO.address)} <span class="small">read only · ${t?'checked '+t:'first check within 5 minutes'}${ZO.busy&&t?' · still reading the last 30 days':''}</span>${ZO.error?`<div class="tag t-warn" style="white-space:normal">${esc(ZO.error)}</div>`:''}${ZO.full?'<div class="tag t-warn" style="white-space:normal">Your workspace is almost full, so new emails are on hold. Remove old RFQs from the pipeline to make room.</div>':''}</div>${ZO.admin?`<div class="emAct">${ZO.reconnect?'<button class="btn p" id="zoC">Connect again</button>':'<button class="btn" id="zoK">Check now</button>'}<button class="btn" id="zoX">Disconnect</button></div>`:''}`)}
 function pickHtml(){const L=picks();if(!L.length)return '';
-  return `<div class="bar" style="margin-top:14px"><h3 class="bbH" style="margin:0">Choose the RFQ (${L.length})</h3><button class="btn" id="zoDA">Dismiss all</button></div><div class="small">BidPilot knows the sender or an RFQ number, but can't tell which RFQ these belong to. The text is only saved once you choose.</div>
+  return `<div class="bar" style="margin-top:14px"><h3 class="bbH" style="margin:0">Choose the RFQ (${L.length})</h3><button class="btn" id="zoDA">Dismiss all</button></div><div class="small">BidPilot knows the sender or an RFQ number, but can't tell which RFQ these belong to. The text is only saved once you choose. The rest of the same conversation goes to the RFQ you pick.</div>
   ${L.slice(0,40).map(m=>`<div class="emRow" data-z="${esc(m.id)}"><div class="emTop"><div class="emWho">${arrow(m)} <b>${esc(m.who||m.addr)}</b> <span class="small">${mon(m.date)}${m.who?' · '+esc(m.addr):''}</span></div></div><div class="emSub">${esc(m.subject||'(no subject)')}</div>
     <div class="emPk"><select aria-label="RFQ for this email">${pickOpts(m)}</select><button class="btn p zoP">Add</button><button class="btn zoD">Dismiss</button></div></div>`).join('')}`}
 function pickOpts(m){const o=r=>`<option value="${esc(key(r))}">${esc(r[4])} · ${esc(r[0])}</option>`,near=m.keys.filter(k=>pipe[k]).map(k=>pipe[k].row),found=(m.sols||[]).flatMap(s=>D.rows.filter(r=>r[0]===s&&!pipe[key(r)])).slice(0,20);
@@ -118,7 +118,7 @@ function wireZoho(box){
     el.querySelector('.zoP').onclick=async ev=>{const k=el.querySelector('select').value;if(!k)return toast('Choose the RFQ first.');const b=ev.currentTarget;b.disabled=true;
       const g=await api('POST','zoho/pick',{id,keys:[k]});if(!g.ok){b.disabled=false;return fail(g)}
       if(!pipe[k]){const r=D.rows.find(x=>key(x)===k);if(r)addToPipe(r,'Watching')}
-      addZoho(k,g.json.item);crmSave();pipeCount();toast(g.json.missing?'Added. The text couldn\'t be read because the email was moved or deleted in Zoho.':'Email added.');refresh(CUR_KEY&&pipe[CUR_KEY]&&pipe[CUR_KEY].row);await redo()}})}
+      const n=g.json.items.length;for(const m of g.json.items)addZoho(k,m);crmSave();pipeCount();toast(g.json.missing?'Added. The text couldn\'t be read because the email was moved or deleted in Zoho.':n>1?`${n} emails from this conversation added.`:'Email added.');refresh(CUR_KEY&&pipe[CUR_KEY]&&pipe[CUR_KEY].row);await redo()}})}
 const ZO_MSG={ok:'Zoho connected. Emails start showing on your RFQs within a few minutes.',denied:'Zoho wasn\'t connected because the request was declined.',expired:'That sign-in took too long. Click Connect Zoho again.',region:'This Zoho account isn\'t on Zoho\'s US servers, which this connection needs.',nomail:'That Zoho login has no mailbox. Sign in to Zoho as the mailbox you want, then connect again.',failed:'Zoho didn\'t connect. Check the two secrets in Cloudflare, then try again.'};
 
 // ---------- reading an email ----------
@@ -176,7 +176,8 @@ function match(e){
   const t=squash(e.subject+' '+e.text),raw=' '+String(e.subject+' '+e.text).toUpperCase()+' ',hit=new Map();
   const put=(r,why,rank)=>{const k=key(r),o=hit.get(k);if(!o||rank<o.rank)hit.set(k,{r,why,rank})};
   const word=x=>{const i=raw.indexOf(x);return i>=0&&!/[A-Z0-9]/.test(raw[i-1])&&!/[A-Z0-9]/.test(raw[i+x.length]||' ')};
-  const inPipe=new Set();
+  const inPipe=new Set(),pos=raw.match(/\bT2R-\d{6}-[A-Z0-9]{4}\b/g)||[];
+  if(pos.length){const L=trkLines().filter(x=>x.p),end=s=>squash(s).slice(-4);for(const n of new Set(pos)){const own=L.filter(x=>x.po.toUpperCase().includes(n)),l=own.length?own:L.filter(x=>[x.id,x.sol].some(s=>end(s)===end(n)));for(const x of l)put(x.p.row,'your PO number',l.length===1||own.length?1:4)}}
   for(const p of Object.values(pipe)){if(!p||!p.row)continue;const r=p.row;inPipe.add(r[0]);
     if(t.includes(squash(r[0])))put(r,'solicitation number',1);
     else if(/^\d{13}$/.test(r[1])&&t.includes(r[1]))put(r,'NSN',2);

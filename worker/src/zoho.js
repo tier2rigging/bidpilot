@@ -1,6 +1,7 @@
 // BidPilot — read-only Zoho Mail connection. Puts emails on the RFQ they are about.
 // Every few minutes (cron in wrangler.toml) this lists new mail in the connected mailbox, reads each message once, and
-//   - keeps it for the RFQ when it names a solicitation or contract number, NSN or part number in the bid pipeline
+//   - keeps it for the RFQ when it names a solicitation, contract or PO number, NSN or part number in the bid pipeline,
+//     or carries on a conversation already filed there
 //   - keeps only sender, subject and date when just the address is known, or it can't tell which RFQ; a person picks
 //   - otherwise keeps nothing but the message's id, so it isn't read again
 // The website (emails.js) moves kept emails into the RFQ's record; rows here are deleted once they are there.
@@ -78,7 +79,7 @@ function mailApi(token) {
     api.calls++;
     const r = await fetch(MAIL + path, { headers: { Authorization: 'Zoho-oauthtoken ' + token, Accept: 'application/json' } });
     // Ids are longer than a JavaScript number can hold, so keep them as text.
-    const text = (await r.text()).replace(/"(messageId|folderId|accountId)"\s*:\s*(\d+)/g, '"$1":"$2"');
+    const text = (await r.text()).replace(/"(messageId|folderId|accountId|threadId)"\s*:\s*(\d+)/g, '"$1":"$2"');
     if (!r.ok) throw new ZohoError(`Zoho Mail answered HTTP ${r.status}.`, r.status);
     return JSON.parse(text).data;
   };
@@ -104,15 +105,33 @@ const addrs = (s) => unent(s).match(/[A-Z0-9._%+'-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) 
 const nameOf = (s) => { const t = unent(s), n = t.split('<')[0].replace(/["']/g, '').trim(); return t.includes('<') && !n.includes('@') ? n : ''; };
 
 // Which pipeline RFQs is this about? {kind:'match', keys, why} | {kind:'pick', keys, sols, why} | null (keep nothing)
-export function matchMail(subject, text, addr, crm) {
+const bareSubj = (s) => low(s).replace(/^((re|fw|fwd)\s*:\s*)+/, '').replace(/\s+/g, ' ');
+const sameTalk = (a, b) => (!!a.th && a.th === b.th) || (!!a.addr && low(a.addr) === low(b.addr) && bareSubj(a.subject).length >= 8 && bareSubj(a.subject) === bareSubj(b.subject));
+// Quote, order and tracking numbers: 6 or more digits in a row. Not dates (20261228) or NSNs.
+const refsIn = (s) => (String(s || '').toUpperCase().match(/\b[A-Z0-9]*\d{6}[A-Z0-9]*(?:-\d{1,3})*\b/g) || []).filter((x) => !/^(20\d{6}|\d{6}|\d{13})$/.test(x));
+const last4 = (s) => squash(s).slice(-4);
+export function matchMail(subject, text, addr, crm, th) {
   const raw = ` ${subject}\n${text} `.toUpperCase(), sq = squash(raw), P = Object.entries(crm.pipeline || {}).filter(([, p]) => p && p.row && p.row[0]);
   const num = P.filter(([, p]) => [p.row[0], p.won && p.won.order, p.won && p.won.contract].some((x) => squash(x).length >= 10 && sq.includes(squash(x))));
-  if (num.length) return { kind: 'match', keys: num.map((x) => x[0]), why: 'solicitation number' };
+  const has = (t) => { for (let i = raw.indexOf(t); i >= 0; i = raw.indexOf(t, i + 1)) if (!/[A-Z0-9]/.test(raw[i - 1]) && !/[A-Z0-9]/.test(raw[i + t.length] || ' ')) return true; return false; };
+  // Your own PO and quote numbers: T2R-YYMMDD-, then the last 4 of the contract or solicitation. A PO saved on the order counts first.
+  const O = Object.entries(crm.orders || {}).filter(([, o]) => o), orderOf = (p) => { const n = p.won && squash(p.won.order || p.won.contract); return n ? O.filter(([id, o]) => id.split('|').some((x) => squash(x) === n) || squash(o.order || o.contract) === n).map((x) => x[1]) : []; };
+  const pos = [...new Set(raw.match(/\bT2R-\d{6}-[A-Z0-9]{4}\b/g) || [])], byPo = [], unsure = [];
+  for (const po of pos) {
+    const saved = P.filter(([, p]) => orderOf(p).some((o) => `${o.po || ''} ${(o.poData && o.poData.poNum) || ''}`.toUpperCase().includes(po)));
+    const l = saved.length ? saved : P.filter(([, p]) => last4(p.row[0]) === last4(po) || (p.won && last4(p.won.order || p.won.contract) === last4(po)));
+    (l.length === 1 || saved.length ? byPo : unsure).push(...l);
+  }
+  const sure = [...new Set([...num, ...byPo].map((x) => x[0]))];
+  if (sure.length) return { kind: 'match', keys: sure, why: num.length ? 'solicitation number' : 'PO number' };
+  if (unsure.length) return { kind: 'pick', keys: [...new Set(unsure.map((x) => x[0]))], why: 'PO number' };
   const open = P.filter(([, p]) => !DONE.includes(p.status)), one = (l, why) => (l.length === 1 ? { kind: 'match', keys: [l[0][0]], why } : l.length ? { kind: 'pick', keys: l.map((x) => x[0]), why } : null);
   const nsns = new Set((raw.match(/\b\d{4}-?\d{2}-?\d{3}-?\d{4}\b/g) || []).map(squash));
-  const word = (pn) => { pn = String(pn || '').toUpperCase().trim(); if (pn.length < 5 || !/\d/.test(pn) || (pn.length < 7 && !/[A-Z]/.test(pn))) return false;   // short plain numbers turn up everywhere
-    for (let i = raw.indexOf(pn); i >= 0; i = raw.indexOf(pn, i + 1)) if (!/[A-Z0-9]/.test(raw[i - 1]) && !/[A-Z0-9]/.test(raw[i + pn.length] || ' ')) return true; return false; };
-  const strong = one(open.filter(([, p]) => nsns.has(String(p.row[1]))), 'NSN') || one(open.filter(([, p]) => (p.row[15] || []).some((a) => word(a[1])) || word(p.supPn)), 'part number');
+  const word = (pn) => { pn = String(pn || '').toUpperCase().trim(); return pn.length >= 5 && /\d/.test(pn) && (pn.length >= 7 || /[A-Z]/.test(pn)) && has(pn); };   // short plain numbers turn up everywhere
+  const filed = P.map(([k, p]) => [k, p, Object.values(p.emails || {}).filter((e) => e && !e.del)]), me = { th, addr, subject };
+  const strong = one(filed.filter(([, , E]) => E.some((e) => sameTalk(e, me))), 'conversation')
+    || one(filed.filter(([, p, E]) => [...orderOf(p).flatMap((o) => refsIn(`${o.po || ''} ${(o.poData && o.poData.quoteRef) || ''}`)), ...E.flatMap((e) => refsIn(e.subject))].some(has)), 'quote or order number')
+    || one(open.filter(([, p]) => nsns.has(String(p.row[1]))), 'NSN') || one(open.filter(([, p]) => (p.row[15] || []).some((a) => word(a[1])) || word(p.supPn)), 'part number');
   if (strong) return strong;
   const S = crm.suppliers || {}, a = low(addr), known = a && Object.values(S).some((s) => s && low(s.email) === a);
   const linked = a ? open.filter(([, p]) => Object.values(p.emails || {}).some((e) => e && low(e.addr) === a) || Object.entries(p.quotes || {}).some(([sid, q]) => q && q.requested && S[sid] && low(S[sid].email) === a)) : [];
@@ -127,6 +146,15 @@ async function readMessage(api, conn, folder, id) {
   const d = await api(`/accounts/${conn.account}/folders/${folder}/messages/${id}/content?includeBlockContent=true`);
   return htmlText(d && d.content);
 }
+async function loadCrm(db, W) { const row = await db.prepare('SELECT data FROM crm WHERE workspace = ?').bind(W).first(); return row ? JSON.parse(row.data) : {}; }
+// A waiting email whose RFQ is now known: read its text and hand it to the website.
+async function fileIt(db, W, api, conn, row, keys, extra) {
+  let text = '', missing = false;
+  try { text = await readMessage(api, conn, row.folder, row.id); } catch (e) { if (e.status !== 404 && e.status !== 400) throw e; missing = true; }   // moved or deleted in Zoho: keep what we have
+  const { sols, ...old } = JSON.parse(row.data), data = { ...old, keys, ...extra, note: newest(text).slice(0, NOTE_MAX) };
+  await db.prepare(`UPDATE zoho_mail SET kind = 'match', data = ? WHERE workspace = ? AND id = ?`).bind(JSON.stringify(data), W, row.id).run();
+  return { missing, item: { id: row.id, kind: 'match', ...data } };
+}
 async function poll(env, conn) {
   const db = env.DB, W = conn.workspace, api = mailApi(await accessToken(env, conn)), own = new Set(JSON.parse(conn.own));
   const folders = ((await api(`/accounts/${conn.account}/folders`)) || []).filter((f) => !SKIP_FOLDERS.has(low(f.folderType)) && !SKIP_FOLDERS.has(low(f.folderName)))
@@ -140,9 +168,9 @@ async function poll(env, conn) {
     for (const m of L) if (+m.receivedTime > conn.since && !((seen.get(m.messageId) ?? 0) < 0 || (seen.get(m.messageId) ?? 0) >= 3)) fresh.set(m.messageId, { ...m, folderId: f.folderId });
     if (L.length < 200 || !L.some((m) => +m.receivedTime > conn.since)) break;
   }
-  const todo = [...fresh.values()].sort((a, b) => a.receivedTime - b.receivedTime), batch = todo.slice(0, PER_RUN); let kept = 0;
+  const todo = [...fresh.values()].sort((a, b) => a.receivedTime - b.receivedTime), batch = todo.slice(0, PER_RUN); let kept = 0, crm = null;
   if (batch.length) {
-    const row = await db.prepare('SELECT data FROM crm WHERE workspace = ?').bind(W).first(), crm = row ? JSON.parse(row.data) : {};
+    crm = await loadCrm(db, W);
     // Counted before reading, so a message that crashes the run is given up after 3 tries instead of blocking the rest.
     const count = (l, n) => l.map((m) => ({ id: m.messageId, at: +m.receivedTime, tries: (seen.get(m.messageId) || 0) + n }));
     await store(db, W, count(batch, 1), []);
@@ -152,14 +180,20 @@ async function poll(env, conn) {
       if (!addr) { await store(db, W, [{ id, at, tries: -1 }], []); continue; }
       let text; try { text = await readMessage(api, conn, m.folderId, id); }
       catch (e) { if (!(e instanceof ZohoError) || [401, 403, 429].includes(e.status) || e.status >= 500) { await store(db, W, count(batch.slice(i), 0), []); throw e; } continue; }
-      const subject = unent(m.subject).slice(0, 200), hit = matchMail(subject, text, addr, crm);
+      const subject = unent(m.subject).slice(0, 200), th = m.threadId && m.threadId !== '0' ? String(m.threadId) : '', hit = matchMail(subject, text, addr, crm, th);
       if (!hit) { await store(db, W, [{ id, at, tries: -1 }], []); continue; }
       const sup = Object.values(crm.suppliers || {}).find((s) => s && low(s.email) === low(addr));
       const who = (sup && sup.name) || nameOf(out ? unent(m.toAddress).split(/,(?=[^,]*@)/).find((x) => x.includes(addr)) || '' : m.fromAddress) || (!out && !String(m.sender || '').includes('@') ? unent(m.sender) : '');
       kept++;
-      await store(db, W, [{ id, at, tries: -1 }], [{ id, at, kind: hit.kind, folder: m.folderId, data: { dir: out ? 'out' : 'in', date: nyDate(at), ts: at, who: String(who || '').slice(0, 120), addr, subject, keys: hit.keys.slice(0, 20), why: hit.why,
+      await store(db, W, [{ id, at, tries: -1 }], [{ id, at, kind: hit.kind, folder: m.folderId, data: { dir: out ? 'out' : 'in', date: nyDate(at), ts: at, who: String(who || '').slice(0, 120), addr, subject, ...(th ? { th } : {}), keys: hit.keys.slice(0, 20), why: hit.why,
         ...(hit.sols ? { sols: hit.sols } : {}), ...(hit.kind === 'match' ? { note: newest(text).slice(0, NOTE_MAX) } : {}) } }]);
     }
+  }
+  // Emails still waiting for a choice are looked at again: a PO may have been saved or the conversation filed since.
+  const wait = (await db.prepare("SELECT id, folder, data FROM zoho_mail WHERE workspace = ? AND kind = 'pick' ORDER BY at DESC LIMIT 100").bind(W).all()).results;
+  if (wait.length) {
+    crm = crm || (await loadCrm(db, W)); let n = 0;
+    for (const r of wait) { const d = JSON.parse(r.data), hit = matchMail(d.subject, '', d.addr, crm, d.th); if (!hit || hit.kind !== 'match' || n >= 4 || api.calls >= MAX_CALLS) continue; n++; await fileIt(db, W, api, conn, r, hit.keys, { why: hit.why }); }
   }
   // Caught up: from now on only the last few days are listed again.
   const left = todo.length - batch.length, since = left || missed ? conn.since : Math.max(conn.since, Date.now() - OVERLAP_DAYS * DAY);
@@ -268,12 +302,13 @@ export async function zohoApi(request, env, me, path, h) {
     const keys = (Array.isArray(body.keys) ? body.keys : []).filter((k) => typeof k === 'string' && k.length < 200).slice(0, 20), row = await db.prepare('SELECT * FROM zoho_mail WHERE workspace = ? AND id = ?').bind(W, String(body.id || '')).first();
     if (!row || !keys.length) return err(400, 'bad_request', 'That email is no longer waiting. Refresh the list.');
     if (!conn || !ready) return err(400, 'not_connected', 'Zoho is not connected.');
-    let text = '', missing = false;
-    try { text = await readMessage(mailApi(await accessToken(env, conn)), conn, row.folder, row.id); }
-    catch (e) { if (e.status !== 404 && e.status !== 400) return err(502, 'zoho', e.message); missing = true; }   // moved or deleted in Zoho: keep what we have
-    const data = { ...JSON.parse(row.data), keys, picked: true, note: newest(text).slice(0, NOTE_MAX) };
-    await db.prepare(`UPDATE zoho_mail SET kind = 'match', data = ? WHERE workspace = ? AND id = ?`).bind(JSON.stringify(data), W, row.id).run();
-    return json({ ok: true, missing, item: { id: row.id, kind: 'match', ...data } });
+    try {
+      const api = mailApi(await accessToken(env, conn)), first = await fileIt(db, W, api, conn, row, keys, { picked: true }), me = JSON.parse(row.data), items = [first.item];
+      // The rest of the same conversation goes along.
+      const rest = (await db.prepare("SELECT id, folder, data FROM zoho_mail WHERE workspace = ? AND kind = 'pick' ORDER BY at DESC LIMIT 200").bind(W).all()).results.filter((r) => sameTalk(JSON.parse(r.data), me)).slice(0, 15);
+      for (const r of rest) try { items.push((await fileIt(db, W, api, conn, r, keys, { picked: true })).item); } catch { break; }   // still waiting; the next check files it
+      return json({ ok: true, missing: first.missing, items });
+    } catch (e) { return err(502, 'zoho', e.message); }
   }
   return err(404, 'not_found', 'Unknown API path.');
 }
