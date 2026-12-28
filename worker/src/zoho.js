@@ -134,7 +134,7 @@ export function matchMail(subject, text, addr, crm, th) {
   const nsns = new Set((raw.match(/\b\d{4}-?\d{2}-?\d{3}-?\d{4}\b/g) || []).map(squash));
   const word = (pn) => { pn = String(pn || '').toUpperCase().trim(); return pn.length >= 5 && /\d/.test(pn) && (pn.length >= 7 || /[A-Z]/.test(pn)) && has(pn); };   // short plain numbers turn up everywhere
   const filed = P.map(([k, p]) => [k, p, Object.values(p.emails || {}).filter((e) => e && !e.del)]), me = { th, addr, subject };
-  const thread = th ? filed.filter(([, , E]) => E.some((e) => e.th === th)) : [];   // one request can cover several RFQs
+  const thread = th ? filed.filter(([, , E]) => E.some((e) => e.th === th || e.z === th || e.id === 'z' + th)) : [];   // one request can cover several RFQs
   if (thread.length) return { kind: 'match', keys: thread.map((x) => x[0]), why: 'conversation' };
   const strong = one(filed.filter(([, , E]) => E.some((e) => sameTalk(e, me))), 'conversation')
     || one(filed.filter(([, p, E]) => [...orderOf(p).flatMap((o) => refsIn(`${o.po || ''} ${(o.poData && o.poData.quoteRef) || ''}`)), ...E.flatMap((e) => refsIn(e.subject))].some(has)), 'quote or order number')
@@ -169,10 +169,16 @@ async function poll(env, conn) {
   const seen = new Map((await db.prepare('SELECT id, tries FROM zoho_seen WHERE workspace = ?').bind(W).all()).results.map((r) => [r.id, r.tries]));
   const fresh = new Map(), room = () => api.calls < MAX_CALLS - PER_RUN;
   let missed = false;
+  // Mail from one of your addresses to another. Its Sent copy is the sent one, any other copy the received one.
+  const sentBox = new Set(folders.filter((f) => low(f.folderType) === 'sent').map((f) => String(f.folderId)));
+  const toSelf = (m) => { const to = addrs(m.toAddress); return own.has(low(addrs(m.fromAddress)[0] || '')) && to.length > 0 && to.every((a) => own.has(low(a))); };
   for (const f of folders) for (let start = 1; ; start += 200) {
     if (!room()) { missed = true; break; }
     const L = (await api(`/accounts/${conn.account}/messages/view?folderId=${encodeURIComponent(f.folderId)}&start=${start}&limit=200&includeto=true`)) || [];
-    for (const m of L) if (+m.receivedTime > conn.since && !((seen.get(m.messageId) ?? 0) < 0 || (seen.get(m.messageId) ?? 0) >= 3)) fresh.set(m.messageId, { ...m, folderId: f.folderId });
+    for (const m of L) {
+      const n = seen.get(m.messageId) ?? 0, self = toSelf(m);
+      if (+m.receivedTime > conn.since && n < 3 && (n >= 0 || (self && n === -1))) fresh.set(m.messageId, { ...m, folderId: f.folderId, self });   // -1: mail to yourself used to be skipped, so it is read once more (done = -2)
+    }
     if (L.length < 200 || !L.some((m) => +m.receivedTime > conn.since)) break;
   }
   const todo = [...fresh.values()].sort((a, b) => a.receivedTime - b.receivedTime), batch = todo.slice(0, PER_RUN); let kept = 0, crm = null;
@@ -183,19 +189,19 @@ async function poll(env, conn) {
     const count = (l, n) => l.map((m) => ({ id: m.messageId, at: +m.receivedTime, tries: (seen.get(m.messageId) || 0) + n }));
     await store(db, W, count(batch, 1), []);
     for (const [i, m] of batch.entries()) {
-      const id = m.messageId, at = +m.receivedTime, from = addrs(m.fromAddress)[0] || '', out = own.has(low(from));
-      const to = addrs(m.toAddress).filter((a) => !own.has(low(a))), addr = out ? to[0] : from;
+      const id = m.messageId, at = +m.receivedTime, from = addrs(m.fromAddress)[0] || '', done = m.self ? -2 : -1, out = m.self ? sentBox.has(String(m.folderId)) : own.has(low(from));
+      const to = addrs(m.toAddress).filter((a) => m.self || !own.has(low(a))), addr = out ? to[0] : from;
       if (!addr) { await store(db, W, [{ id, at, tries: -1 }], []); continue; }
       let text; try { text = await readMessage(api, conn, m.folderId, id); }
       catch (e) { if (!(e instanceof ZohoError) || [401, 403, 429].includes(e.status) || e.status >= 500) { await store(db, W, count(batch.slice(i), 0), []); throw e; } continue; }
       const subject = unent(m.subject).slice(0, 200), th = m.threadId && m.threadId !== '0' ? String(m.threadId) : '', 
-        mineOut = out && sent.find((s) => s.addr === low(addr) && bareSubj(s.subject) === bareSubj(subject) && Math.abs(s.at - at) < 10 * 60e3),   // written in BidPilot: the RFQ is known
+        mineOut = (out || m.self) && sent.find((s) => s.addr === low(to[0]) && bareSubj(s.subject) === bareSubj(subject) && Math.abs(s.at - at) < 10 * 60e3),   // written in BidPilot: the RFQ is known
         hit = mineOut ? { kind: 'match', keys: JSON.parse(mineOut.keys), why: 'sent from BidPilot' } : matchMail(subject, text, addr, crm, th);
-      if (!hit) { await store(db, W, [{ id, at, tries: -1 }], []); continue; }
+      if (!hit || (m.self && hit.why === 'address')) { await store(db, W, [{ id, at, tries: done }], []); continue; }
       const sup = Object.values(crm.suppliers || {}).find((s) => s && low(s.email) === low(addr));
       const who = (sup && sup.name) || nameOf(out ? unent(m.toAddress).split(/,(?=[^,]*@)/).find((x) => x.includes(addr)) || '' : m.fromAddress) || (!out && !String(m.sender || '').includes('@') ? unent(m.sender) : '');
       kept++;
-      await store(db, W, [{ id, at, tries: -1 }], [{ id, at, kind: hit.kind, folder: m.folderId, data: { dir: out ? 'out' : 'in', date: nyDate(at), ts: at, who: String(who || '').slice(0, 120), addr, subject, ...(th ? { th } : {}), keys: hit.keys.slice(0, 20), why: hit.why,
+      await store(db, W, [{ id, at, tries: done }], [{ id, at, kind: hit.kind, folder: m.folderId, data: { dir: out ? 'out' : 'in', date: nyDate(at), ts: at, who: String(who || '').slice(0, 120), addr, subject, ...(th ? { th } : {}), keys: hit.keys.slice(0, 20), why: hit.why,
         ...(hit.sols ? { sols: hit.sols } : {}), ...(hit.kind === 'match' ? { note: newest(text).slice(0, NOTE_MAX) } : {}) } }]);
     }
   }
