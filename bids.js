@@ -82,7 +82,7 @@ function trackerModal(){
   <div class="small">Suppliers you asked for a quote on open RFQs. After ${FU_DAYS} days with no answer, a follow-up email is ready below. Each button opens a draft for you to review and send from purchasing@. Nothing is sent automatically.</div>
   <h3 class="bbH">Follow up now (${due.length})</h3>
   ${Object.values(by).map(g=>`<div class="qrow"><div class="top"><div><b>${esc(supName(g.s))}</b> <span class="small">${esc(g.s.email||'no email')} · ${g.list.length} item${g.list.length>1?'s':''} waiting</span></div>
-    ${g.s.email?`<a class="btn p bbFu" data-sid="${esc(g.s.id)}" href="${fuMailto(g.s,g.list)}">✉ Draft follow-up</a>`:`<button class="btn bbEd" data-sid="${esc(g.s.id)}">Add email</button>`}</div>${g.list.map(line).join('')}</div>`).join('')||'<div class="small">Nothing to follow up on. 👍</div>'}
+    ${g.s.email?`<a class="btn p bbFu" data-ks="${esc(g.list.map(x=>x.k).join(' '))}" data-sid="${esc(g.s.id)}" href="${fuMailto(g.s,g.list)}">✉ Draft follow-up</a>`:`<button class="btn bbEd" data-sid="${esc(g.s.id)}">Add email</button>`}</div>${g.list.map(line).join('')}</div>`).join('')||'<div class="small">Nothing to follow up on. 👍</div>'}
   <h3 class="bbH">Waiting, under ${FU_DAYS} days (${wait.length})</h3>
   ${wait.length?`<div class="qrow">${wait.map(x=>line(x).replace('<div class="nm">',`<div class="nm"><b>${esc(supName(x.s))}</b> `)).join('')}</div>`:'<div class="small">None.</div>'}
   <h3 class="bbH">Quotes in, ready to price (${got.length})</h3>
@@ -138,7 +138,7 @@ function drawerQuotes(r){
     if(q.noQuote)h=`<span class="tag t-warn">No quote (${mon(q.noQuote)})</span> <button class="btn bbUnNo" style="font-size:12px;padding:2px 8px">Undo</button>`;
     else if(q.requested&&q.price==null){const w=dd(lastTouch(q),today),x={k,r,sid,s,q};
       h=`<span class="small">Asked ${mon(q.requested)}${(q.fu||[]).length?', followed up '+q.fu.map(mon).join(', '):''} · ${answered(k,s,q)?`replied ${mon(answered(k,s,q))}, no price logged yet`:`${w}d with no answer`}</span> `+
-        (s.email?`<a class="btn ${w>=FU_DAYS&&!answered(k,s,q)?'p':''} bbFuD" href="${fuMailto(s,[x])}" style="font-size:12px;padding:2px 8px">✉ Follow up</a> `:'')+
+        (s.email?`<a class="btn ${w>=FU_DAYS&&!answered(k,s,q)?'p':''} bbFuD" data-ks="${esc(k)}" href="${fuMailto(s,[x])}" style="font-size:12px;padding:2px 8px">✉ Follow up</a> `:'')+
         `<button class="btn bbNoD" style="font-size:12px;padding:2px 8px">No quote</button>`}
     else if(b&&b.sid===sid&&quotesOf(k).filter(x=>x.q.price!=null).length>1)h='<span class="tag t-ok">★ Lowest quote</span>';
     if(!h)return;row.insertAdjacentHTML('beforeend',`<div class="bbDq" style="margin-top:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap">${h}</div>`);

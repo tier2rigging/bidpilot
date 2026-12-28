@@ -460,8 +460,9 @@ tbody tr:hover td{background:var(--hov)!important}
 <script src="data/reqcodes.js"></script>
 <script src="rfqreader.js"></script>
 <script src="picks-core.js?v=20261211b"></script>
-<script src="bids.js?v=20261228a"></script>
-<script src="emails.js?v=20261228c"></script>
+<script src="bids.js?v=20261228b"></script>
+<script src="emails.js?v=20261228d"></script>
+<script src="mailer.js?v=20261228a"></script>
 <script>
 const D = window.RFQ_DATA || {rows:[]}, FSC = window.FSC_NAMES || {}, AS_SUM=(window.AWARD_SUMMARY||{}).n||{};
 const AWC={}; window.AW_LOAD=(f,rows)=>{AWC[f]=rows};
@@ -2074,7 +2075,7 @@ function renderQuotes(r){
   const k=key(r),el=$('#qList');if(!el)return;const p=pipe[k]||{},qs=p.quotes||{};
   const missing=(r[15]||[]).filter(a=>!supByCage(a[0]));
   el.innerHTML=candSups(r).map(s=>{const q=qs[s.id]||{};return `<div class="qrow" data-sid="${esc(s.id)}"><div class="top"><div><b>${esc(s.name||s.cage)}</b> <span class="small">${esc(s.cage||'')} ${esc(s.email||'no email')}</span>${q.requested?` <span class="tag t-ok">requested ${q.requested}</span>`:''}</div>
-    <div>${s.quoting==='No'?'<span class="tag t-warn">not quoting</span> <button class="btn qEdit">Edit</button>':s.email?`<a class="btn p qMail" href="${mailto(s,[r])}">Draft RFQ email</a>`:`<button class="btn qEdit">Add ${s.name?'email':'name &amp; email'}</button>`}</div></div>
+    <div>${s.quoting==='No'?'<span class="tag t-warn">not quoting</span> <button class="btn qEdit">Edit</button>':s.email?`<a class="btn p qMail" data-ks="${esc(k)}" href="${mailto(s,[r])}">Draft RFQ email</a>`:`<button class="btn qEdit">Add ${s.name?'email':'name &amp; email'}</button>`}</div></div>
     <div class="qgrid"><input class="qP" type="number" step="0.01" placeholder="$/ea" value="${q.price??''}"><input class="qL" type="number" placeholder="Lead days" value="${q.lead??''}"><input class="qO" placeholder="Origin (e.g. USA)" value="${esc(q.origin||'')}"></div>
     <div style="display:flex;gap:6px;margin-top:6px"><input class="qN" placeholder="Quote notes" value="${esc(q.notes||'')}" style="flex:1"><button class="btn qSave">Save quote</button>${q.price!=null?'<button class="btn qUse">Use</button>':''}</div></div>`}).join('')
   +(missing.length?`<div class="small" style="margin-top:8px">Approved sources not in your suppliers yet: ${missing.map(a=>`<a href="#" class="qAddCage" data-c="${esc(a[0])}">+ ${esc(a[0])}</a>`).join(' ')}</div>`:'');
@@ -2097,9 +2098,9 @@ $('#bulkMail').onclick=()=>{
   const by={};for(const r of rows)for(const s of candSups(r).filter(x=>x.quoting!=='No')){(by[s.id]=by[s.id]||{s,rows:[]}).rows.push(r)}
   const list=Object.values(by);
   modal(`<div class="bar"><strong>Draft RFQ emails (${rows.length} RFQs)</strong><button class="btn" id="mX">✕</button></div>
-  <p class="small">One email per supplier, listing every selected RFQ they can quote. Each opens as a draft in Thunderbird. Pick your purchasing@ address in the From box before sending.</p>
+  <p class="small">One email per supplier, listing every selected RFQ they can quote. ${window.BP_MAILER&&BP_MAILER.on()?'Each opens for you to check and send.':'Each opens as a draft in Thunderbird. Pick your purchasing@ address in the From box before sending.'}</p>
   ${list.map(({s,rows:rs})=>`<div class="qrow"><div class="top"><div><b>${esc(s.name||s.cage)}</b> <span class="small">${esc(s.email||'no email')} · ${rs.length} item${rs.length>1?'s':''}</span></div>
-  ${s.email?`<a class="btn p bm" data-sid="${esc(s.id)}" href="${mailto(s,rs)}">Open draft</a>`:'<span class="small">Add an email in Suppliers</span>'}</div></div>`).join('')||'<p class="small">None of the selected RFQs have linked suppliers yet. Open an RFQ and add or link suppliers first.</p>'}`);
+  ${s.email?`<a class="btn p bm" data-ks="${esc(rs.map(key).join(' '))}" data-sid="${esc(s.id)}" href="${mailto(s,rs)}">Open draft</a>`:'<span class="small">Add an email in Suppliers</span>'}</div></div>`).join('')||'<p class="small">None of the selected RFQs have linked suppliers yet. Open an RFQ and add or link suppliers first.</p>'}`);
   $('#mX').onclick=closeModal;
   $('#modalBox').querySelectorAll('.bm').forEach(a=>a.addEventListener('click',()=>{const g=by[a.dataset.sid];setTimeout(()=>{markRequested(g.rows,g.s.id);a.textContent='Opened ✓'},300)}));
 };
@@ -2594,7 +2595,7 @@ function pkSrcRow(r,s,dist,W){
   const req=sup&&((pipe[key(r)]||{}).quotes||{})[sup.id];
   let act='';
   if(sup&&sup.quoting==='No')act='<span class="tag t-warn">not quoting</span>';
-  else if(sup&&sup.email)act=`<a class="btn ${req&&req.requested?'':'p'} pkMail" data-sid="${esc(sup.id)}" href="${mailto(sup,[r])}">✉ ${req&&req.requested?'✓ Drafted '+esc(req.requested)+' · draft again':'Draft email'}</a>`;
+  else if(sup&&sup.email)act=`<a class="btn ${req&&req.requested?'':'p'} pkMail" data-ks="${esc(key(r))}" data-sid="${esc(sup.id)}" href="${mailto(sup,[r])}">✉ ${req&&req.requested?'✓ Drafted '+esc(req.requested)+' · draft again':'Draft email'}</a>`;
   const ct=!dist&&!(sup&&sup.email)&&CT[s.cage],found=ct&&ct.e;
   if(!act&&found)act=`<button class="btn p pkUse" data-c="${esc(s.cage)}" data-n="${esc((co&&co.name)||ct.n||'')}" data-sid="${esc(sup?sup.id:'')}">✓ Use this email</button><a class="btn" target="_blank" rel="noopener" href="${pkGoogle(co,s.cage)}">🔎</a>`;
   else if(!act)act=`<a class="btn" target="_blank" rel="noopener" href="${pkGoogle(co,s.cage)}">🔎 Find email</a><button class="btn pkAdd" data-c="${esc(s.cage||'')}" data-n="${esc((co&&co.name)||'')}" data-sid="${esc(sup?sup.id:'')}">+ Add email</button>`;
