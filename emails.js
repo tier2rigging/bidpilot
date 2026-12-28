@@ -1,0 +1,256 @@
+// BidPilot: email log on each RFQ.
+//   - Every RFQ's drawer lists the emails about it: who, when, which way, and when to follow up.
+//   - Quote requests and follow-ups drafted from BidPilot show up on their own (read from the quote records).
+//   - Anything else is added from a saved .eml file, by pasting the email, or by typing it in.
+// Nothing is sent from here and no mailbox is read. Files are parsed inside the browser.
+// Stored on the RFQ's pipeline record as emails: {id: {id, dir:'out'|'in', date, who, addr, subject, note, fu, fuDone, del, saved}}.
+// Follow-up dates are also added to the To-do list (todo.js) when it is loaded.
+// Loaded before the main script; BP_EMAIL.install() runs at the end of it.
+(function(){
+'use strict';
+const G=window;
+const CLOSED=['Won','Lost','Pass'];
+const NOTE_MAX=1500;                                // keeps the synced workspace small
+const plain=s=>String(s||'').toLowerCase().trim();
+const squash=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const mon=d=>d?new Date(d.slice(0,10)+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}):'';
+const nyDate=d=>d.toLocaleDateString('en-CA',{timeZone:'America/New_York'});
+// n days after today; a weekend moves to Monday.
+function inDays(n){const d=new Date(today+'T12:00');d.setDate(d.getDate()+n);while(d.getDay()%6===0)d.setDate(d.getDate()+1);return d.toLocaleDateString('en-CA')}
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function hash(s){let a=5381,b=52711;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=(a*33^c)>>>0;b=(b*31^c)>>>0}return 'm'+a.toString(36)+b.toString(36)}
+
+// ---------- the log ----------
+const live=k=>Object.values((pipe[k]||{}).emails||{}).filter(e=>e&&!e.del);
+const supByAddr=a=>a?sups().find(s=>plain(s.email)===plain(a)):null;
+// Logged emails plus the quote requests and follow-ups BidPilot already recorded, newest first.
+function timeline(k){
+  const out=live(k).map(e=>({...e}));
+  for(const[sid,q]of Object.entries((pipe[k]||{}).quotes||{})){const s=CRM.suppliers[sid];if(!q||!s)continue;
+    const add=(date,subject)=>out.push({auto:true,dir:'out',date,subject,who:s.name||s.cage,addr:s.email||''});
+    if(q.requested)add(q.requested,'Quote request');for(const d of q.fu||[])add(d,'Follow-up on the quote request')}
+  return out.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.saved||'').localeCompare(a.saved||''))}
+// Last date this supplier emailed back about this RFQ ('' if never). bids.js uses it to stop "hasn't answered" reminders.
+function repliedAt(k,s){return live(k).filter(e=>e.dir==='in'&&((e.addr&&plain(e.addr)===plain(s.email))||(e.who&&plain(e.who)===plain(s.name)))).map(e=>e.date).sort().pop()||''}
+
+const todoOf=e=>(CRM.todos||{})['em-'+e.id];
+const fuDue=e=>{const t=todoOf(e);return(t&&t.d)||e.fu||''};
+const fuOpen=e=>{const t=todoOf(e);return!!e.fu&&!e.fuDone&&!e.del&&!(t&&t.done)};
+function todoAdd(k,e){if(!G.BP_TODO||!pipe[k])return;e.td=1;
+  try{G.BP_TODO.add({id:'em-'+e.id,t:`Follow up with ${e.who||e.addr||'contact'}: ${e.subject||pipe[k].row[4]}`,type:'follow',d:e.fu,sol:pipe[k].row[0],note:e.addr||''})}catch(x){console.error('email to-do',x)}}
+function todoFinish(e){if(G.BP_TODO&&e.td)try{G.BP_TODO.finish('em-'+e.id)}catch(x){console.error('email to-do',x)}}
+function closeFu(e){if(!e.fu||e.fuDone)return;e.fuDone=today;e.saved=nowIso();todoFinish(e)}
+const sameParty=(a,b)=>(a.addr&&b.addr)?plain(a.addr)===plain(b.addr):!!a.who&&plain(a.who)===plain(b.who);
+
+function save(r,e){
+  const k=key(r),p=pipe[k]||{status:'Sourcing',row:r};p.row=p.row||r;p.emails=p.emails||{};
+  const old=p.emails[e.id];e={...(old||{}),...e,note:String(e.note||'').slice(0,NOTE_MAX),saved:nowIso()};delete e.del;
+  if(old&&old.fu&&old.fu!==e.fu){if(e.fu)delete e.fuDone;else todoFinish(old)}
+  // A newer email to or from the same person settles the earlier follow-ups with them.
+  for(const x of Object.values(p.emails))if(x.id!==e.id&&!x.del&&sameParty(x,e)&&(x.date||'')<=(e.date||''))closeFu(x);
+  p.emails[e.id]=e;p.saved=nowIso();pipe[k]=p;
+  if(e.fu&&!e.fuDone&&(!old||old.fu!==e.fu))todoAdd(k,e);
+  crmSave();pipeCount();return e}
+function remove(k,id){const e=((pipe[k]||{}).emails||{})[id];if(!e)return;closeFu(e);pipe[k].emails[id]={id,del:true,saved:nowIso()};pipe[k].saved=nowIso();crmSave()}
+function doneFu(k,id){const e=((pipe[k]||{}).emails||{})[id];if(!e)return;closeFu(e);pipe[k].saved=nowIso();crmSave()}
+// Every open follow-up on RFQs still in play, soonest first.
+function followUps(){const out=[];
+  for(const[k,p]of Object.entries(pipe)){if(!p||!p.row||CLOSED.includes(p.status))continue;
+    for(const e of live(k))if(fuOpen(e))out.push({k,p,e,due:fuDue(e)})}
+  return out.sort((a,b)=>a.due.localeCompare(b.due))}
+// Follow-ups saved before the To-do list existed are handed over once.
+function backfill(){if(!G.BP_TODO)return;let n=0;for(const x of followUps())if(!x.e.td){todoAdd(x.k,x.e);x.e.saved=x.p.saved=nowIso();n++}if(n)crmSave()}
+
+// Used when two devices saved the same RFQ: keep the newest copy of each email.
+function merge(a,b){const o={...(a||{})};for(const[id,e]of Object.entries(b||{}))if(!o[id]||(e.saved||'')>(o[id].saved||''))o[id]=e;return o}
+
+// ---------- reading an email ----------
+const bytes=s=>Uint8Array.from(s,c=>c.charCodeAt(0)&255);
+function decode(b,cs){try{return new TextDecoder(cs||'utf-8').decode(b)}catch{return new TextDecoder().decode(b)}}
+const unQP=s=>s.replace(/=\r?\n/g,'').replace(/=([0-9A-F]{2})/gi,(_,h)=>String.fromCharCode(parseInt(h,16)));
+const un64=s=>{try{return atob(s.replace(/[^A-Za-z0-9+/=]/g,''))}catch{return ''}};
+const words=s=>String(s||'').replace(/(=\?[^?]+\?[bq]\?[^?]*\?=)\s+(?==\?)/gi,'$1')
+  .replace(/=\?([^?*]+)(?:\*[^?]*)?\?([bq])\?([^?]*)\?=/gi,(_,cs,t,x)=>decode(bytes(/b/i.test(t)?un64(x):unQP(x.replace(/_/g,' '))),cs));
+function split(raw){const m=/\r?\n\r?\n/.exec(raw),head=m?raw.slice(0,m.index):raw,h={};
+  for(const l of head.replace(/\r?\n[ \t]+/g,' ').split(/\r?\n/)){const i=l.indexOf(':');if(i>0){const n=l.slice(0,i).toLowerCase();if(!(n in h))h[n]=l.slice(i+1).trim()}}
+  return{h,body:m?raw.slice(m.index+m[0].length):''}}
+const htmlText=s=>{const d=new DOMParser().parseFromString(s.replace(/<(br|\/p|\/div|\/tr|\/li)\b[^>]*>/gi,'\n$&'),'text/html');d.querySelectorAll('style,script,head').forEach(x=>x.remove());return d.body?d.body.textContent:''};
+function bodyText(part,depth=0){
+  const ct=part.h['content-type']||'text/plain',type=ct.split(';')[0].trim().toLowerCase(),pr=n=>(new RegExp(n+'\\s*=\\s*(?:"([^"]*)"|([^;\\s]+))','i').exec(ct)||[]).slice(1).find(Boolean)||'';
+  if(type.startsWith('multipart/')&&depth<8){const b=pr('boundary');if(!b)return{};
+    const got={};for(const x of ('\n'+part.body).split('\n--'+b).slice(1)){if(x.startsWith('--'))break;
+      const c=split(x.replace(/^[^\n]*\n/,''));if(/attachment/i.test(c.h['content-disposition']||''))continue;
+      const t=bodyText(c,depth+1);got.text=got.text||t.text;got.html=got.html||t.html}
+    return got}
+  if(type!=='text/plain'&&type!=='text/html')return{};
+  const enc=plain(part.h['content-transfer-encoding']),s=decode(bytes(enc==='base64'?un64(part.body):enc==='quoted-printable'?unQP(part.body):part.body),pr('charset'));
+  return type==='text/html'?{html:htmlText(s)}:{text:s}}
+function person(s){s=words(s);const a=(/[A-Z0-9._%+'-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.exec(s)||[''])[0];
+  let n=(s.split('<')[0]||'').replace(/["']/g,'').trim();if(n.includes('@'))n='';return{who:n,addr:a}}
+function whenOf(s){const d=new Date(String(s||'').replace(/\bat\b/g,' ').replace(/\([^)]*\)\s*$/,''));return isNaN(d)?'':nyDate(d)}
+const tidy=s=>String(s||'').replace(/\r/g,'').replace(/[ \t\u00a0]+/g,' ').replace(/ ?\n ?/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+// Drop the quoted earlier emails, so the note holds what this email says.
+function newest(s){const m=/\n(?:>|On [^\n]{5,120}(?:\n[^\n]{0,80})?wrote:|-{2,} ?Original Message|_{10,}|From: [^\n]+\n(?:Sent|Date): )/i.exec('\n'+s);const t=m?s.slice(0,Math.max(0,m.index-1)).trim():s;return t||s}
+// Is this one of my own addresses? Domains in the signature and the sign-in address count.
+function mine(a){a=plain(a);if(!a)return false;const me=SERVER&&plain(SERVER.email);if(me&&a===me)return true;
+  const sg=plain(sig()),dom=a.split('@')[1];return sg.includes(a)||(!/^(gmail|outlook|hotmail|yahoo|aol|icloud|live)\.com$/.test(dom)&&new RegExp('(^|[^a-z0-9.-])(www\\.)?'+dom.replace(/\./g,'\\.')+'($|[^a-z0-9-])').test(sg))}
+function finish(from,to,subject,date,text,id){
+  const f=person(from),t=person(String(to||'').split(/[,;](?=[^,;]*@)/)[0]);
+  const out=mine(f.addr)||(!supByAddr(f.addr)&&!!supByAddr(t.addr)),o=out?t:f,s=supByAddr(o.addr);
+  text=tidy(text);
+  return{id:id||'',dir:out?'out':'in',date:date||today,who:(s&&s.name)||o.who||'',addr:o.addr,subject:words(subject).slice(0,200),note:newest(text).slice(0,NOTE_MAX),text}}
+// .eml source (byte string) -> email
+function parseEml(raw){raw=raw.replace(/^From [^\n]*\n/,'');const p=split(raw),h=p.h;if(!h.from&&!h.subject&&!h.date)return null;
+  const b=bodyText(p);return finish(h.from,h.to,h.subject,whenOf(h.date),b.text&&b.text.trim()?b.text:b.html||'',hash(h['message-id']||[h.from,h.date,h.subject].join('|')))}
+// Text copied out of a mail app: "From: / Sent: / To: / Subject:" lines when they were copied too.
+function parsePaste(s){s=String(s||'').trim();if(!s)return null;
+  const L=s.split(/\r?\n/),h={};let last=-1;
+  for(let i=0;i<Math.min(L.length,14);i++){const m=/^\s*\*?(From|Sent|Date|To|Cc|Subject)\*?:\*?\s*(.*)$/i.exec(L[i]);if(!m){if(last>=0&&i-last>2)break;continue}const n=m[1].toLowerCase();if(n in h)break;h[n]=m[2];last=i}
+  if(!h.from&&!h.subject)return{id:'',dir:'in',date:today,who:'',addr:'',subject:'',note:s.slice(0,NOTE_MAX),text:s,bare:true};
+  return finish(h.from,h.to,h.subject,whenOf(h.sent||h.date),L.slice(last+1).join('\n'),'')}
+async function readFile(f){
+  if(/\.msg$/i.test(f.name))return{err:'Outlook .msg files can\'t be read. Save it as .eml, or paste the email instead.'};
+  if(f.size>40e6)return{err:'This file is over 40 MB.'};
+  const b=new Uint8Array(await f.arrayBuffer());let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode.apply(null,b.subarray(i,i+32768));
+  const e=parseEml(s);return e?{e}:{err:'This doesn\'t look like a saved email (.eml).'}}
+
+// Which RFQs is this email about? Solicitation number, then NSN, then part number, then an open request to that address.
+function match(e){
+  const t=squash(e.subject+' '+e.text),raw=' '+String(e.subject+' '+e.text).toUpperCase()+' ',hit=new Map();
+  const put=(r,why,rank)=>{const k=key(r),o=hit.get(k);if(!o||rank<o.rank)hit.set(k,{r,why,rank})};
+  const word=x=>{const i=raw.indexOf(x);return i>=0&&!/[A-Z0-9]/.test(raw[i-1])&&!/[A-Z0-9]/.test(raw[i+x.length]||' ')};
+  const inPipe=new Set();
+  for(const p of Object.values(pipe)){if(!p||!p.row)continue;const r=p.row;inPipe.add(r[0]);
+    if(t.includes(squash(r[0])))put(r,'solicitation number',1);
+    else if(/^\d{13}$/.test(r[1])&&t.includes(r[1]))put(r,'NSN',2);
+    else if((r[15]||[]).some(a=>a[1]&&String(a[1]).length>=5&&word(String(a[1]).toUpperCase())))put(r,'part number',3);
+    else if(!CLOSED.includes(p.status)&&e.addr&&(live(key(r)).some(x=>plain(x.addr)===plain(e.addr))||Object.entries(p.quotes||{}).some(([sid,q])=>q&&q.requested&&CRM.suppliers[sid]&&plain(CRM.suppliers[sid].email)===plain(e.addr))))put(r,'emails with this address',4)}
+  const sols=new Set((raw.match(/\bSP[A-Z0-9]{4}-?\d{2}-?[A-Z]-?[A-Z0-9]{4}\b/g)||[]).map(squash).filter(s=>!inPipe.has(s)));
+  if(sols.size)for(const r of D.rows)if(sols.has(r[0]))put(r,'solicitation number',1);
+  const all=[...hit.values()].sort((a,b)=>a.rank-b.rank),best=all.length?all[0].rank:0;
+  return all.map(x=>({...x,on:x.rank===best&&(best<3||all.filter(y=>y.rank===best).length===1)}))}
+
+// ---------- screens ----------
+const arrow=e=>e.dir==='in'?'<span class="tag t-ok">↙ Received</span>':`<span class="tag t-acc">↗ ${e.auto||e.draft?'Drafted':'Sent'}</span>`;
+function fuTag(e){if(!e.fu)return '';if(!fuOpen(e))return '<span class="small">follow-up done ✓</span>';const d=fuDue(e),n=daysLeft(d);return `<span class="tag ${n<=0?'t-warn':''}">${n<0?'Follow-up overdue since':n===0?'Follow up today,':'Follow up'} ${mon(d)}</span>`}
+const reMail=(e,r)=>`mailto:${encodeURIComponent(e.addr)}?subject=${encodeURIComponent(/^re:/i.test(e.subject||'')?e.subject:'Re: '+(e.subject||r[4]))}&body=${encodeURIComponent(`Hello,\n\nFollowing up on my email from ${mon(e.date)}. Do you have an update?\n\nThank you,\n${sig()}`)}`;
+function rowHtml(k,e){const r=pipe[k].row,o=fuOpen(e);
+  return `<div class="emRow" data-k="${esc(k)}" data-id="${esc(e.id||'')}"><div class="emTop"><div class="emWho">${arrow(e)} <b>${esc(e.who||e.addr||'Unknown')}</b> <span class="small">${mon(e.date)}${e.who&&e.addr?' · '+esc(e.addr):''}</span></div><div class="emAct">${e.auto?'':`${o&&e.addr?`<a class="btn emFu" href="${esc(reMail(e,r))}">✉ Follow up</a>`:''}${o?'<button class="btn emDone">Done</button>':''}<button class="btn emEd">Edit</button>`}</div></div>
+  <div class="emSub">${esc(e.subject||'(no subject)')} ${fuTag(e)}</div>${e.note?`<details><summary class="small">${esc(e.note.replace(/\s+/g,' ').slice(0,110))}${e.note.length>110?'…':''}</summary><div class="emNote">${esc(e.note)}</div></details>`:''}</div>`}
+function wireRows(el,again){
+  el.querySelectorAll('.emRow').forEach(row=>{const k=row.dataset.k,id=row.dataset.id,e=id&&((pipe[k]||{}).emails||{})[id];if(!e)return;
+    const f=row.querySelector('.emFu'),d=row.querySelector('.emDone'),x=row.querySelector('.emEd');
+    if(f)f.addEventListener('click',()=>setTimeout(()=>{save(pipe[k].row,{id:newId(),dir:'out',draft:true,date:today,who:e.who,addr:e.addr,subject:/^re:/i.test(e.subject||'')?e.subject:'Re: '+(e.subject||''),note:'',fu:inDays(3)});toast('Follow-up logged. Next reminder '+mon(inDays(3))+'.');again()},300));
+    if(d)d.onclick=()=>{doneFu(k,id);again()};
+    if(x)x.onclick=()=>form(pipe[k].row,e,again)})}
+
+function drawer(r){
+  const el=document.getElementById('emBox');if(!el)return;const k=key(r),T=timeline(k);
+  el.innerHTML=`<div class="bar" style="margin:16px 0 4px"><h3 style="font-size:15px;margin:0">📧 Emails${T.length?` (${T.length})`:''}</h3><button class="btn p" id="emAdd">+ Add email</button></div>
+  ${T.length?T.map(e=>rowHtml(k,e)).join(''):'<div class="small">No emails yet. Quote requests you draft above show here on their own.</div>'}
+  <div class="small emHint">Drop a saved email (.eml) here to add it.</div>`;
+  el.querySelector('#emAdd').onclick=()=>form(r,null,()=>drawer(r));
+  wireRows(el,()=>refresh(r))}
+function refresh(r){badge();if(r&&CUR_KEY===key(r)){drawer(r);try{G.renderQuotes(r)}catch{}}
+  if(!$('#pipeView').classList.contains('hidden')&&!$('#pipePane').classList.contains('hidden'))G.renderPipe()}
+
+// Add or edit one email on one RFQ.
+function form(r,e0,after){
+  const e=e0||{dir:'out',date:today,fu:inDays(3)},edit=!!(e0&&e0.id&&((pipe[key(r)]||{}).emails||{})[e0.id]);let id=e.id||'',fuTouched=!!e0;
+  const opts=new Map();for(const s of candSups(r))if(s.email)opts.set(s.name||s.cage,s.email);
+  modal(`<div class="bar"><strong>📧 ${edit?'Edit email':'Add email'}</strong><button class="btn" id="mX">✕</button></div>
+  <div class="small">${esc(r[0])} · ${esc(r[4])}</div>
+  ${edit?'':`<label>Paste the email, or choose a saved .eml file</label><textarea id="emP" rows="3" placeholder="Copy the email with its From, Date, To and Subject lines, and paste it here"></textarea><input type="file" id="emF" accept=".eml,message/rfc822" style="margin-top:6px" aria-label="Choose a saved .eml file"><div class="small" id="emM"></div>`}
+  <div class="row2"><div><label>Direction</label><select id="emD"><option value="out">I sent it</option><option value="in">They sent it</option></select></div><div><label>Date</label><input id="emT" type="date"></div></div>
+  <div class="row2"><div><label>Who</label><input id="emW" list="emWL" placeholder="Supplier or DLA buyer"><datalist id="emWL"></datalist></div><div><label>Their email</label><input id="emA" type="email"></div></div>
+  <label>Subject</label><input id="emS"><label>What it says</label><textarea id="emN" rows="4" maxlength="${NOTE_MAX}"></textarea>
+  <label>Follow up on</label><div style="display:flex;gap:6px;flex-wrap:wrap"><input id="emU" type="date" style="flex:1;min-width:150px">${[[1,'1 day'],[3,'3 days'],[7,'1 week']].map(([n,t])=>`<button class="btn emQ" data-n="${n}">${t}</button>`).join('')}<button class="btn emQ" data-n="">None</button></div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px"><button class="btn p" id="emOk">Save</button>${edit?'<button class="btn" id="emX">Delete</button>':'<button class="btn" id="emW2" title="Opens the draft in your mail app and logs it here">Save and open as a draft</button>'}</div>`);
+  const v=i=>$(i).value.trim(),list=()=>{$('#emWL').innerHTML=[...opts.keys()].map(n=>`<option value="${esc(n)}">`).join('')};
+  const fill=x=>{$('#emD').value=x.dir;$('#emT').value=x.date||today;$('#emW').value=x.who||'';$('#emA').value=x.addr||'';$('#emS').value=x.subject||'';$('#emN').value=x.note||''};
+  const back=()=>{closeModal();if(after)after()};
+  const defFu=()=>{if(!fuTouched)$('#emU').value=$('#emD').value==='out'?inDays(3):''};
+  fill(e);$('#emU').value=e.fu?(edit?fuDue(e):e.fu):'';list();
+  // The buyer printed in the RFQ PDF is offered as a contact too.
+  (async()=>{try{let h=((pipe[key(r)]||{}).req||{}).header;if(!h){const o=(await reqShard(r[0]))[r[0]];h=o&&!o.e?RfqReader.unpack(o).header:null}
+    if(h&&h.buyerEmail&&$('#emWL')){opts.set((h.buyer||'Buyer')+' (DLA buyer)',h.buyerEmail);list()}}catch{}})();
+  $('#mX').onclick=back;
+  $('#emD').onchange=defFu;$('#emU').onchange=()=>{fuTouched=true};
+  $('#emW').onchange=()=>{const a=opts.get(v('#emW'));if(a)$('#emA').value=a};
+  document.querySelectorAll('#modalBox .emQ').forEach(b=>b.onclick=()=>{fuTouched=true;$('#emU').value=b.dataset.n?inDays(+b.dataset.n):''});
+  const use=x=>{id=x.id;fill(x);defFu();const m=match(x),here=m.find(y=>key(y.r)===key(r)),other=m.find(y=>y.on&&y.rank<4);
+    $('#emM').innerHTML=!here&&other?`<span class="tag t-warn">Check</span> This email mentions ${esc(other.r[0])} (${esc(other.why)}), not this RFQ.`:'Filled in below. Check it, then save.'};
+  if($('#emP'))$('#emP').oninput=()=>{const x=parsePaste($('#emP').value);if(!x)return;if(x.bare){$('#emN').value=x.note;$('#emM').textContent='No From or Subject line found, so only the text was filled in.'}else use(x)};
+  if($('#emF'))$('#emF').onchange=async()=>{const f=$('#emF').files[0];if(!f)return;const g=await readFile(f);if(!$('#emM'))return;if(g.err)$('#emM').textContent=g.err;else use(g.e)};
+  const store=draft=>{if(!v('#emW')&&!v('#emA')){toast('Enter who the email was with.');return null}
+    return save(r,{id:id||newId(),dir:$('#emD').value,date:v('#emT')||today,who:v('#emW').replace(/ \(DLA buyer\)$/,''),addr:v('#emA'),subject:v('#emS'),note:$('#emN').value.trim(),fu:v('#emU'),...(draft?{draft:true}:{})})};
+  $('#emOk').onclick=()=>{if(store()){toast('Email saved.');refresh(r);back()}};
+  if($('#emW2'))$('#emW2').onclick=()=>{if(!v('#emA'))return toast('Enter their email address first.');$('#emD').value='out';const x=store(true);if(!x)return;
+    location.href=`mailto:${encodeURIComponent(x.addr)}?subject=${encodeURIComponent(x.subject)}&body=${encodeURIComponent(x.note+'\n\n'+sig())}`;toast('Draft opened and logged.');refresh(r);back()};
+  if($('#emX'))$('#emX').onclick=()=>{remove(key(r),e.id);toast('Email removed from the log.');refresh(r);back()}}
+
+// All RFQs: follow-ups, recent emails, and adding several saved emails at once.
+function overview(){
+  const F=followUps(),A=Object.keys(pipe).filter(k=>pipe[k]&&pipe[k].row).flatMap(k=>timeline(k).map(e=>({k,e}))).sort((a,b)=>(b.e.date||'').localeCompare(a.e.date||''));
+  const line=x=>`<div class="emGrp"><a href="#" class="emOpen" data-k="${esc(x.k)}">${esc(pipe[x.k].row[0])} · ${esc(pipe[x.k].row[4])}</a>${rowHtml(x.k,x.e)}</div>`;
+  modal(`<div class="bar"><strong>📧 Emails</strong><button class="btn" id="mX">✕</button></div>
+  <label class="emDrop" for="emFiles"><b>Add saved emails (.eml)</b><span>Drop them here or click to choose. BidPilot finds the RFQ for each one.</span><input type="file" id="emFiles" accept=".eml,message/rfc822" multiple></label>
+  <h3 class="bbH">Follow-ups (${F.length})</h3>${F.map(line).join('')||'<div class="small">No follow-ups set.</div>'}
+  <h3 class="bbH">Recent emails (${A.length})</h3>${A.slice(0,40).map(line).join('')||'<div class="small">No emails logged yet.</div>'}`);
+  const box=$('#modalBox');box.classList.add('wide');$('#mX').onclick=closeModal;
+  $('#emFiles').onchange=ev=>importFiles([...ev.target.files]);
+  box.querySelectorAll('.emOpen').forEach(a=>a.onclick=ev=>{ev.preventDefault();closeModal();openDrawer(pipe[a.dataset.k].row)});
+  wireRows(box,()=>{refresh(CUR_KEY&&pipe[CUR_KEY]&&pipe[CUR_KEY].row);overview()})}
+async function importFiles(files,r0){
+  const L=[];for(const f of files.slice(0,50)){let g;try{g=await readFile(f)}catch{g={err:'Couldn\'t read this file.'}}
+    if(g.e){g.m=match(g.e);if(r0&&!g.m.some(x=>key(x.r)===key(r0)))g.m.unshift({r:r0,why:'the RFQ you have open',rank:0,on:!g.m.some(x=>x.on&&x.rank<3)});
+      else if(r0)g.m.forEach(x=>{if(key(x.r)===key(r0))x.on=true})}
+    L.push({f,...g})}
+  const P=Object.values(pipe).filter(p=>p&&p.row).sort((a,b)=>(a.row[4]||'').localeCompare(b.row[4]||''));
+  modal(`<div class="bar"><strong>📧 Add ${L.length} email${L.length===1?'':'s'}</strong><button class="btn" id="mX">✕</button></div><div class="small">Check which RFQ each email goes on, then save.</div>
+  ${L.map((x,i)=>x.err?`<div class="emRow"><b>${esc(x.f.name)}</b><div class="small">${esc(x.err)}</div></div>`:`<div class="emRow" data-i="${i}"><div class="emTop"><div class="emWho">${arrow(x.e)} <b>${esc(x.e.who||x.e.addr)}</b> <span class="small">${mon(x.e.date)}</span></div></div><div class="emSub">${esc(x.e.subject||'(no subject)')}</div>
+    ${x.m.slice(0,8).map((y,j)=>`<label class="emPick"><input type="checkbox" data-j="${j}"${y.on?' checked':''}> <span>${esc(y.r[0])} · ${esc(y.r[4])} <span class="small">matched by ${esc(y.why)}</span></span></label>`).join('')||'<div class="small">No RFQ found in this email.</div>'}
+    <select class="emSel" aria-label="Another RFQ"><option value="">${x.m.length?'Add to another RFQ…':'Choose the RFQ…'}</option>${P.map(p=>`<option value="${esc(key(p.row))}">${esc(p.row[4])} · ${esc(p.row[0])}</option>`).join('')}</select></div>`).join('')}
+  <div style="margin-top:12px"><button class="btn p" id="emAll">Save</button></div>`);
+  $('#modalBox').classList.add('wide');$('#mX').onclick=closeModal;
+  $('#emAll').onclick=()=>{let n=0,skip=0;
+    document.querySelectorAll('#modalBox .emRow[data-i]').forEach(el=>{const x=L[+el.dataset.i],R=new Map();
+      el.querySelectorAll('[data-j]:checked').forEach(c=>{const r=x.m[+c.dataset.j].r;R.set(key(r),r)});const o=el.querySelector('.emSel').value;if(o&&pipe[o])R.set(o,pipe[o].row);
+      if(!R.size){skip++;return}n++;
+      for(const[k,r]of R){const old=((pipe[k]||{}).emails||{})[x.e.id],{text,...e}=x.e;   // the same file twice updates the entry it made the first time
+        save(r,{...e,fu:old&&!old.del?old.fu||'':e.dir==='out'&&daysLeft(e.date)>-14?inDays(3):''})}});
+    if(!n)return toast('Choose an RFQ first.');
+    toast(`${n} email${n===1?'':'s'} saved.${skip?` ${skip} had no RFQ chosen and ${skip===1?'was':'were'} not saved.`:''}`);closeModal();refresh(r0||(CUR_KEY&&pipe[CUR_KEY]&&pipe[CUR_KEY].row))}}
+
+function badge(){const b=document.getElementById('emBadge');if(!b)return;const n=followUps().filter(x=>x.due<=today).length;b.innerHTML=n?`<span class="tag t-warn">${n}</span>`:''}
+function pipeFlags(){badge();
+  document.querySelectorAll('#pb tr[data-k]').forEach(tr=>{const k=tr.dataset.k,T=live(k),td=tr.children[7];if(!T.length||!td||td.querySelector('.emFlag'))return;
+    const l=T.sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0],due=!CLOSED.includes(pipe[k].status)&&T.some(e=>fuOpen(e)&&fuDue(e)<=today);
+    td.insertAdjacentHTML('beforeend',` <span class="tag emFlag ${due?'t-warn':''}" title="${T.length} logged, last ${l.dir==='in'?'from':'to'} ${esc(l.who||l.addr)} on ${mon(l.date)}${due?'. Follow-up due':''}">📧 ${T.length}${due?' follow up':''}</span>`)})}
+
+function install(){
+  const css=document.createElement('style');css.textContent=`
+.emRow{border-top:1px solid var(--line);padding:8px 0;font-size:13px}.emTop{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}.emWho{min-width:0;overflow-wrap:anywhere}
+.emAct{display:flex;gap:4px}.emAct .btn{font-size:12px;padding:3px 8px;text-decoration:none}.emSub{margin-top:3px;overflow-wrap:anywhere}.emRow summary{cursor:pointer;margin-top:3px;overflow-wrap:anywhere}
+.emNote{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px;padding:8px;border:1px solid var(--line);border-radius:8px;max-height:260px;overflow:auto}
+.emHint{border-top:1px solid var(--line);padding-top:6px}.emGrp{border-top:1px solid var(--line);padding-top:8px}.emGrp .emRow{border-top:0;padding-top:3px}.emGrp .emOpen{font-weight:700;font-size:13px}
+label.emDrop,label.emPick{letter-spacing:normal}#emBox .bar h3{border:0;padding:0}label.emDrop{display:block;border:1px dashed var(--mute);border-radius:10px;padding:14px;text-align:center;text-transform:none;font-size:13px;font-weight:400;cursor:pointer}.emDrop b,.emDrop span{display:block}.emDrop input{width:auto;margin-top:8px;max-width:100%}
+.emOver{outline:2px dashed var(--acc);outline-offset:4px;border-radius:8px}
+label.emPick{display:flex;gap:8px;align-items:flex-start;text-transform:none;font-size:13px;font-weight:400;color:var(--ink);margin:6px 0}.emPick input{width:auto;margin-top:2px}
+@media (max-width:760px){.emAct{width:100%}.emAct .btn{flex:1;text-align:center;padding:7px}}`;document.head.appendChild(css);
+  const wrap=(name,after)=>{const o=G[name];if(typeof o!=='function')return;G[name]=function(...a){const v=o.apply(this,a);try{after(...a)}catch(e){console.error('emails',name,e)}return v}};
+  wrap('openDrawer',r=>{const q=document.getElementById('qNew');if(q&&!document.getElementById('emBox'))q.parentElement.insertAdjacentHTML('afterend','<div id="emBox"></div>');drawer(r)});
+  wrap('renderQuotes',r=>{if(CUR_KEY===key(r))drawer(r)});
+  wrap('renderPipe',pipeFlags);
+  wrap('refreshViews',()=>{badge();backfill()});
+  const tabs=document.querySelector('#pipeView .subtabs');if(tabs&&!document.getElementById('emTab')){tabs.insertAdjacentHTML('beforeend',' <button class="btn" id="emTab">📧 Emails <span id="emBadge"></span></button>');$('#emTab').onclick=overview}
+  // Dropping saved emails on the drawer's list or the Emails window.
+  const zone=t=>t.closest&&(t.closest('#emBox')||t.closest('.emDrop')),clear=()=>document.querySelectorAll('.emOver').forEach(x=>x.classList.remove('emOver'));
+  document.addEventListener('dragover',e=>{const z=zone(e.target);clear();if(z){e.preventDefault();z.classList.add('emOver')}});
+  document.addEventListener('dragleave',e=>{if(!e.relatedTarget)clear()});
+  document.addEventListener('drop',e=>{const z=zone(e.target);clear();if(!z)return;e.preventDefault();const f=[...e.dataTransfer.files];
+    if(!f.length)return toast('That didn\'t come through as a file. Save the email as .eml first, then drop the file.');
+    importFiles(f,z.id==='emBox'&&CUR_KEY?((pipe[CUR_KEY]||{}).row||D.rows.find(x=>key(x)===CUR_KEY)):null)});
+  addEventListener('load',()=>setTimeout(backfill,0));badge()}
+G.BP_EMAIL={install,merge,repliedAt,timeline,followUps,overview,parseEml,parsePaste,match};
+})();

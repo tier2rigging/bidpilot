@@ -16,6 +16,8 @@ const dd=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
 const mon=d=>d?new Date(d.slice(0,10)+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}):'';
 const usd=v=>'$'+(+v||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
 const lastTouch=q=>[q.requested,...(q.fu||[])].filter(Boolean).sort().pop()||'';
+// The supplier wrote back after your last email (logged under Emails), so it isn't a no-answer.
+const answered=(k,s,q)=>{const d=G.BP_EMAIL?G.BP_EMAIL.repliedAt(k,s):'';return d&&d>=lastTouch(q)?d:''};
 const isOpen=r=>{const dl=daysLeft(r[8]);return dl==null||dl>=0||!!r[17]};
 const supName=s=>s?(s.name||s.cage||'Supplier'):'Supplier';
 
@@ -34,7 +36,7 @@ function bestQuote(k){let b=null;for(const x of quotesOf(k))if(x.q.price!=null&&
 function waiting(){
   const out=[];
   for(const[k,p]of Object.entries(pipe)){if(!p||!p.row||DONE.includes(p.status)||!isOpen(p.row))continue;
-    for(const[sid,q]of Object.entries(p.quotes||{})){if(!q||!q.requested||q.price!=null||q.noQuote)continue;const s=CRM.suppliers[sid];if(!s)continue;
+    for(const[sid,q]of Object.entries(p.quotes||{})){if(!q||!q.requested||q.price!=null||q.noQuote)continue;const s=CRM.suppliers[sid];if(!s||answered(k,s,q))continue;
       const lt=lastTouch(q),w=dd(lt,today);out.push({k,p,r:p.row,sid,s,q,waited:w,since:dd(q.requested,today),due:w>=FU_DAYS})}}
   return out.sort((a,b)=>b.waited-a.waited)}
 function fuSubject(rows){const r=rows[0];return rows.length===1?`Following up: quote request ${r[4]}, NSN ${fmtNsn(r[1])}`:`Following up: quote request for ${rows.length} items`}
@@ -112,7 +114,7 @@ async function cardQuotes(el,r){
   el.querySelectorAll('.pkMail[data-sid]').forEach(a=>{if(a.nextElementSibling&&a.nextElementSibling.classList.contains('bbLogC'))return;
     const q=(((pipe[k]||{}).quotes||{})[a.dataset.sid])||{};if(!q.requested)return;
     a.insertAdjacentHTML('afterend',`<button class="btn bbLogC" data-sid="${esc(a.dataset.sid)}">💲 ${q.price!=null?'Edit quote':'Log quote'}</button>`)});
-  const Q=quotesOf(k),priced=Q.filter(x=>x.q.price!=null&&!x.q.noQuote).sort((a,b)=>a.q.price-b.q.price),wait=Q.filter(x=>x.q.requested&&x.q.price==null&&!x.q.noQuote);
+  const Q=quotesOf(k),priced=Q.filter(x=>x.q.price!=null&&!x.q.noQuote).sort((a,b)=>a.q.price-b.q.price),wait=Q.filter(x=>x.q.requested&&x.q.price==null&&!x.q.noQuote&&!answered(k,x.s,x.q));
   const t=ptwOf(r,await catPrice(r));if(!el.isConnected)return;
   const tg=((pipe[k]||{}).mtarget??CFG.mtarget)||20;
   let h=`<div class="bbQ"><div class="lbl" style="margin-top:10px">Supplier quotes</div>`;
@@ -135,8 +137,8 @@ function drawerQuotes(r){
     let h='';
     if(q.noQuote)h=`<span class="tag t-warn">No quote (${mon(q.noQuote)})</span> <button class="btn bbUnNo" style="font-size:12px;padding:2px 8px">Undo</button>`;
     else if(q.requested&&q.price==null){const w=dd(lastTouch(q),today),x={k,r,sid,s,q};
-      h=`<span class="small">Asked ${mon(q.requested)}${(q.fu||[]).length?', followed up '+q.fu.map(mon).join(', '):''} · ${w}d with no answer</span> `+
-        (s.email?`<a class="btn ${w>=FU_DAYS?'p':''} bbFuD" href="${fuMailto(s,[x])}" style="font-size:12px;padding:2px 8px">✉ Follow up</a> `:'')+
+      h=`<span class="small">Asked ${mon(q.requested)}${(q.fu||[]).length?', followed up '+q.fu.map(mon).join(', '):''} · ${answered(k,s,q)?`replied ${mon(answered(k,s,q))}, no price logged yet`:`${w}d with no answer`}</span> `+
+        (s.email?`<a class="btn ${w>=FU_DAYS&&!answered(k,s,q)?'p':''} bbFuD" href="${fuMailto(s,[x])}" style="font-size:12px;padding:2px 8px">✉ Follow up</a> `:'')+
         `<button class="btn bbNoD" style="font-size:12px;padding:2px 8px">No quote</button>`}
     else if(b&&b.sid===sid&&quotesOf(k).filter(x=>x.q.price!=null).length>1)h='<span class="tag t-ok">★ Lowest quote</span>';
     if(!h)return;row.insertAdjacentHTML('beforeend',`<div class="bbDq" style="margin-top:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap">${h}</div>`);
