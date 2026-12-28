@@ -30,7 +30,7 @@ const supByAddr=a=>a?sups().find(s=>plain(s.email)===plain(a)):null;
 function timeline(k){
   const L=live(k),out=L.map(e=>({...e}));
   // The email itself replaces its "Drafted" line once Zoho shows it was sent.
-  const wasSent=(s,d)=>L.some(e=>e.dir==='out'&&(e.ts||e.z)&&plain(e.addr)===plain(s.email)&&gap(d,e.date)>=0&&gap(d,e.date)<=3);
+  const wasSent=(s,d)=>L.some(e=>e.dir==='out'&&(e.ts||e.z||e.app)&&plain(e.addr)===plain(s.email)&&gap(d,e.date)>=0&&gap(d,e.date)<=3);
   for(const[sid,q]of Object.entries((pipe[k]||{}).quotes||{})){const s=CRM.suppliers[sid];if(!q||!s)continue;
     const add=(date,subject)=>wasSent(s,date)||out.push({auto:true,dir:'out',date,subject,who:s.name||s.cage,addr:s.email||''});
     if(q.requested)add(q.requested,'Quote request');for(const d of q.fu||[])add(d,'Follow-up on the quote request')}
@@ -77,7 +77,7 @@ function addZoho(k,m){
   if(E[id]||Object.values(E).some(x=>x.z===m.id))return false;
   const e={id,dir:m.dir,date:m.date,ts:m.ts,...(m.th?{th:m.th}:{}),who:m.who,addr:m.addr,subject:m.subject,note:m.note||'',fu:'',saved:nowIso()};
   // Already logged by hand, or as a draft that has now been sent: keep that entry.
-  const dup=live(k).find(x=>!x.ts&&!x.z&&x.dir===e.dir&&sameParty(x,e)&&subj(x.subject)===subj(e.subject)&&(x.draft?gap(x.date,e.date)>=0&&gap(x.date,e.date)<=3:x.date===e.date));
+  const dup=live(k).find(x=>!x.ts&&!x.z&&x.dir===e.dir&&sameParty(x,e)&&subj(x.subject)===subj(e.subject)&&(x.app?Math.abs(gap(x.date,e.date))<=1:x.draft?gap(x.date,e.date)>=0&&gap(x.date,e.date)<=3:x.date===e.date));
   if(dup){dup.z=m.id;if(m.th)dup.th=m.th;dup.ts=m.ts;dup.date=e.date;dup.note=dup.note||e.note;delete dup.draft;dup.saved=nowIso();return true}
   const before=x=>x.date<e.date||(x.date===e.date&&(x.ts||Date.parse(x.saved))<e.ts);
   const old=live(k).filter(x=>x.fu&&fuOpen(x)&&sameParty(x,e)&&before(x));
@@ -87,7 +87,7 @@ let ZO=null,zoT=0;
 async function pullZoho(force){
   if(!SERVER||(!force&&Date.now()-zoT<60e3))return;zoT=Date.now();
   let g;try{g=await api('GET','zoho')}catch{return}
-  if(!g.ok)return;ZO=g.json;const hit=new Set();
+  if(!g.ok)return;const was=ZO&&ZO.send;ZO=g.json;if(CUR_KEY&&pipe[CUR_KEY]&&was!==ZO.send&&(ZO.send||was!=null))drawer(pipe[CUR_KEY].row);const hit=new Set();
   for(const m of ZO.items||[])if(m.kind==='match')for(const k of m.keys)if(addZoho(k,m))hit.add(k);
   if(hit.size){crmSave();if(CUR_KEY&&hit.has(CUR_KEY))drawer(pipe[CUR_KEY].row);if(!$('#pipeView').classList.contains('hidden')&&!$('#pipePane').classList.contains('hidden'))G.renderPipe()}
   badge()}
@@ -98,7 +98,7 @@ function zohoHtml(){
   if(!ZO.connected)return ZO.ready?box(`<div><b>Zoho Mail isn't connected.</b> <span class="small">Connect it (read only) and emails land on their RFQ by themselves.</span></div><button class="btn p" id="zoC">Connect Zoho</button>`)
     :box(`<details><summary><b>Set up Zoho Mail (read only)</b></summary><ol><li>In the Zoho API Console (api-console.zoho.com), signed in as the mailbox you want to connect, add a client and choose <b>Server-based Applications</b>.</li><li>Client name: <b>BidPilot</b>. Homepage URL: <b>${esc(location.origin)}</b>. Authorized redirect URI: <b class="emSel1">${esc(ZO.redirect||'')}</b></li><li>In Cloudflare, open <b>Workers &amp; Pages → bidpilot-api → Settings → Variables and Secrets</b>. Add two entries of type <b>Secret</b>: <b>ZOHO_CLIENT_ID</b> and <b>ZOHO_CLIENT_SECRET</b>, with the two codes Zoho shows. Deploy.</li><li>Reload BidPilot and click <b>Connect Zoho</b> here.</li></ol></details>`);
   const t=ZO.last?new Date(ZO.last).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
-  return box(`<div><b>Zoho connected:</b> ${esc(ZO.address)} <span class="small">read only · ${t?'checked '+t:'first check within 5 minutes'}${ZO.busy&&t?' · still reading the last 30 days':''}</span>${ZO.error?`<div class="tag t-warn" style="white-space:normal">${esc(ZO.error)}</div>`:''}${ZO.full?'<div class="tag t-warn" style="white-space:normal">Your workspace is almost full, so new emails are on hold. Remove old RFQs from the pipeline to make room.</div>':''}</div>${ZO.admin?`<div class="emAct">${ZO.reconnect?'<button class="btn p" id="zoC">Connect again</button>':'<button class="btn" id="zoK">Check now</button>'}<button class="btn" id="zoX">Disconnect</button></div>`:''}`)}
+  return box(`<div><b>Zoho connected:</b> ${esc(ZO.address)} <span class="small">${ZO.send?'reading and sending':'read only'} · ${t?'checked '+t:'first check within 5 minutes'}${ZO.busy&&t?' · still reading the last 30 days':''}</span>${ZO.error?`<div class="tag t-warn" style="white-space:normal">${esc(ZO.error)}</div>`:''}${ZO.full?'<div class="tag t-warn" style="white-space:normal">Your workspace is almost full, so new emails are on hold. Remove old RFQs from the pipeline to make room.</div>':''}</div>${ZO.admin?`<div class="emAct">${ZO.reconnect?'<button class="btn p" id="zoC">Connect again</button>':'<button class="btn" id="zoK">Check now</button>'}${ZO.owner&&!ZO.send&&!ZO.reconnect?'<button class="btn p" id="zoS" title="Zoho asks you to approve one more permission">Allow sending</button>':''}<button class="btn" id="zoX">Disconnect</button></div>`:''}`)}
 function pickHtml(){const L=picks();if(!L.length)return '';
   return `<div class="bar" style="margin-top:14px"><h3 class="bbH" style="margin:0">Choose the RFQ (${L.length})</h3><button class="btn" id="zoDA">Dismiss all</button></div><div class="small">BidPilot knows the sender or an RFQ number, but can't tell which RFQ these belong to. The text is only saved once you choose. The rest of the same conversation goes to the RFQ you pick.</div>
   ${L.slice(0,40).map(m=>`<div class="emRow" data-z="${esc(m.id)}"><div class="emTop"><div class="emWho">${arrow(m)} <b>${esc(m.who||m.addr)}</b> <span class="small">${mon(m.date)}${m.who?' · '+esc(m.addr):''}</span></div></div><div class="emSub">${esc(m.subject||'(no subject)')}</div>
@@ -109,7 +109,8 @@ function pickOpts(m){const o=r=>`<option value="${esc(key(r))}">${esc(r[4])} · 
 function wireZoho(box){
   const on=(s,f)=>{const b=box.querySelector(s);if(b)b.onclick=async()=>{b.disabled=true;try{await f(b)}finally{b.disabled=false}}},shown=()=>!$('#modalBg').classList.contains('hidden')&&!!document.querySelector('#modalBox .emDrop');
   const redo=async()=>{await pullZoho(true);if(shown())overview()},fail=g=>toast(esc((g.json&&g.json.message)||'That didn\'t work. Try again.'));
-  on('#zoC',async()=>{const g=await api('POST','zoho/connect',{});if(g.ok&&/^https:\/\/accounts\.zoho\.com\//.test(g.json.url))location.href=g.json.url;else fail(g)});
+  const link=async send=>{const g=await api('POST','zoho/connect',{send});if(g.ok&&/^https:\/\/accounts\.zoho\.com\//.test(g.json.url))location.href=g.json.url;else fail(g)};
+  on('#zoC',()=>link(!!ZO.connected&&ZO.send));on('#zoS',()=>link(true));
   on('#zoK',async b=>{b.textContent='Checking…';const g=await api('POST','zoho/check',{});if(!g.ok)fail(g);else toast(g.json.read?`Read ${g.json.read} new email${g.json.read===1?'':'s'}, ${g.json.kept} matched.${g.json.left?` ${g.json.left} more to read.`:''}`:'No new emails.');await redo()});
   on('#zoX',async()=>{if(!confirm('Disconnect Zoho? BidPilot stops reading your mailbox. Emails already on your RFQs stay.'))return;const g=await api('POST','zoho/disconnect',{});if(!g.ok)return fail(g);toast(g.json.revoked?'Zoho disconnected.':'Disconnected here, but Zoho didn\'t confirm. Also remove BidPilot under Connected Apps at accounts.zoho.com.');await redo()});
   const drop=async ids=>{const g=await api('POST','zoho/dismiss',{ids});if(!g.ok)return fail(g);await redo()};
@@ -119,10 +120,12 @@ function wireZoho(box){
       const g=await api('POST','zoho/pick',{id,keys:[k]});if(!g.ok){b.disabled=false;return fail(g)}
       if(!pipe[k]){const r=D.rows.find(x=>key(x)===k);if(r)addToPipe(r,'Watching')}
       const n=g.json.items.length;for(const m of g.json.items)addZoho(k,m);crmSave();pipeCount();toast(g.json.missing?'Added. The text couldn\'t be read because the email was moved or deleted in Zoho.':n>1?`${n} emails from this conversation added.`:'Email added.');refresh(CUR_KEY&&pipe[CUR_KEY]&&pipe[CUR_KEY].row);await redo()}})}
-const ZO_MSG={ok:'Zoho connected. Emails start showing on your RFQs within a few minutes.',denied:'Zoho wasn\'t connected because the request was declined.',expired:'That sign-in took too long. Click Connect Zoho again.',region:'This Zoho account isn\'t on Zoho\'s US servers, which this connection needs.',nomail:'That Zoho login has no mailbox. Sign in to Zoho as the mailbox you want, then connect again.',failed:'Zoho didn\'t connect. Check the two secrets in Cloudflare, then try again.'};
+const ZO_MSG={send:'Sending is on. Open an RFQ and use Write email or Reply.',nosend:'Zoho is connected, but it didn\'t allow sending. Click Allow sending to try again.',ok:'Zoho connected. Emails start showing on your RFQs within a few minutes.',denied:'Zoho wasn\'t connected because the request was declined.',expired:'That sign-in took too long. Click Connect Zoho again.',region:'This Zoho account isn\'t on Zoho\'s US servers, which this connection needs.',nomail:'That Zoho login has no mailbox. Sign in to Zoho as the mailbox you want, then connect again.',failed:'Zoho didn\'t connect. Check the two secrets in Cloudflare, then try again.'};
 
 // ---------- reading an email ----------
 const bytes=s=>Uint8Array.from(s,c=>c.charCodeAt(0)&255);
+// Zoho may hand over text that is already decoded: leave that as it is.
+function decodeText(s,cs){if(/[^\x00-\xff]/.test(s))return s;try{return new TextDecoder(cs||'utf-8',{fatal:true}).decode(bytes(s))}catch{return /^utf-?8$/i.test(cs||'utf-8')?s:decode(bytes(s))}}
 function decode(b,cs){try{return new TextDecoder(cs||'utf-8').decode(b)}catch{return new TextDecoder().decode(b)}}
 const unQP=s=>s.replace(/=\r?\n/g,'').replace(/=([0-9A-F]{2})/gi,(_,h)=>String.fromCharCode(parseInt(h,16)));
 const un64=s=>{try{return atob(s.replace(/[^A-Za-z0-9+/=]/g,''))}catch{return ''}};
@@ -140,7 +143,7 @@ function bodyText(part,depth=0){
       const t=bodyText(c,depth+1);got.text=got.text||t.text;got.html=got.html||t.html}
     return got}
   if(type!=='text/plain'&&type!=='text/html')return{};
-  const enc=plain(part.h['content-transfer-encoding']),s=decode(bytes(enc==='base64'?un64(part.body):enc==='quoted-printable'?unQP(part.body):part.body),pr('charset'));
+  const enc=plain(part.h['content-transfer-encoding']),s=decodeText(enc==='base64'?un64(part.body):enc==='quoted-printable'?unQP(part.body):part.body,pr('charset'));
   return type==='text/html'?{html:htmlText(s)}:{text:s}}
 function person(s){s=words(s);const a=(/[A-Z0-9._%+'-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.exec(s)||[''])[0];
   let n=(s.split('<')[0]||'').replace(/["']/g,'').trim();if(n.includes('@'))n='';return{who:n,addr:a}}
@@ -159,6 +162,13 @@ function finish(from,to,subject,date,text,id){
 // .eml source (byte string) -> email
 function parseEml(raw){raw=raw.replace(/^From [^\n]*\n/,'');const p=split(raw),h=p.h;if(!h.from&&!h.subject&&!h.date)return null;
   const b=bodyText(p);return finish(h.from,h.to,h.subject,whenOf(h.date),b.text&&b.text.trim()?b.text:b.html||'',hash(h['message-id']||[h.from,h.date,h.subject].join('|')))}
+// The whole message, for reading and replying.
+function parseFull(raw){const p=split(raw.replace(/^From [^\n]*\n/,'')),h=p.h,b=bodyText(p),files=[];
+  (function walk(x,d){const ct=x.h['content-type']||'',bd=(/boundary\s*=\s*(?:"([^"]*)"|([^;\s]+))/i.exec(ct)||[]).slice(1).find(Boolean);
+    if(/^multipart\//i.test(ct)&&bd&&d<8){for(const y of ('\n'+x.body).split('\n--'+bd).slice(1)){if(y.startsWith('--'))break;walk(split(y.replace(/^[^\n]*\n/,'')),d+1)}return}
+    const cd=x.h['content-disposition']||'',n=(/filename\s*=\s*(?:"([^"]*)"|([^;\s]+))/i.exec(cd)||/name\s*=\s*(?:"([^"]*)"|([^;\s]+))/i.exec(ct)||[]).slice(1).find(Boolean);
+    if(/attachment/i.test(cd)||(n&&!/^text\//i.test(ct)&&!/inline/i.test(cd)))files.push(words(n||'attachment'))})(p,0);
+  const f=x=>words(h[x]||'');return{from:f('from'),to:f('to'),cc:f('cc'),replyTo:f('reply-to'),subject:f('subject'),date:h.date||'',text:tidy(b.text&&b.text.trim()?b.text:b.html||''),files}}
 // Text copied out of a mail app: "From: / Sent: / To: / Subject:" lines when they were copied too.
 function parsePaste(s){s=String(s||'').trim();if(!s)return null;
   const L=s.split(/\r?\n/),h={};let last=-1;
@@ -193,20 +203,22 @@ const arrow=e=>e.dir==='in'?'<span class="tag t-ok">↙ Received</span>':`<span 
 function fuTag(e){if(!e.fu)return '';if(!fuOpen(e))return '<span class="small">follow-up done ✓</span>';const d=fuDue(e),n=daysLeft(d);return `<span class="tag ${n<=0?'t-warn':''}">${n<0?'Follow-up overdue since':n===0?'Follow up today,':'Follow up'} ${mon(d)}</span>`}
 const reMail=(e,r)=>`mailto:${encodeURIComponent(e.addr)}?subject=${encodeURIComponent(/^re:/i.test(e.subject||'')?e.subject:'Re: '+(e.subject||r[4]))}&body=${encodeURIComponent(`Hello,\n\nFollowing up on my email from ${mon(e.date)}. Do you have an update?\n\nThank you,\n${sig()}`)}`;
 function rowHtml(k,e){const r=pipe[k].row,o=fuOpen(e);
-  return `<div class="emRow" data-k="${esc(k)}" data-id="${esc(e.id||'')}"><div class="emTop"><div class="emWho">${arrow(e)} <b>${esc(e.who||e.addr||'Unknown')}</b> <span class="small">${mon(e.date)}${e.who&&e.addr?' · '+esc(e.addr):''}</span></div><div class="emAct">${e.auto?'':`${o&&e.addr?`<a class="btn emFu" href="${esc(reMail(e,r))}">✉ Follow up</a>`:''}${o?'<button class="btn emDone">Done</button>':''}<button class="btn emEd">Edit</button>`}</div></div>
+  return `<div class="emRow" data-k="${esc(k)}" data-id="${esc(e.id||'')}"><div class="emTop"><div class="emWho">${arrow(e)} <b>${esc(e.who||e.addr||'Unknown')}</b> <span class="small">${mon(e.date)}${e.who&&e.addr?' · '+esc(e.addr):''}</span></div><div class="emAct">${e.auto?'':`${G.BP_MAILER?BP_MAILER.rowButtons(e):''}${o&&e.addr?`<a class="btn emFu" href="${esc(reMail(e,r))}">✉ Follow up</a>`:''}${o?'<button class="btn emDone">Done</button>':''}<button class="btn emEd">Edit</button>`}</div></div>
   <div class="emSub">${esc(e.subject||'(no subject)')} ${fuTag(e)}</div>${e.note?`<details><summary class="small">${esc(e.note.replace(/\s+/g,' ').slice(0,110))}${e.note.length>110?'…':''}</summary><div class="emNote">${esc(e.note)}</div></details>`:''}</div>`}
 function wireRows(el,again){
   el.querySelectorAll('.emRow').forEach(row=>{const k=row.dataset.k,id=row.dataset.id,e=id&&((pipe[k]||{}).emails||{})[id];if(!e)return;
     const f=row.querySelector('.emFu'),d=row.querySelector('.emDone'),x=row.querySelector('.emEd');
-    if(f)f.addEventListener('click',()=>setTimeout(()=>{save(pipe[k].row,{id:newId(),dir:'out',draft:true,date:today,who:e.who,addr:e.addr,subject:/^re:/i.test(e.subject||'')?e.subject:'Re: '+(e.subject||''),note:'',fu:inDays(3)});toast('Follow-up logged. Next reminder '+mon(inDays(3))+'.');again()},300));
+    if(G.BP_MAILER)BP_MAILER.wireRow(row,k,e,again);
+    if(f)f.addEventListener('click',ev=>{if(G.BP_MAILER&&BP_MAILER.on()){ev.preventDefault();BP_MAILER.follow(k,e,again);return}setTimeout(()=>{save(pipe[k].row,{id:newId(),dir:'out',draft:true,date:today,who:e.who,addr:e.addr,subject:/^re:/i.test(e.subject||'')?e.subject:'Re: '+(e.subject||''),note:'',fu:inDays(3)});toast('Follow-up logged. Next reminder '+mon(inDays(3))+'.');again()},300)});
     if(d)d.onclick=()=>{doneFu(k,id);again()};
     if(x)x.onclick=()=>form(pipe[k].row,e,again)})}
 
 function drawer(r){
   const el=document.getElementById('emBox');if(!el)return;const k=key(r),T=timeline(k);
-  el.innerHTML=`<div class="bar" style="margin:16px 0 4px"><h3 style="font-size:15px;margin:0">📧 Emails${T.length?` (${T.length})`:''}</h3><button class="btn p" id="emAdd">+ Add email</button></div>
+  el.innerHTML=`<div class="bar" style="margin:16px 0 4px"><h3 style="font-size:15px;margin:0">📧 Emails${T.length?` (${T.length})`:''}</h3><span style="display:flex;gap:6px">${G.BP_MAILER&&BP_MAILER.on()?'<button class="btn p" id="emWr">✉ Write email</button>':''}<button class="btn ${G.BP_MAILER&&BP_MAILER.on()?'':'p'}" id="emAdd">+ Add email</button></span></div>
   ${T.length?T.map(e=>rowHtml(k,e)).join(''):'<div class="small">No emails yet. Quote requests you draft above show here on their own.</div>'}
   <div class="small emHint">Drop a saved email (.eml) here to add it.</div>`;
+  if(el.querySelector('#emWr'))el.querySelector('#emWr').onclick=()=>BP_MAILER.compose({keys:[k],row:r,fu:inDays(3)});
   el.querySelector('#emAdd').onclick=()=>form(r,null,()=>drawer(r));
   wireRows(el,()=>refresh(r))}
 function refresh(r){badge();if(r&&CUR_KEY===key(r)){drawer(r);try{G.renderQuotes(r)}catch{}}
@@ -314,9 +326,10 @@ label.emPick{display:flex;gap:8px;align-items:flex-start;text-transform:none;fon
     if(!f.length)return toast('That didn\'t come through as a file. Save the email as .eml first, then drop the file.');
     importFiles(f,z.id==='emBox'&&CUR_KEY?((pipe[CUR_KEY]||{}).row||D.rows.find(x=>key(x)===CUR_KEY)):null)});
   addEventListener('load',()=>setTimeout(backfill,0));badge();
+  if(G.BP_MAILER)BP_MAILER.install();
   // Zoho: look after the first sync, then every few minutes while the page is in view.
   const z=/^#zoho=(\w+)$/.exec(location.hash);if(z)history.replaceState(null,'',location.pathname+location.search);
   addEventListener('load',()=>Promise.resolve(G.BP_READY).then(()=>pullZoho(true)).then(()=>{if(z&&SERVER){$('#tabPipe').click();overview();toast(ZO_MSG[z[1]]||ZO_MSG.failed)}}).catch(e=>console.error('zoho',e)));
   setInterval(()=>{if(!document.hidden)pullZoho()},3*60e3)}
-G.BP_EMAIL={install,pull:pullZoho,merge,repliedAt,timeline,followUps,overview,parseEml,parsePaste,match};
+G.BP_EMAIL={save,refresh,overview,inDays,parseFull,mon,zoho:()=>ZO,install,pull:pullZoho,merge,repliedAt,timeline,followUps,parseEml,parsePaste,match};
 })();
