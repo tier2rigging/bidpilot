@@ -14,6 +14,7 @@
 
 const ACCOUNTS = 'https://accounts.zoho.com', MAIL = 'https://mail.zoho.com/api';   // US data center
 const SCOPES = 'ZohoMail.messages.READ,ZohoMail.accounts.READ,ZohoMail.folders.READ';
+const FILE_MAX = 21 * 1024 * 1024;   // 20 MB of file plus the form around it
 const SEND_SCOPE = 'ZohoMail.messages.CREATE';
 const DAY = 864e5;
 const BACKFILL_DAYS = 30;      // how far back the first run looks
@@ -201,7 +202,7 @@ async function poll(env, conn) {
       const sup = Object.values(crm.suppliers || {}).find((s) => s && low(s.email) === low(addr));
       const who = (sup && sup.name) || nameOf(out ? unent(m.toAddress).split(/,(?=[^,]*@)/).find((x) => x.includes(addr)) || '' : m.fromAddress) || (!out && !String(m.sender || '').includes('@') ? unent(m.sender) : '');
       kept++;
-      await store(db, W, [{ id, at, tries: done }], [{ id, at, kind: hit.kind, folder: m.folderId, data: { dir: out ? 'out' : 'in', date: nyDate(at), ts: at, who: String(who || '').slice(0, 120), addr, subject, ...(th ? { th } : {}), keys: hit.keys.slice(0, 20), why: hit.why,
+      await store(db, W, [{ id, at, tries: done }], [{ id, at, kind: hit.kind, folder: m.folderId, data: { dir: out ? 'out' : 'in', date: nyDate(at), ts: at, who: String(who || '').slice(0, 120), addr, subject, ...(th ? { th } : {}), keys: hit.keys.slice(0, 20), why: hit.why, ...(m.hasAttachment != null ? { att: !['0', 'false', ''].includes(String(m.hasAttachment)) } : {}),
         ...(hit.sols ? { sols: hit.sols } : {}), ...(hit.kind === 'match' ? { note: newest(text).slice(0, NOTE_MAX) } : {}) } }]);
     }
   }
@@ -256,6 +257,8 @@ function addrList(v) {   // "Name <a@b.com>, c@d.com" -> addresses, or null if o
   const parts = String(v || '').replace(/"[^"]*"/g, '').split(/[,;\n]/).map((x) => x.trim()).filter(Boolean), L = parts.map((x) => (/<([^<>]+)>\s*$/.exec(x) || [, x])[1].trim());
   return L.every((x) => /^[A-Z0-9._%+'-]+@[A-Z0-9-]+(\.[A-Z0-9-]+)*\.[A-Z]{2,}$/i.test(x)) ? [...new Set(L)] : null;
 }
+// Where Zoho keeps an uploaded file, as its upload call returned it.
+const fileRef = (f) => { const s = (v) => (typeof v === 'string' || typeof v === 'number') && String(v).length < 600 && !/[\r\n]/.test(v) ? String(v) : ''; const o = f && { storeName: s(f.storeName), attachmentPath: s(f.attachmentPath), attachmentName: s(f.attachmentName) }; return o && o.storeName && o.attachmentPath && o.attachmentName ? o : null; };
 async function sendMail(env, conn, b, { json, err, audit }) {
   const db = env.DB, W = conn.workspace; b = b || {};
   const id = String(b.id || ''), to = addrList(b.to), cc = addrList(b.cc), bcc = addrList(b.bcc), subject = String(b.subject || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 300), text = String(b.text || '');
@@ -265,6 +268,8 @@ async function sendMail(env, conn, b, { json, err, audit }) {
   if (!to.length) return err(400, 'bad_address', 'Enter who the email is to.');
   if (to.length + cc.length + bcc.length > 20) return err(400, 'too_many', 'Send to 20 people or fewer at a time.');
   if (!subject || !text.trim()) return err(400, 'empty', 'Enter a subject and a message.');
+  const files = (Array.isArray(b.files) ? b.files : []).map(fileRef);
+  if (files.length > 10 || files.includes(null)) return err(400, 'bad_file', files.length > 10 ? 'Attach 10 files or fewer.' : 'Attach the files again.');
   if (text.length > 200_000) return err(400, 'too_long', 'This message is too long.');
   let token, from;
   try {
@@ -282,7 +287,7 @@ async function sendMail(env, conn, b, { json, err, audit }) {
   let r, body = '';
   try {
     r = await fetch(`${MAIL}/accounts/${conn.account}/messages${reply ? '/' + reply : ''}`, { method: 'POST', signal: AbortSignal.timeout(25e3), headers: { Authorization: 'Zoho-oauthtoken ' + token, 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ ...(reply ? { action: 'reply' } : {}), fromAddress: from.name ? `"${from.name.replace(/["\\\r\n<>]/g, '')}" <${from.address}>` : from.address, toAddress: to.join(','), ...(cc.length ? { ccAddress: cc.join(',') } : {}), ...(bcc.length ? { bccAddress: bcc.join(',') } : {}), subject, content: text, mailFormat: 'plaintext', encoding: 'UTF-8' }) });
+      body: JSON.stringify({ ...(reply ? { action: 'reply' } : {}), fromAddress: from.name ? `"${from.name.replace(/["\\\r\n<>]/g, '')}" <${from.address}>` : from.address, toAddress: to.join(','), ...(cc.length ? { ccAddress: cc.join(',') } : {}), ...(bcc.length ? { bccAddress: bcc.join(',') } : {}), subject, content: text, ...(files.length ? { attachments: files } : {}), mailFormat: 'plaintext', encoding: 'UTF-8' }) });
     body = await r.text();
   } catch { r = null; }
   if (!r || r.status >= 500) { await mark('unknown'); return err(502, 'unknown', 'Zoho didn\'t confirm whether this was sent. Check your Sent folder before you send it again.'); }
@@ -293,7 +298,7 @@ async function sendMail(env, conn, b, { json, err, audit }) {
     return err(502, 'refused', `Not sent. Zoho refused it${why ? ': ' + why.slice(0, 200) : ` (HTTP ${r.status})`}.`);
   }
   await mark('sent');
-  await audit('email_send', { from: from.address, to: [...to, ...cc, ...bcc] });
+  await audit('email_send', { from: from.address, to: [...to, ...cc, ...bcc], ...(files.length ? { files: files.map((f) => f.attachmentName) } : {}) });
   return json({ ok: true, date: nyDate(Date.now()), addr: to[0] });
 }
 
@@ -370,7 +375,7 @@ export async function zohoApi(request, env, me, path, h) {
     try { return json({ ok: true, ...(await runOne(env, conn)) }); } catch (e) { return err(502, 'zoho', e.message); }
   }
   // ---- reading and writing: only the person who connected the mailbox
-  if (path === 'senders' || path === 'original' || path === 'send') {
+  if (['senders', 'original', 'send', 'attach'].includes(path)) {
     if (!owner() || !ready) return err(403, 'owner_only', 'Only the person who connected the mailbox can do this.');
   }
   if (path === 'senders' && request.method === 'GET') {
@@ -381,6 +386,16 @@ export async function zohoApi(request, env, me, path, h) {
     let r; try { r = await fetch(`${MAIL}/accounts/${conn.account}/messages/${id}/originalmessage`, { headers: { Authorization: 'Zoho-oauthtoken ' + (await accessToken(env, conn)), Accept: 'application/json' } }); } catch (e) { return err(502, 'zoho', e.message); }
     if (!r.ok) return err(r.status === 404 || r.status === 400 ? 404 : 502, 'zoho', r.status === 404 || r.status === 400 ? 'Zoho can\'t find this email. It may have been deleted.' : `Zoho Mail answered HTTP ${r.status}.`);
     return new Response(r.body, { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });   // passed through; the website reads it
+  }
+  if (path === 'attach' && post) {   // one file (form field "attach") to Zoho, which answers with where it keeps it until the email is sent
+    if (!conn.can_send) return err(403, 'no_send', 'Sending isn\'t turned on. Go to Manage → Emails and click Allow sending.');
+    const type = request.headers.get('Content-Type') || '', big = () => err(413, 'too_large', 'Attachments can be up to 20 MB in total.');
+    if (!/^multipart\/form-data; ?boundary=/i.test(type)) return err(400, 'bad_request', 'Choose a file to attach.');
+    if (+request.headers.get('Content-Length') > FILE_MAX) return big();
+    const file = await request.arrayBuffer(); if (file.byteLength > FILE_MAX) return big();
+    let r; try { r = await fetch(`${MAIL}/accounts/${conn.account}/messages/attachments?uploadType=multipart`, { method: 'POST', signal: AbortSignal.timeout(60e3), headers: { Authorization: 'Zoho-oauthtoken ' + (await accessToken(env, conn)), 'Content-Type': type, Accept: 'application/json' }, body: file }); } catch (e) { return err(502, 'zoho', `The file wasn't uploaded. ${e instanceof ZohoError ? e.message : 'Zoho didn\'t answer.'}`); }
+    const d = r.ok ? ((await r.json().catch(() => null)) || {}).data : null, f = fileRef(Array.isArray(d) ? d[0] : d);
+    return f ? json({ file: f }) : err(502, 'zoho', `The file wasn't uploaded. Zoho Mail answered HTTP ${r.status}.`);
   }
   if (path === 'send' && post) {
     if (!conn.can_send) return err(403, 'no_send', 'Sending isn\'t turned on. Go to Manage → Emails and click Allow sending.');

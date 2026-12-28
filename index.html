@@ -461,9 +461,9 @@ tbody tr:hover td{background:var(--hov)!important}
 <script src="rfqreader.js"></script>
 <script src="picks-core.js?v=20261211b"></script>
 <script src="bids.js?v=20261228c"></script>
-<script src="emails.js?v=20261228f"></script>
-<script src="quotes.js?v=20261228a"></script>
-<script src="mailer.js?v=20261228b"></script>
+<script src="emails.js?v=20261228g"></script>
+<script src="quotes.js?v=20261228b"></script>
+<script src="mailer.js?v=20261228c"></script>
 <script>
 const D = window.RFQ_DATA || {rows:[]}, FSC = window.FSC_NAMES || {}, AS_SUM=(window.AWARD_SUMMARY||{}).n||{};
 const AWC={}; window.AW_LOAD=(f,rows)=>{AWC[f]=rows};
@@ -2256,11 +2256,12 @@ function poForm(o){
   $('#pqSave').onclick=()=>{save();closeModal();ordForm(allOrders().find(z=>z.id===o.id))};
   $('#pqPrint').onclick=()=>{const x=save();const w=window.open('','_blank');if(!w){alert('Allow pop-ups for BidPilot to print the PO.');return}w.document.write(poHtml(x,o));w.document.close();w.focus();setTimeout(()=>w.print(),300)};
   $('#pqMail').onclick=e=>{const x=save(),cur=CRM.orders[o.id];if(!x.supEmail){e.preventDefault();alert('Add the supplier email first.');return}
-    if(!cur.status||cur.status==='Awarded'){cur.status='PO sent to supplier';cur.saved=nowIso();crmSave();renderOrd()}
+    const sent=()=>{if(!cur.status||cur.status==='Awarded'){cur.status='PO sent to supplier';cur.saved=nowIso();crmSave();renderOrd()}},own=window.BP_MAILER&&BP_MAILER.on();if(!own)sent();
     const t=x.qty&&x.unit?x.qty*x.unit:null;
     const body=[`${x.supContact?'Hi '+x.supContact.split(' ')[0]+',':'Hello,'}`,'',`Please see attached purchase order ${x.poNum}${x.quoteRef?' against your quote '+x.quoteRef:''}:`,'',
       `  ${x.qty} ${x.ui}  P/N ${x.pn||'(see PO)'}  ${x.desc}`,x.unit!==''?`  $${(+x.unit).toFixed(2)}/${x.ui}${t!=null?'  ·  total $'+t.toFixed(2):''}`:null,`  Required at our facility by ${fmtD(x.reqDate)||'(see PO)'}`,
       ...(x.dpas?['',`This is a DPAS-rated order (${x.dpas}) supporting DLA contract ${x.prime}.`]:[]),'','A Certificate of Conformance with lot traceability is required with the shipment. Please confirm receipt and your ship date.','',CFG.sig||''].filter(l=>l!=null).join('\n');
+    if(own){e.preventDefault();BP_MAILER.compose({keys:Object.keys(pipe).filter(k=>{const p=pipe[k],n=x=>String(x||'').replace(/-/g,'');return p&&p.row&&(o.sol?p.row[0]===o.sol&&p.row[1]===o.nsn:p.won&&o.contract&&n(p.won.contract)===n(o.contract))}).slice(0,1),title:'Send the PO',to:x.supEmail,who:x.supplier,subject:`Purchase Order ${x.poNum}${x.pn?' · '+x.pn:''}${x.dpas?' · DPAS '+x.dpas:''}`,text:body,signed:true,note:'Attach the PO before you send: use Print / Save PDF first, then choose the file below.',done:sent});return}
     e.currentTarget.href=`mailto:${encodeURIComponent(x.supEmail)}?subject=${encodeURIComponent(`Purchase Order ${x.poNum}${x.pn?' · '+x.pn:''}${x.dpas?' · DPAS '+x.dpas:''}`)}&body=${encodeURIComponent(body)}`};
 }
 function poHtml(x,o){
