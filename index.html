@@ -37,6 +37,7 @@ main{display:grid;grid-template-columns:280px 1fr;gap:16px;padding:16px;max-widt
 .pkSrc a.cageLnk{color:var(--mute);font-weight:500}.pkSrc .nm{min-width:0}.pkSrc .nm b{display:block}.pkSrc .act{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;flex:none}
 .pkSrc .act .btn{font-size:12px;padding:4px 8px;text-decoration:none}
 .pkActs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.pkActs .btn{font-size:12px;padding:4px 9px}
+.aiBtn,.aiSlot{display:none}.ai .aiBtn{display:inline-block}.ai .aiSlot{display:inline}a.aiTag{text-decoration:none}
 @media (max-width:1100px){.pick{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pick .srcs{grid-column:1/-1}}
 @media (max-width:760px){#picksView{grid-template-columns:minmax(0,1fr)!important;padding:10px;gap:10px}#pkSide{position:static;max-height:none}
   .pick{grid-template-columns:minmax(0,1fr);gap:8px;padding:10px}.pkSrc{flex-wrap:wrap}.pkSrc .act{width:100%;justify-content:flex-start}.pkSrc .act .btn{flex:1;text-align:center;padding:8px}}
@@ -464,6 +465,7 @@ tbody tr:hover td{background:var(--hov)!important}
 <script src="emails.js?v=20261228g"></script>
 <script src="quotes.js?v=20261228b"></script>
 <script src="mailer.js?v=20261228c"></script>
+<script src="claude-review.js?v=20261229a"></script>
 <script>
 const D = window.RFQ_DATA || {rows:[]}, FSC = window.FSC_NAMES || {}, AS_SUM=(window.AWARD_SUMMARY||{}).n||{};
 const AWC={}; window.AW_LOAD=(f,rows)=>{AWC[f]=rows};
@@ -741,6 +743,7 @@ async function initServer(){
   if(!fscSel.size&&(CFG.myfsc||[]).length){fscSel=new Set(CFG.myfsc);chips();run()}
   $('#wsBadge').style.display='';$('#wsBadge').textContent=SERVER.workspace.name;$('#wsBadge').title=`Signed in as ${SERVER.email}`;
   if(SERVER.admin)$('#admBtn').style.display='';
+  BP_AI.install();
   return true;
 }
 
@@ -1155,6 +1158,7 @@ function openDrawer(r){
     ${/^\d{13}$/.test(r[1])?`<a class="btn" target="_blank" rel="noopener" href="${DIBBS}/RFQ/RFQNsn.aspx?value=${r[1]}&category=nsn&Scope=all">NSN history on DIBBS</a>`:''}
     <a class="btn" target="_blank" rel="noopener" href="${DIBBS}/RA/Quote/QuoteFrm.aspx?sn=${r[0]}">Quote form</a>
   </div>
+  <div style="margin:0 0 8px">${BP_AI.btn(r)} ${BP_AI.slot(r)}</div>
   <label class="stLbl">Pipeline status</label>
   <div class="status" role="group" aria-label="Pipeline status">${STAT.map(s=>`<button class="btn ${p.status===s?'on':''}" data-s="${s}">${s}</button>`).join('')}${p.status?'<button class="btn" data-s="">Remove</button>':''}</div></div>
   ${p.lostTo?`<div class="verdict v-no">Lost to CAGE ${cageA(p.lostTo.cage)} on ${esc(p.lostTo.date)}${p.lostTo.unit?` at $${(+p.lostTo.unit).toFixed(2)}/ea`:''}${p.bid?` (you bid $${(+p.bid).toFixed(2)})`:''}.</div>`:''}
@@ -1480,7 +1484,7 @@ async function cageRfqs(c,nsn){c=String(c||'').toUpperCase();
   $('#cgFavGo').onclick=()=>{closeModal();pkShowFavs(true)};
   $('#cgList').onclick=e=>{const f=e.target.closest('.cgFav');if(f){const g=G2.get(f.dataset.n);if(!g)return;const k=cgKey(g),cur=CRM.picks[k]||{},on=!cur.fav;
       if(on)CRM.picks[k]={...cur,fav:true,favAt:nowIso(),row:cur.row||cgRowOf(g),from:cur.from||c,saved:nowIso()};
-      else if(cur.st)CRM.picks[k]={...cur,fav:false,saved:nowIso()};else{delete CRM.picks[k];CRM.deleted['k:'+k]=nowIso()}
+      else if(cur.st||cur.ai)CRM.picks[k]={...cur,fav:false,saved:nowIso()};else{delete CRM.picks[k];CRM.deleted['k:'+k]=nowIso()}
       crmSave();f.classList.toggle('on',on);f.textContent=on?'⭐':'☆';f.title=`${on?'Remove from':'Add to'} ⭐ Favorites (Picks tab → ⭐ Favorites)`;$('#cgFavN').textContent=favN();
       const pn=$('#pkFavN');if(pn)pn.textContent=favN()?`(${favN()})`:'';const t=$('#pkFavT');if(t)t.innerHTML=`⭐ Favorites ${favN()||''}`;
       toast(on?'⭐ Added to Favorites. Picks tab → ⭐ Favorites shows them all.':'Removed from Favorites.');return}
@@ -2625,8 +2629,8 @@ function pkCard(p,i){const r=p.r,st=pkState(r),la=lastAw(r),dl=daysLeft(r[8]),sn
   return `<div class="pick${st?' done':''}${sn?' rev':' unrev'}${CUR_KEY===key(r)?' cur':!CUR_KEY&&LAST_KEY===key(r)?' last':''}" data-i="${i}">
   <div><h3><a href="#" class="pkOpen" style="color:inherit;text-decoration:none" title="Open the full RFQ review">${esc(r[4])}</a></h3><div class="small">NSN ${fmtNsn(r[1])} · FSC ${esc(r[3])} ${esc((FSC[r[3]]||'').slice(0,30))}</div>
     <div class="small">Qty <b>${r[5]??''} ${esc(r[6]||'')}</b> · ${SA[r[9]]||r[9]||''} · ${r[7]?`Issued <b>${esc(pkDay(r[7]))}</b> · `:''}${r[17]?`<span class="tag t-warn">Past due ${esc(r[8])}, Open on ${esc(r[17])}</span>`:`Return by <b>${esc(r[8]||'')}</b>${dl!=null?` (${dl}d)`:''}`}</div>
-    <div class="why"><span class="tag pkCurT">▶ Open now</span><span class="tag pkLastT">◀ Last opened</span>${pkRevTag(r)}${pkIsNew(r)?`<span class="tag t-ok">🆕 ${pkNewL()}</span>`:pkFirst(r)?`<span class="tag" title="First became a pick">Pick since ${esc(pkFirst(r).slice(5))}</span>`:''}${p.sc==null?(pkClosed(r)?'<span class="tag" title="The return-by date passed and DIBBS no longer lists it as open">Closed</span>':'<span class="tag t-warn">Not in today\'s picks (still open: check the RFQ)</span>'):''}${p.from?`<span class="tag" title="Starred from this maker's CAGE list">From CAGE ${esc(p.from)} list</span>`:''}${p.why.map(w=>`<span class="tag ${/Past due|Never|COTS/.test(w)?'t-ok':'t-acc'}">${esc(w)}</span>`).join('')}${p.sc==null?'':`<button class="tag pkSc" style="border:0;cursor:pointer;font:inherit;font-size:11px;font-weight:700" title="Ease score: ${esc((p.pts||[]).map(([l,n])=>`${n>0?'+':''}${n} ${l}`).join(', '))}. Tap for details.">★ ${p.sc}</button>`}${st==='skip'?'<span class="tag t-warn">Skipped</span>':st==='sent'?'<span class="tag t-ok">Quotes requested</span>':st==='pipe'?'<span class="tag t-acc">In pipeline</span>':''}</div>
-    <div class="pkActs"><button class="btn pkFavB" title="Favorite this pick to come back to it (Filter → Favorites only)">${pkFav(r)?'⭐ Favorite':'☆ Favorite'}</button><button class="btn p pkOpen" title="Full RFQ review: item lookups and images, DLA catalog, PDF, solicitation page, NSN history, quote form, details and history">🔎 Review RFQ</button><a class="btn" target="_blank" rel="noopener" href="${pdf(r)}">PDF</a>${sn?'<button class="btn pkUnrev" title="Show it as not reviewed again">Mark not reviewed</button>':'<button class="btn pkRev" title="Mark as reviewed without opening it">✓ Mark reviewed</button>'}${st==='skip'?'<button class="btn pkUnskip">Unskip</button>':'<button class="btn pkSkip">Skip</button>'}</div></div>
+    <div class="why"><span class="tag pkCurT">▶ Open now</span><span class="tag pkLastT">◀ Last opened</span>${pkRevTag(r)}${BP_AI.slot(r)}${pkIsNew(r)?`<span class="tag t-ok">🆕 ${pkNewL()}</span>`:pkFirst(r)?`<span class="tag" title="First became a pick">Pick since ${esc(pkFirst(r).slice(5))}</span>`:''}${p.sc==null?(pkClosed(r)?'<span class="tag" title="The return-by date passed and DIBBS no longer lists it as open">Closed</span>':'<span class="tag t-warn">Not in today\'s picks (still open: check the RFQ)</span>'):''}${p.from?`<span class="tag" title="Starred from this maker's CAGE list">From CAGE ${esc(p.from)} list</span>`:''}${p.why.map(w=>`<span class="tag ${/Past due|Never|COTS/.test(w)?'t-ok':'t-acc'}">${esc(w)}</span>`).join('')}${p.sc==null?'':`<button class="tag pkSc" style="border:0;cursor:pointer;font:inherit;font-size:11px;font-weight:700" title="Ease score: ${esc((p.pts||[]).map(([l,n])=>`${n>0?'+':''}${n} ${l}`).join(', '))}. Tap for details.">★ ${p.sc}</button>`}${st==='skip'?'<span class="tag t-warn">Skipped</span>':st==='sent'?'<span class="tag t-ok">Quotes requested</span>':st==='pipe'?'<span class="tag t-acc">In pipeline</span>':''}</div>
+    <div class="pkActs"><button class="btn pkFavB" title="Favorite this pick to come back to it (Filter → Favorites only)">${pkFav(r)?'⭐ Favorite':'☆ Favorite'}</button><button class="btn p pkOpen" title="Full RFQ review: item lookups and images, DLA catalog, PDF, solicitation page, NSN history, quote form, details and history">🔎 Review RFQ</button><a class="btn" target="_blank" rel="noopener" href="${pdf(r)}">PDF</a>${BP_AI.btn(r)}${sn?'<button class="btn pkUnrev" title="Show it as not reviewed again">Mark not reviewed</button>':'<button class="btn pkRev" title="Mark as reviewed without opening it">✓ Mark reviewed</button>'}${st==='skip'?'<button class="btn pkUnskip">Unskip</button>':'<button class="btn pkSkip">Skip</button>'}</div></div>
   <div class="pkTgt"><div class="lbl">Target price</div><div class="small">Checking…</div></div>
   <div class="srcs"><div class="lbl">Ask for quotes</div><div class="pkSrcs"><div class="small">Finding approved makers…</div></div></div></div>`}
 async function pkFill(el,r){
@@ -2746,7 +2750,7 @@ $('#pkList').onclick=e=>{const c=e.target.closest('.pick');if(!c)return;const r=
   if(e.target.closest('.pkSc')){const ex=c.querySelector('.pkScB');if(ex)return ex.remove();
     c.querySelector('.why').insertAdjacentHTML('afterend',`<div class="pkScB small" style="margin-top:6px;border:1px solid var(--line);border-radius:8px;padding:6px 8px"><b>Ease score ${r.sc}</b>: points for signs of an easy, low-competition buy. Higher is easier. Picks need ${esc(pkR().minScore)}+ (⚙ My rules).<br>${(r.pts||[]).map(([l,n])=>`<span style="display:inline-block;min-width:34px;font-weight:700;color:${n<0?'var(--acc)':'var(--ok)'}">${n>0?'+':''}${n}</span>${esc(l)}`).join('<br>')}</div>`);return}
   if(e.target.closest('.pkSkip')){CRM.picks[k]={...(CRM.picks[k]||{}),st:'skip',saved:nowIso()};crmSave();toast('Skipped. Tick "Show skipped" to bring it back.');return renderPicks()}
-  if(e.target.closest('.pkUnskip')){const cur=CRM.picks[k]||{};if(cur.fav)CRM.picks[k]={...cur,st:'',saved:nowIso()};else{delete CRM.picks[k];CRM.deleted['k:'+k]=nowIso()}crmSave();return renderPicks()}
+  if(e.target.closest('.pkUnskip')){const cur=CRM.picks[k]||{};if(cur.fav||cur.ai)CRM.picks[k]={...cur,st:'',saved:nowIso()};else{delete CRM.picks[k];CRM.deleted['k:'+k]=nowIso()}crmSave();return renderPicks()}
   const m=e.target.closest('.pkMail');if(m){const sid=m.dataset.sid;setTimeout(()=>{markRequested([row],sid);pkFill(c,row)},300);return}
   const u=e.target.closest('.pkUse');if(u){const c0=u.dataset.c,ct=CT[c0]||{},ex=(u.dataset.sid&&CRM.suppliers[u.dataset.sid])||{};const id=ex.id||c0;
     CRM.suppliers[id]={...ex,id,cage:c0,name:ex.name||titleCo(u.dataset.n),email:ct.e,phone:ex.phone||ct.p||'',quoting:ex.quoting||'Yes',auto:false,notes:((ex.notes?ex.notes+'\n':'')+`Email found online${ct.u?' ('+ct.u+')':''}, confirmed ${today}.`),saved:nowIso()};

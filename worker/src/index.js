@@ -8,6 +8,7 @@
 
 import { sendReminders, pushApi } from './reminders.js';
 import { zohoCron, zohoApi } from './zoho.js';
+import { reviewApi } from './review.js';
 
 const JSONH = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: JSONH });
@@ -383,6 +384,7 @@ export default {
       }
 
       if (path === 'zoho' || path.startsWith('zoho/')) return zohoApi(request, env, { email, ws, isAdmin }, path.slice(5), { json, err, audit: (action, detail) => audit(db, email, action, detail) });
+      if (path === 'review') return reviewApi(request, env, { isAdmin }, { json, err, audit: (action, detail) => audit(db, email, action, detail) });
       if (path.startsWith('push/')) return pushApi(request, db, email, path.slice(5));
 
       if (path.startsWith('admin/')) {

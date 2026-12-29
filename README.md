@@ -115,6 +115,15 @@ With Zoho connected, BidPilot checks the mailbox about every 10 minutes and puts
 - **Sending** (`mailer.js`) is off until the administrator clicks **Allow sending** and approves it at Zoho. Then an RFQ has **Write email**, and logged emails have **Open**, **Reply**, **Reply all** and **Forward**. The supplier "Draft email" and follow-up buttons open in BidPilot, and mark the RFQ as asked only after Zoho accepts the email. Only the person who connected the mailbox can open full messages or send, and only with the **Send** button. Each send is tried once. If Zoho doesn't confirm it, BidPilot says to check the Sent folder. Files go to Zoho when you click Send: up to 10, 20 MB in total. They aren't stored in BidPilot. Received PDFs and pictures open in a new tab; other files only download.
 - **Turn it off** with **Disconnect**, or under Connected Apps at accounts.zoho.com. Emails already on RFQs stay.
 
+## Ask Claude about an RFQ
+
+**🤖 Ask Claude** is on every pick and in every RFQ's drawer. It opens a window where you can add a question and see exactly what will be sent: the RFQ's details, approved sources, DLA catalog entry, past buys, the requirements read from the PDF, and your own saved quotes, bid numbers and notes for it. Logged emails are not included. Nothing is sent until you click the button in that window.
+
+- **One click:** with the token set up, the RFQ starts its own review thread in the administrator's Claude project, and the RFQ is tagged **Sent to Claude** with a link to it.
+- **Without the token:** the same text is copied and the project opens, ready to paste.
+- **Token setup:** at claude.ai/code/routines, edit the task **Review an RFQ sent from BidPilot**, add an **API** trigger and generate its token. In Cloudflare, add it to the `bidpilot-api` Worker as a Secret named `CLAUDE_REVIEW_TOKEN`. Never put it in this repo. It can only start that task.
+- Only the administrator sees the button, because reviews run on their Claude account and use its plan. Claude allows 30 an hour. This Claude feature is still a preview and may change.
+
 ## DIBBS batch quote export
 
 1. In **⚙ Settings → DIBBS batch quote: company answers**, set each answer once: business type, affirmative action, previous contracts, ADR, packaging, hazmat, material, dealer/manufacturer, and your quality system. These are your certifications. BidPilot never picks them for you.
