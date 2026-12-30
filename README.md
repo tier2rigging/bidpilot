@@ -124,6 +124,10 @@ With Zoho connected, BidPilot checks the mailbox about every 10 minutes and puts
 - **Token setup:** at claude.ai/code/routines, edit the task **Review an RFQ sent from BidPilot**, add an **API** trigger and generate its token. In Cloudflare, add it to the `bidpilot-api` Worker as a Secret named `CLAUDE_REVIEW_TOKEN`. Never put it in this repo. It can only start that task.
 - Only the administrator sees the button, because reviews run on their Claude account and use its plan. Claude allows 30 an hour. This Claude feature is still a preview and may change.
 
+### Find best sources for the pipeline
+
+**Manage → Bid pipeline → 🔎 Find best sources** sends the ticked RFQs to Claude in one message, up to 25 at a time. With nothing ticked, it sends the shown RFQs you're still working on that haven't been sent, soonest return-by first. Claude finds who sells each part number, compares price, stock and lead time, and answers in one thread with links and a spreadsheet. It uses the same token and task as **Ask Claude**, and falls back to copy and paste the same way. The part numbers, past DLA prices and quotes you saved are sent; your notes, bid prices and emails are not.
+
 ## DIBBS batch quote export
 
 1. In **⚙ Settings → DIBBS batch quote: company answers**, set each answer once: business type, affirmative action, previous contracts, ADR, packaging, hazmat, material, dealer/manufacturer, and your quality system. These are your certifications. BidPilot never picks them for you.

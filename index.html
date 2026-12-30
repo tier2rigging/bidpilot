@@ -389,7 +389,7 @@ tbody tr:hover td{background:var(--hov)!important}
     <div id="pipePane">
     <div class="vtabs" id="pvtabs"></div>
     <div class="row2" style="grid-template-columns:2fr 1fr 1fr 1fr;margin-bottom:8px"><input id="pQ" placeholder="Search solicitation, NSN, item, supplier…"><select id="pSt"><option value="">All statuses</option></select><select id="pCl"><option value="">Any close date</option><option value="0">Closing today</option><option value="3">Within 3 days</option><option value="7">Within 7 days</option><option value="open">Still open</option></select><select id="pQt"><option value="">Any quotes</option><option value="none">No quotes yet</option><option value="waiting">Requested, waiting</option><option value="got">Has a priced quote</option></select></div>
-    <div class="bar"><strong>Bid pipeline</strong><span><button class="btn" id="pipeOrd" title="Choose the order statuses line up in when you sort by Status">⇅ Status order</button> <button class="btn" id="pipeDel" title="Remove the ticked RFQs from your pipeline">🗑 Remove selected</button> <button class="btn p" id="bulkMail">Draft RFQ emails for selected</button> <button class="btn p" id="bqExport">Export DIBBS batch file</button> <button class="btn" id="pipeCsv">Export CSV</button></span></div>
+    <div class="bar"><strong>Bid pipeline</strong><span><button class="btn" id="pipeOrd" title="Choose the order statuses line up in when you sort by Status">⇅ Status order</button> <button class="btn" id="pipeDel" title="Remove the ticked RFQs from your pipeline">🗑 Remove selected</button> <button class="btn p aiBtn" id="pipeSrc" title="Claude finds the best place to buy each RFQ's part number. Uses the ticked RFQs, or everything you're still working on.">🔎 Find best sources</button> <button class="btn p" id="bulkMail">Draft RFQ emails for selected</button> <button class="btn p" id="bqExport">Export DIBBS batch file</button> <button class="btn" id="pipeCsv">Export CSV</button></span></div>
     <div class="tw"><table>
       <thead><tr><th><input type="checkbox" id="selAll" style="width:auto"></th><th data-ps="status" title="Sort by status, in your status order">Status</th><th data-ps="ret">Return by</th><th data-ps="sol">Solicitation</th><th data-ps="nsn">NSN</th><th data-ps="item">Item</th><th data-ps="qty">Qty</th><th data-ps="quotes">Quotes</th><th data-ps="vendor">Vendor</th><th data-ps="cost">Vendor $/ea</th><th data-ps="bid">My bid $/ea</th><th data-ps="margin">Margin</th></tr></thead>
       <tbody id="pb"></tbody>
@@ -465,7 +465,7 @@ tbody tr:hover td{background:var(--hov)!important}
 <script src="emails.js?v=20261228g"></script>
 <script src="quotes.js?v=20261228b"></script>
 <script src="mailer.js?v=20261228c"></script>
-<script src="claude-review.js?v=20261229a"></script>
+<script src="claude-review.js?v=20261230a"></script>
 <script>
 const D = window.RFQ_DATA || {rows:[]}, FSC = window.FSC_NAMES || {}, AS_SUM=(window.AWARD_SUMMARY||{}).n||{};
 const AWC={}; window.AW_LOAD=(f,rows)=>{AWC[f]=rows};
@@ -1362,7 +1362,7 @@ function renderPipe(){
   document.querySelectorAll('#pipeView th[data-ps]').forEach(th=>{const on=th.dataset.ps===pipeSort().k;th.classList.toggle('sorted',on);th.dataset.arrow=on?(pipeSort().d>0?' ▲':' ▼'):''});
   $('#pb').innerHTML=items.map(p=>{const r=p.row,k=key(r),q=r[5]||1,bm=bidMath(p,q),m=p.cost!=null&&p.bid?bm.margin.toFixed(1)+'%':'';
     const qs=Object.values(p.quotes||{}),got=qs.filter(x=>x.price!=null).length;
-    return `<tr data-k="${k}"${SEL.has(k)?' class="picked"':''}><td><input type="checkbox" class="sel" data-k="${k}" ${SEL.has(k)?'checked':''} style="width:auto"></td><td><span class="tag t-acc">${p.status}</span></td><td>${r[8]} <span class="small">${daysLeft(r[8])}d</span></td><td>${r[0]}</td><td>${fmtNsn(r[1])}</td><td class="nom">${esc(r[4])}</td><td>${r[5]??''}</td><td>${qs.length?`${got}/${qs.length}`:''}</td><td>${esc(p.vendor||'')}</td><td>${p.cost??''}</td><td>${p.bid??''}</td><td>${m}</td></tr>`}).join('')||'<tr><td colspan="12" class="small">Nothing tracked yet. Open an RFQ and set a status.</td></tr>';
+    return `<tr data-k="${k}"${SEL.has(k)?' class="picked"':''}><td><input type="checkbox" class="sel" data-k="${k}" ${SEL.has(k)?'checked':''} style="width:auto"></td><td><span class="tag t-acc">${p.status}</span></td><td>${r[8]} <span class="small">${daysLeft(r[8])}d</span></td><td>${r[0]}</td><td>${fmtNsn(r[1])}</td><td class="nom">${esc(r[4])}${BP_AI.srcTag(p)}</td><td>${r[5]??''}</td><td>${qs.length?`${got}/${qs.length}`:''}</td><td>${esc(p.vendor||'')}</td><td>${p.cost??''}</td><td>${p.bid??''}</td><td>${m}</td></tr>`}).join('')||'<tr><td colspan="12" class="small">Nothing tracked yet. Open an RFQ and set a status.</td></tr>';
   markCur();pipeSelUi();
 }
 // Sorting: click a header to sort, click again to flip. Status sorts by the order set in "Status order".
