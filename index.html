@@ -466,6 +466,7 @@ tbody tr:hover td{background:var(--hov)!important}
 <script src="quotes.js?v=20261228b"></script>
 <script src="mailer.js?v=20261228c"></script>
 <script src="claude-review.js?v=20261230a"></script>
+<script src="google-ai.js?v=20261230a"></script>
 <script src="best.js?v=20261230b"></script>
 <script>
 const D = window.RFQ_DATA || {rows:[]}, FSC = window.FSC_NAMES || {}, AS_SUM=(window.AWARD_SUMMARY||{}).n||{};
@@ -1160,7 +1161,7 @@ function openDrawer(r){
     ${/^\d{13}$/.test(r[1])?`<a class="btn" target="_blank" rel="noopener" href="${DIBBS}/RFQ/RFQNsn.aspx?value=${r[1]}&category=nsn&Scope=all">NSN history on DIBBS</a>`:''}
     <a class="btn" target="_blank" rel="noopener" href="${DIBBS}/RA/Quote/QuoteFrm.aspx?sn=${r[0]}">Quote form</a>
   </div>
-  <div style="margin:0 0 8px">${BP_AI.btn(r)} ${BP_AI.slot(r)}</div>
+  <div style="margin:8px 0">${BP_GAI.btn(r)} ${BP_AI.btn(r)} ${BP_AI.slot(r)}</div>
   <label class="stLbl">Pipeline status</label>
   <div class="status" role="group" aria-label="Pipeline status">${STAT.map(s=>`<button class="btn ${p.status===s?'on':''}" data-s="${s}">${s}</button>`).join('')}${p.status?'<button class="btn" data-s="">Remove</button>':''}</div></div>
   ${p.lostTo?`<div class="verdict v-no">Lost to CAGE ${cageA(p.lostTo.cage)} on ${esc(p.lostTo.date)}${p.lostTo.unit?` at $${(+p.lostTo.unit).toFixed(2)}/ea`:''}${p.bid?` (you bid $${(+p.bid).toFixed(2)})`:''}.</div>`:''}
@@ -1231,7 +1232,7 @@ function openDrawer(r){
   $("#dclose").onclick=closeDrawer;
   // Warn on approved makers that won this NSN from DLA themselves (they bid direct, so asking them for a quote is usually wasted).
   if((r[15]||[]).length)pkWins(r).then(W=>{if(CUR_KEY!==k)return;document.querySelectorAll('#drawer .dAsW').forEach(el=>{const w=W[el.dataset.c];if(w&&w.n)el.innerHTML=` <span class="tag t-warn" title="This maker won a DLA award for this NSN itself, so it likely bids direct and may not quote you or may beat your price">⚠ Won this NSN itself ${w.n}×, last ${esc(pkMon(w.d))}${w.u?' at '+pkMoney(w.u)+'/ea':''}</span>`})}).catch(()=>{});
-  flisInto($('#itemCat'),r[1]);
+  flisInto($('#itemCat'),r[1]);BP_GAI.fill(r).catch(()=>{});
   $('#dunseen').onclick=()=>{markSeen(r,false);closeDrawer();renderTable();pkSeenMark(r)};
   const q=r[5]||1, $v=id=>$(id).value===''?null:+$(id).value;
   const $s=id=>$(id)?$(id).value.trim():'';
@@ -2632,10 +2633,11 @@ function pkCard(p,i){const r=p.r,st=pkState(r),la=lastAw(r),dl=daysLeft(r[8]),sn
   <div><h3><a href="#" class="pkOpen" style="color:inherit;text-decoration:none" title="Open the full RFQ review">${esc(r[4])}</a></h3><div class="small">NSN ${fmtNsn(r[1])} · FSC ${esc(r[3])} ${esc((FSC[r[3]]||'').slice(0,30))}</div>
     <div class="small">Qty <b>${r[5]??''} ${esc(r[6]||'')}</b> · ${SA[r[9]]||r[9]||''} · ${r[7]?`Issued <b>${esc(pkDay(r[7]))}</b> · `:''}${r[17]?`<span class="tag t-warn">Past due ${esc(r[8])}, Open on ${esc(r[17])}</span>`:`Return by <b>${esc(r[8]||'')}</b>${dl!=null?` (${dl}d)`:''}`}</div>
     <div class="why">${BP_BEST.tag(r)}<span class="tag pkCurT">▶ Open now</span><span class="tag pkLastT">◀ Last opened</span>${pkRevTag(r)}${BP_AI.slot(r)}${pkIsNew(r)?`<span class="tag t-ok">🆕 ${pkNewL()}</span>`:pkFirst(r)?`<span class="tag" title="First became a pick">Pick since ${esc(pkFirst(r).slice(5))}</span>`:''}${p.sc==null?(pkClosed(r)?'<span class="tag" title="The return-by date passed and DIBBS no longer lists it as open">Closed</span>':'<span class="tag t-warn">Not in today\'s picks (still open: check the RFQ)</span>'):''}${p.from?`<span class="tag" title="Starred from this maker's CAGE list">From CAGE ${esc(p.from)} list</span>`:''}${p.why.map(w=>`<span class="tag ${/Past due|Never|COTS/.test(w)?'t-ok':'t-acc'}">${esc(w)}</span>`).join('')}${p.sc==null?'':`<button class="tag pkSc" style="border:0;cursor:pointer;font:inherit;font-size:11px;font-weight:700" title="Ease score: ${esc((p.pts||[]).map(([l,n])=>`${n>0?'+':''}${n} ${l}`).join(', '))}. Tap for details.">★ ${p.sc}</button>`}${st==='skip'?'<span class="tag t-warn">Skipped</span>':st==='sent'?'<span class="tag t-ok">Quotes requested</span>':st==='pipe'?'<span class="tag t-acc">In pipeline</span>':''}</div>
-    <div class="pkActs"><button class="btn pkFavB" title="Favorite this pick to come back to it (Filter → Favorites only)">${pkFav(r)?'⭐ Favorite':'☆ Favorite'}</button><button class="btn p pkOpen" title="Full RFQ review: item lookups and images, DLA catalog, PDF, solicitation page, NSN history, quote form, details and history">🔎 Review RFQ</button><a class="btn" target="_blank" rel="noopener" href="${pdf(r)}">PDF</a>${BP_AI.btn(r)}${sn?'<button class="btn pkUnrev" title="Show it as not reviewed again">Mark not reviewed</button>':'<button class="btn pkRev" title="Mark as reviewed without opening it">✓ Mark reviewed</button>'}${st==='skip'?'<button class="btn pkUnskip">Unskip</button>':'<button class="btn pkSkip">Skip</button>'}</div></div>
+    <div class="pkActs"><button class="btn pkFavB" title="Favorite this pick to come back to it (Filter → Favorites only)">${pkFav(r)?'⭐ Favorite':'☆ Favorite'}</button><button class="btn p pkOpen" title="Full RFQ review: item lookups and images, DLA catalog, PDF, solicitation page, NSN history, quote form, details and history">🔎 Review RFQ</button><a class="btn" target="_blank" rel="noopener" href="${pdf(r)}">PDF</a>${BP_GAI.btn(r)}${BP_AI.btn(r)}${sn?'<button class="btn pkUnrev" title="Show it as not reviewed again">Mark not reviewed</button>':'<button class="btn pkRev" title="Mark as reviewed without opening it">✓ Mark reviewed</button>'}${st==='skip'?'<button class="btn pkUnskip">Unskip</button>':'<button class="btn pkSkip">Skip</button>'}</div></div>
   <div class="pkTgt"><div class="lbl">Target price</div><div class="small">Checking…</div></div>
   <div class="srcs"><div class="lbl">Ask for quotes</div><div class="pkSrcs"><div class="small">Finding approved makers…</div></div></div>${BP_BEST.card(r)}</div>`}
 async function pkFill(el,r){
+  BP_GAI.fill(r).catch(()=>{});
   const v=await pkVet(r);await loadContacts();let W={};try{W=await pkWins(r)}catch{}if(!el.isConnected)return;if(!el.isConnected)return;
   if(pkR().noCsi&&v.it&&v.it.cr==='F'){el.outerHTML='';return}
   const t=pkTarget(r,v.it);
@@ -2778,6 +2780,6 @@ pruneSeen(); sugRefresh(); renderViews(); chips(); pipeCount(); run(); syncBadge
 window.BP_READY=initServer().then(m=>{if(m!=='blocked')BP_BEST.load();if(m==='blocked')return;if(m){pruneSeen();refreshViews();return sync().then(autoOutcomes).then(watchStartup)}return (CFG.repo&&CFG.token?sync():Promise.resolve()).then(autoOutcomes).then(watchStartup)});
 </script>
 <script src="todo.js?v=20261228a"></script>
-<script src="sam-view.js?v=20261209a"></script>
+<script src="sam-view.js?v=20261230a"></script>
 </body>
 </html>

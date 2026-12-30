@@ -115,6 +115,15 @@ With Zoho connected, BidPilot checks the mailbox about every 10 minutes and puts
 - **Sending** (`mailer.js`) is off until the administrator clicks **Allow sending** and approves it at Zoho. Then an RFQ has **Write email**, and logged emails have **Open**, **Reply**, **Reply all** and **Forward**. The supplier "Draft email" and follow-up buttons open in BidPilot, and mark the RFQ as asked only after Zoho accepts the email. Only the person who connected the mailbox can open full messages or send, and only with the **Send** button. Each send is tried once. If Zoho doesn't confirm it, BidPilot says to check the Sent folder. Files go to Zoho when you click Send: up to 10, 20 MB in total. They aren't stored in BidPilot. Received PDFs and pictures open in a new tab; other files only download.
 - **Turn it off** with **Disconnect**, or under Connected Apps at accounts.zoho.com. Emails already on RFQs stay.
 
+## Google AI market research
+
+**✨ Google AI** is on every pick, in every RFQ's drawer and on SAM.gov notices (`google-ai.js`). It opens Google's AI Mode in a new tab with the question already filled in: who makes the part, current prices with links, distributors to ask, profit room under the last DLA price, and risks.
+
+- It is free. It is a normal link that uses your own Google sign-in, so there is no key, no limit set by BidPilot and nothing to be billed for.
+- Only public RFQ facts are in the question: solicitation, NSN, item, quantity, approved part numbers and past DLA prices. Your costs, bids, supplier quotes and notes are not.
+- The answer stays in your Google history, not in BidPilot. To have Google read the whole RFQ, attach the RFQ PDF on that page.
+- Google doesn't document this link (`udm=50`) and could change it.
+
 ## Ask Claude about an RFQ
 
 **🤖 Ask Claude** is on every pick and in every RFQ's drawer. It opens a window where you can add a question and see exactly what will be sent: the RFQ's details, approved sources, DLA catalog entry, past buys, the requirements read from the PDF, and your own saved quotes, bid numbers and notes for it. Logged emails are not included. Nothing is sent until you click the button in that window.
