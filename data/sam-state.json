@@ -1,8 +1,8 @@
 {
- "day": "2027-01-01",
+ "day": "2027-01-02",
  "dayCalls": 1,
  "cursor": null,
- "lastRun": "2027-01-02T02:48:44.566Z",
- "calls": 0,
- "doneThrough": "2026-12-31"
+ "lastRun": "2027-01-02T11:59:33.573Z",
+ "calls": 1,
+ "doneThrough": "2027-01-01"
 }
